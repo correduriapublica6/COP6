@@ -1,0 +1,244 @@
+/* CP6 — Gestión de Avalúos: listado con visor del documento final. Scope exclusivo del módulo. */
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel:not([hidden]) {
+  align-items: stretch !important;
+  display: grid !important;
+  gap: 18px !important;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr) !important;
+  margin: 16px 0 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel > .dashboard-tabs {
+  align-self: start !important;
+  background: #fff !important;
+  border: 1px solid #e2e7eb !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 18px rgba(30, 41, 52, .045) !important;
+  display: block !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalAppraisalList {
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  overflow-x: auto !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalAppraisalList table {
+  min-width: 820px !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalAppraisalList tbody tr.is-technical-pdf-selected td {
+  background: #f0f4f6 !important;
+  border-bottom-color: #d6dfe5 !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalAppraisalList tbody tr.is-technical-pdf-selected td:first-child {
+  box-shadow: inset 3px 0 #687987 !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-panel {
+  align-self: stretch !important;
+  background: #fff !important;
+  border: 1px solid #e2e7eb !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 18px rgba(30, 41, 52, .045) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  min-height: 650px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-heading {
+  align-items: center !important;
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e8ecef !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #2e3941 !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  gap: 14px !important;
+  justify-content: space-between !important;
+  margin: 0 !important;
+  min-height: 82px !important;
+  padding: 16px 18px !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-heading > div {
+  min-width: 0 !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-kicker {
+  color: #6a7984 !important;
+  display: block !important;
+  font: 700 10px/1.25 Arial, Helvetica, sans-serif !important;
+  letter-spacing: .095em !important;
+  margin: 0 0 5px !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPreviewTitle {
+  color: #303a41 !important;
+  font: 700 18px/1.25 Arial, Helvetica, sans-serif !important;
+  letter-spacing: -.02em !important;
+  margin: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPreviewMeta {
+  color: #6b7780 !important;
+  font: 400 12px/1.4 Arial, Helvetica, sans-serif !important;
+  margin: 4px 0 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-print-button {
+  align-items: center !important;
+  background: #3d454b !important;
+  border: 1px solid #3d454b !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  font: 600 12px/1.2 Arial, Helvetica, sans-serif !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  min-height: 38px !important;
+  padding: 9px 12px !important;
+  white-space: nowrap !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-print-button:hover {
+  background: #2f373d !important;
+  border-color: #2f373d !important;
+  color: #fff !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-stage {
+  align-items: stretch !important;
+  background: #edf0f2 !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  justify-content: center !important;
+  min-height: 565px !important;
+  min-width: 0 !important;
+  overflow: auto !important;
+  padding: 14px !important;
+  position: relative !important;
+  width: 100% !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPreviewFrame {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: 0 2px 13px rgba(26, 37, 45, .13) !important;
+  display: block !important;
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 565px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPreviewFrame[hidden],
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPrintButton[hidden],
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPreviewEmpty[hidden] {
+  display: none !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-empty {
+  align-items: center !important;
+  align-self: stretch !important;
+  color: #65737c !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  margin: auto !important;
+  max-width: 390px !important;
+  min-height: 565px !important;
+  padding: 26px !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-empty > i {
+  color: #788792 !important;
+  font-size: 36px !important;
+  margin: 0 0 18px !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-empty strong {
+  color: #3d4951 !important;
+  font: 650 16px/1.35 Arial, Helvetica, sans-serif !important;
+  margin: 0 !important;
+}
+
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-empty p {
+  color: #74818a !important;
+  font: 400 13px/1.55 Arial, Helvetica, sans-serif !important;
+  margin: 8px 0 0 !important;
+}
+
+@media (max-width: 1120px) {
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-panel {
+    min-height: 620px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel:not([hidden]) {
+    gap: 14px !important;
+    margin-top: 12px !important;
+  }
+
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-heading {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 14px !important;
+  }
+
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-print-button {
+    width: 100% !important;
+  }
+
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-stage {
+    min-height: 470px !important;
+    padding: 8px !important;
+  }
+
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPreviewFrame,
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-empty {
+    min-height: 470px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-print-button {
+    transition: none !important;
+  }
+}

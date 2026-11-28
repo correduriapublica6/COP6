@@ -21,7 +21,15 @@
   const technicalSearchInput = document.querySelector("#technicalSearchInput");
   const technicalStatusFilter = document.querySelector("#technicalStatusFilter");
   const technicalList = document.querySelector("#technicalAppraisalList");
+  const technicalPdfPreviewTitle = document.querySelector("#technicalPdfPreviewTitle");
+  const technicalPdfPreviewMeta = document.querySelector("#technicalPdfPreviewMeta");
+  const technicalPdfPreviewEmpty = document.querySelector("#technicalPdfPreviewEmpty");
+  const technicalPdfPreviewEmptyTitle = document.querySelector("#technicalPdfPreviewEmptyTitle");
+  const technicalPdfPreviewEmptyDescription = document.querySelector("#technicalPdfPreviewEmptyDescription");
+  const technicalPdfPreviewFrame = document.querySelector("#technicalPdfPreviewFrame");
+  const technicalPdfPrintButton = document.querySelector("#technicalPdfPrintButton");
   let technicalPage = 1;
+  let selectedTechnicalAppraisalId = null;
   const TECHNICAL_PAGE_SIZE = 9;
   const considerationInput = document.querySelector("#considerationInput");
   const addConsiderationButton = document.querySelector("#addConsiderationButton");
@@ -130,6 +138,80 @@
 
   function formatDate(value) {
     return value ? new Intl.DateTimeFormat("es-MX", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${String(value).slice(0, 10)}T12:00:00`)) : "Sin fecha";
+  }
+
+  function technicalAppraisalKind(appraisal) {
+    const type = String(appraisal?.tipo || "").toLocaleLowerCase("es-MX");
+    const appraisalType = String(appraisal?.tipoAvaluo || "").toLocaleLowerCase("es-MX");
+    if (type === "maquinaria" || /maquinaria/.test(appraisalType)) return "maquinaria";
+    if (type === "mobiliario" || /mobiliario|bienes diversos/.test(appraisalType)) return "mobiliario";
+    if (type === "intangibles" || /intangibles/.test(appraisalType)) return "intangibles";
+    if (type === "automotriz" || /automotriz|veh[ií]culo/.test(appraisalType)) return "automotriz";
+    return !type && !appraisalType ? "automotriz" : "desconocido";
+  }
+
+  function technicalAppraisalKindLabel(kind) {
+    return ({ automotriz: "Automotriz", maquinaria: "Maquinaria y equipo", mobiliario: "Mobiliario y Bienes Diversos", intangibles: "Intangibles" })[kind] || "Tipo no disponible";
+  }
+
+  function showTechnicalPdfPlaceholder(title, description) {
+    if (technicalPdfPreviewFrame) technicalPdfPreviewFrame.hidden = true;
+    if (technicalPdfPreviewEmpty) technicalPdfPreviewEmpty.hidden = false;
+    if (technicalPdfPrintButton) technicalPdfPrintButton.hidden = true;
+    if (technicalPdfPreviewTitle) technicalPdfPreviewTitle.textContent = "PDF final del avalúo";
+    if (technicalPdfPreviewMeta) technicalPdfPreviewMeta.textContent = "";
+    if (technicalPdfPreviewEmptyTitle) technicalPdfPreviewEmptyTitle.textContent = title;
+    if (technicalPdfPreviewEmptyDescription) technicalPdfPreviewEmptyDescription.textContent = description;
+  }
+
+  function renderTechnicalPdfPreview(appraisal) {
+    if (!appraisal) {
+      showTechnicalPdfPlaceholder("Selecciona un expediente concluido", "El documento final aparecerá aquí. Los expedientes en proceso todavía no generan una versión final.");
+      return;
+    }
+    const kind = technicalAppraisalKind(appraisal);
+    const typeLabel = technicalAppraisalKindLabel(kind);
+    if (technicalPdfPreviewTitle) technicalPdfPreviewTitle.textContent = `Avalúo ${appraisal.numeroAvaluo || ""}`.trim();
+    if (technicalPdfPreviewMeta) technicalPdfPreviewMeta.textContent = `${typeLabel} · ${appraisal.solicitante || "Solicitante sin registro"}`;
+    if (appraisal.estadoExpediente !== "completo") {
+      const isDraft = appraisal.estadoExpediente === "borrador";
+      showTechnicalPdfPlaceholder(isDraft ? "Avalúo en proceso" : "Estatus no confirmado", isDraft ? "El PDF final estará disponible cuando se concluya el expediente." : "No se mostrará un documento final hasta confirmar que el expediente esté concluido.");
+      if (technicalPdfPreviewTitle) technicalPdfPreviewTitle.textContent = `Avalúo ${appraisal.numeroAvaluo || ""}`.trim();
+      if (technicalPdfPreviewMeta) technicalPdfPreviewMeta.textContent = `${typeLabel} · ${isDraft ? "En proceso" : "Sin confirmar"}`;
+      return;
+    }
+    if (kind === "intangibles") {
+      showTechnicalPdfPlaceholder("Vista previa no disponible", "La ficha técnica de Intangibles todavía no cuenta con un generador de documento final.");
+      if (technicalPdfPreviewTitle) technicalPdfPreviewTitle.textContent = `Avalúo ${appraisal.numeroAvaluo || ""}`.trim();
+      if (technicalPdfPreviewMeta) technicalPdfPreviewMeta.textContent = `${typeLabel} · ${appraisal.solicitante || "Solicitante sin registro"}`;
+      return;
+    }
+    if (!technicalPdfPreviewFrame?.contentDocument) {
+      showTechnicalPdfPlaceholder("No se pudo abrir el visor", "Actualiza la pantalla y vuelve a seleccionar el expediente.");
+      return;
+    }
+    try {
+      const targetDocument = technicalPdfPreviewFrame.contentDocument;
+      if (kind === "mobiliario" || kind === "maquinaria") {
+        const detail = { appraisal, targetDocument, rendered: false };
+        window.dispatchEvent(new CustomEvent("control-avaluos:render-mobiliario-preview", { detail }));
+        if (!detail.rendered) throw new Error("No está disponible el generador de PDF de esta modalidad.");
+      } else if (kind === "automotriz") {
+        previewTechnicalPdf(appraisal, { document: targetDocument });
+      } else {
+        showTechnicalPdfPlaceholder("Vista previa no disponible", "Este tipo de avalúo todavía no cuenta con un generador de documento final.");
+        if (technicalPdfPreviewTitle) technicalPdfPreviewTitle.textContent = `Avalúo ${appraisal.numeroAvaluo || ""}`.trim();
+        if (technicalPdfPreviewMeta) technicalPdfPreviewMeta.textContent = `${typeLabel} · ${appraisal.solicitante || "Solicitante sin registro"}`;
+        return;
+      }
+      if (technicalPdfPreviewEmpty) technicalPdfPreviewEmpty.hidden = true;
+      technicalPdfPreviewFrame.hidden = false;
+      if (technicalPdfPrintButton) technicalPdfPrintButton.hidden = false;
+    } catch (error) {
+      showTechnicalPdfPlaceholder("No se pudo mostrar el documento", error?.message || "Vuelve a seleccionar el expediente para intentarlo de nuevo.");
+      if (technicalPdfPreviewTitle) technicalPdfPreviewTitle.textContent = `Avalúo ${appraisal.numeroAvaluo || ""}`.trim();
+      if (technicalPdfPreviewMeta) technicalPdfPreviewMeta.textContent = `${typeLabel} · ${appraisal.solicitante || "Solicitante sin registro"}`;
+    }
   }
 
   function setTechnicalCreationMode(creating) {
@@ -283,8 +365,11 @@
     const pages = Math.max(1, Math.ceil(appraisals.length / TECHNICAL_PAGE_SIZE));
     technicalPage = Math.min(Math.max(1, technicalPage), pages);
     const pageItems = appraisals.slice((technicalPage - 1) * TECHNICAL_PAGE_SIZE, technicalPage * TECHNICAL_PAGE_SIZE);
+    const selectedPreview = appraisals.find((item) => item.id === selectedTechnicalAppraisalId && item.estadoExpediente === "completo") || appraisals.find((item) => item.estadoExpediente === "completo") || null;
+    selectedTechnicalAppraisalId = selectedPreview?.id || null;
+    renderTechnicalPdfPreview(selectedPreview);
     const pagination = pages > 1 ? `<nav class="table-pagination" aria-label="Paginación de expedientes técnicos"><span>Mostrando ${Math.min((technicalPage - 1) * TECHNICAL_PAGE_SIZE + 1, appraisals.length)}-${Math.min(technicalPage * TECHNICAL_PAGE_SIZE, appraisals.length)} de ${appraisals.length}</span><div>${Array.from({ length: pages }, (_, index) => { const number = index + 1; return `<button type="button" class="table-page-button${number === technicalPage ? " is-active" : ""}" data-technical-page="${number}" aria-current="${number === technicalPage ? "page" : "false"}">${number}</button>`; }).join("")}</div></nav>` : "";
-    technicalList.innerHTML = `<div class="operational-table-wrap"><table class="operational-table operational-table-compact"><thead><tr><th>Número de avalúo</th><th>Solicitante</th><th>Tipo</th><th>Fecha</th><th>Elaboró</th><th>Acciones</th></tr></thead><tbody>${pageItems.length ? pageItems.map((appraisal) => { const isMaquinaria = appraisal.tipo === "maquinaria" || /maquinaria/i.test(String(appraisal.tipoAvaluo || appraisal.tipo || "")); const isMobiliario = appraisal.tipo === "mobiliario" && !isMaquinaria; const label = isMaquinaria ? "Maquinaria y Equipo" : (isMobiliario ? "Mobiliario y Bienes Diversos" : "Automotriz"); const status = appraisal.estadoExpediente === "borrador" ? " · Borrador" : ""; return `<tr><td><strong class="avaluo-list-number">${escapeHtml(appraisal.numeroAvaluo)}</strong></td><td>${escapeHtml(appraisal.solicitante)}</td><td>${label}<small class="technical-record-status">${status}</small></td><td>${escapeHtml(formatDate(appraisal.fechaAvaluo))}</td><td>${escapeHtml(appraisal.creadoPor || "Sin registro")}</td><td><div class="technical-row-actions"><button class="technical-icon-button action-edit" data-edit-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Editar" aria-label="Editar"><span class="action-icon" aria-hidden="true">✎</span></button>${appraisal.estadoExpediente === "borrador" ? "" : `<button class="technical-icon-button action-pdf" data-preview-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Ver PDF" aria-label="Ver PDF"><span class="action-icon action-icon-label" aria-hidden="true">PDF</span></button><button class="technical-icon-button action-word" data-word-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Ver o descargar Word" aria-label="Ver o descargar Word"><span class="action-icon action-icon-label" aria-hidden="true">W</span></button>`}<button class="technical-icon-button action-delete" data-delete-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Eliminar" aria-label="Eliminar"><span class="action-icon" aria-hidden="true">⌫</span></button></div></td></tr>`; }).join("") : `<tr><td colspan="6" class="empty">No hay expedientes técnicos para esta búsqueda o filtro.</td></tr>`}</tbody></table></div>${pagination}`;
+    technicalList.innerHTML = `<div class="operational-table-wrap"><table class="operational-table operational-table-compact"><thead><tr><th>Número de avalúo</th><th>Solicitante</th><th>Tipo</th><th>Fecha</th><th>Elaboró</th><th>Acciones</th></tr></thead><tbody>${pageItems.length ? pageItems.map((appraisal) => { const kind = technicalAppraisalKind(appraisal); const label = technicalAppraisalKindLabel(kind); const status = appraisal.estadoExpediente === "borrador" ? " · Borrador" : appraisal.estadoExpediente === "completo" ? " · Concluido" : ""; return `<tr class="${appraisal.id === selectedTechnicalAppraisalId ? "is-technical-pdf-selected" : ""}" data-technical-pdf-row="${escapeHtml(appraisal.id)}"><td><strong class="avaluo-list-number">${escapeHtml(appraisal.numeroAvaluo)}</strong></td><td>${escapeHtml(appraisal.solicitante)}</td><td>${label}<small class="technical-record-status">${status}</small></td><td>${escapeHtml(formatDate(appraisal.fechaAvaluo))}</td><td>${escapeHtml(appraisal.creadoPor || "Sin registro")}</td><td><div class="technical-row-actions"><button class="technical-icon-button action-edit" data-edit-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Editar" aria-label="Editar"><span class="action-icon" aria-hidden="true">✎</span></button>${appraisal.estadoExpediente === "borrador" ? "" : `<button class="technical-icon-button action-pdf" data-preview-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Ver PDF" aria-label="Ver PDF"><span class="action-icon action-icon-label" aria-hidden="true">PDF</span></button><button class="technical-icon-button action-word" data-word-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Ver o descargar Word" aria-label="Ver o descargar Word"><span class="action-icon action-icon-label" aria-hidden="true">W</span></button>`}<button class="technical-icon-button action-delete" data-delete-appraisal="${escapeHtml(appraisal.id)}" type="button" title="Eliminar" aria-label="Eliminar"><span class="action-icon" aria-hidden="true">⌫</span></button></div></td></tr>`; }).join("") : `<tr><td colspan="6" class="empty">No hay expedientes técnicos para esta búsqueda o filtro.</td></tr>`}</tbody></table></div>${pagination}`;
     technicalList.querySelectorAll("[data-technical-page]").forEach((button) => button.addEventListener("click", () => { technicalPage = Number(button.dataset.technicalPage) || 1; renderTechnicalList(); }));
     technicalList.querySelectorAll("[data-edit-appraisal]").forEach((button) => button.addEventListener("click", () => {
       const appraisal = app.getTechnicalAppraisals().find((item) => item.id === button.dataset.editAppraisal);
@@ -294,9 +379,9 @@
     }));
     technicalList.querySelectorAll("[data-preview-appraisal]").forEach((button) => button.addEventListener("click", () => {
       const appraisal = app.getTechnicalAppraisals().find((item) => item.id === button.dataset.previewAppraisal);
-      if (!appraisal) return;
-      if (appraisal.tipo === "mobiliario" || appraisal.tipo === "maquinaria" || /maquinaria/i.test(String(appraisal.tipoAvaluo || ""))) window.dispatchEvent(new CustomEvent("control-avaluos:preview-mobiliario", { detail: appraisal }));
-      else previewTechnicalPdf(appraisal);
+      if (!appraisal || appraisal.estadoExpediente !== "completo") return;
+      selectedTechnicalAppraisalId = appraisal.id;
+      renderTechnicalList();
     }));
     technicalList.querySelectorAll("[data-word-appraisal]").forEach((button) => button.addEventListener("click", () => {
       const appraisal = app.getTechnicalAppraisals().find((item) => item.id === button.dataset.wordAppraisal);
@@ -426,13 +511,16 @@
   }
 
   function previewTechnicalPdf(appraisal, options = {}) {
-    const reportWindow = window.open("", "_blank");
-    if (!reportWindow) { window.alert("El navegador bloqueó la vista previa. Permite ventanas emergentes para ver el PDF."); return; }
+    const targetDocument = options.document || null;
+    const reportWindow = targetDocument ? null : window.open("", "_blank");
+    if (!targetDocument && !reportWindow) { window.alert("El navegador bloqueó la vista previa. Permite ventanas emergentes para ver el PDF."); return; }
+    const reportDocument = targetDocument || reportWindow.document;
     const logoUrl = new URL("assets/correduria-publica-6-logo.bmp", window.location.href).href;
     const locationPhoto = appraisal.localizacionFoto ? `<div class="antecedents-location"><p>Fotografía de ubicación de los bienes</p><figure><img src="${escapeHtml(appraisal.localizacionFoto)}" alt="Ubicación de los bienes" /></figure></div>` : `<div class="antecedents-location is-empty"><p>Fotografía de ubicación de los bienes</p><figure><span>Sin fotografía registrada</span></figure></div>`;
-    if (!options.word) reportWindow.addEventListener("load", () => window.setTimeout(() => reportWindow.print(), 120), { once: true });
-    reportWindow.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8" /><title>Avalúo ${escapeHtml(appraisal.numeroAvaluo)}</title><style>@page{size:letter;margin:22mm 18mm}*{box-sizing:border-box}body{color:#1f302f;font-family:Georgia,'Times New Roman',serif;font-size:11pt;line-height:1.45;margin:0}.report-header{align-items:center;border-bottom:2px solid #92753b;display:flex;gap:12px;justify-content:center;margin-bottom:22px;padding-bottom:13px;text-align:center}.report-logo{height:48px;object-fit:contain;width:62px}.report-header h1{font-size:20pt;margin:0}.report-header p{color:#69726e;font-size:12pt;margin:3px 0 0}.section-title{align-items:baseline;border-bottom:1px solid #c8c0b2;display:flex;gap:8px;margin:20px 0 13px;padding-bottom:7px}.section-title span{font-size:15pt;font-weight:700}.section-title h2{font-size:15pt;margin:0}.pdf-field{display:grid;grid-template-columns:205px 1fr;margin:7px 0}.pdf-field strong{font-size:10pt}.pdf-field span{border-bottom:1px dotted #aba396;min-height:17px;padding-bottom:1px}.legal-note{margin:12px 0}.legal-note strong{display:inline-block;min-width:220px}.location-title{font-size:11pt;font-weight:700;margin:18px 0 7px}.location-photo{margin:0}.location-photo img{border:1px solid #c8c0b2;display:block;max-height:390px;max-width:100%;object-fit:contain}.pdf-empty{color:#69726e;font-style:italic}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header class="report-header"><img class="report-logo" src="${logoUrl}" alt="Logotipo Correduría Pública No. 6" /><div><h1>Correduría Pública No. 6</h1><p>Plaza Coahuila</p></div></header><section><div class="section-title"><span>I.-</span><h2>Antecedentes</h2></div>${pdfField("Solicitante:", appraisal.solicitante)}<p class="legal-note"><strong>Titular responsable del dictamen:</strong> Lic. Juan Manuel Barrera Martínez</p><p class="legal-note"><strong>Autorización:</strong> Habilitación de Corredor Público No. 6 para ejercer la función en la Plaza del Estado de Coahuila.</p><p class="legal-note"><strong>Autoridad que expide autorización:</strong> Secretaría de Economía.</p><p class="legal-note"><strong>Inscripción:</strong> Bajo el número 185, a Foja 69, del Libro de Registro de Corredores 2 de la Secretaría de Economía.</p><p class="legal-note"><strong>Fundamento:</strong> Se expide el presente avalúo, con las facultades que otorgan los artículos 5° y 6º fracción II de la Ley Federal de Correduría Pública.</p><p class="legal-note"><strong>Vigencia del Avalúo:</strong> El presente avalúo tiene una vigencia de 6 meses, a partir de la fecha de expedición.</p>${pdfField("Fecha de solicitud:", formatDate(appraisal.fechaSolicitud))}${pdfField("Fecha del Avalúo (visita):", formatDate(appraisal.fechaVisita))}${pdfField("Fecha del Avalúo:", formatDate(appraisal.fechaAvaluo))}${pdfField("Bienes a valuar:", appraisal.bienesAValuar)}${pdfField("Propietario:", appraisal.propietario)}${pdfField("Ubicación de los Bienes:", appraisal.ubicacionBienes)}${pdfField("Objeto del avalúo:", appraisal.objetivoAvaluo)}${pdfField("Propósito del avalúo:", appraisal.propositoAvaluo)}<div class="antecedents-bottom">${locationPhoto}<div class="signature-cover"><p class="signature-role">Titular de la Correduría</p><div class="signature-space"></div><strong>Lic. Juan Manuel Barrera Martínez</strong><p class="signature-office">Correduría Pública No. 6<br />Plaza Coahuila</p></div></div></section></body></html>`);
-    reportWindow.document.head.insertAdjacentHTML("beforeend", `<style>
+    if (!targetDocument && !options.word) reportWindow.addEventListener("load", () => window.setTimeout(() => reportWindow.print(), 120), { once: true });
+    reportDocument.open();
+    reportDocument.write(`<!doctype html><html lang="es"><head><meta charset="utf-8" /><title>Avalúo ${escapeHtml(appraisal.numeroAvaluo)}</title><style>@page{size:letter;margin:22mm 18mm}*{box-sizing:border-box}body{color:#1f302f;font-family:Georgia,'Times New Roman',serif;font-size:11pt;line-height:1.45;margin:0}.report-header{align-items:center;border-bottom:2px solid #92753b;display:flex;gap:12px;justify-content:center;margin-bottom:22px;padding-bottom:13px;text-align:center}.report-logo{height:48px;object-fit:contain;width:62px}.report-header h1{font-size:20pt;margin:0}.report-header p{color:#69726e;font-size:12pt;margin:3px 0 0}.section-title{align-items:baseline;border-bottom:1px solid #c8c0b2;display:flex;gap:8px;margin:20px 0 13px;padding-bottom:7px}.section-title span{font-size:15pt;font-weight:700}.section-title h2{font-size:15pt;margin:0}.pdf-field{display:grid;grid-template-columns:205px 1fr;margin:7px 0}.pdf-field strong{font-size:10pt}.pdf-field span{border-bottom:1px dotted #aba396;min-height:17px;padding-bottom:1px}.legal-note{margin:12px 0}.legal-note strong{display:inline-block;min-width:220px}.location-title{font-size:11pt;font-weight:700;margin:18px 0 7px}.location-photo{margin:0}.location-photo img{border:1px solid #c8c0b2;display:block;max-height:390px;max-width:100%;object-fit:contain}.pdf-empty{color:#69726e;font-style:italic}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header class="report-header"><img class="report-logo" src="${logoUrl}" alt="Logotipo Correduría Pública No. 6" /><div><h1>Correduría Pública No. 6</h1><p>Plaza Coahuila</p></div></header><section><div class="section-title"><span>I.-</span><h2>Antecedentes</h2></div>${pdfField("Solicitante:", appraisal.solicitante)}<p class="legal-note"><strong>Titular responsable del dictamen:</strong> Lic. Juan Manuel Barrera Martínez</p><p class="legal-note"><strong>Autorización:</strong> Habilitación de Corredor Público No. 6 para ejercer la función en la Plaza del Estado de Coahuila.</p><p class="legal-note"><strong>Autoridad que expide autorización:</strong> Secretaría de Economía.</p><p class="legal-note"><strong>Inscripción:</strong> Bajo el número 185, a Foja 69, del Libro de Registro de Corredores 2 de la Secretaría de Economía.</p><p class="legal-note"><strong>Fundamento:</strong> Se expide el presente avalúo, con las facultades que otorgan los artículos 5° y 6º fracción II de la Ley Federal de Correduría Pública.</p><p class="legal-note"><strong>Vigencia del Avalúo:</strong> El presente avalúo tiene una vigencia de 6 meses, a partir de la fecha de expedición.</p>${pdfField("Fecha de solicitud:", formatDate(appraisal.fechaSolicitud))}${pdfField("Fecha del Avalúo (visita):", formatDate(appraisal.fechaVisita))}${pdfField("Fecha del Avalúo:", formatDate(appraisal.fechaAvaluo))}${pdfField("Bienes a valuar:", appraisal.bienesAValuar)}${pdfField("Propietario:", appraisal.propietario)}${pdfField("Ubicación de los Bienes:", appraisal.ubicacionBienes)}${pdfField("Objeto del avalúo:", appraisal.objetivoAvaluo)}${pdfField("Propósito del avalúo:", appraisal.propositoAvaluo)}<div class="antecedents-bottom">${locationPhoto}<div class="signature-cover"><p class="signature-role">Titular de la Correduría</p><div class="signature-space"></div><strong>Lic. Juan Manuel Barrera Martínez</strong><p class="signature-office">Correduría Pública No. 6<br />Plaza Coahuila</p></div></div></section></body></html>`);
+    reportDocument.head.insertAdjacentHTML("beforeend", `<style>
       @page{size:letter;margin:17mm 17mm 18mm}
       body{background:#fff;color:#233835;font-family:Georgia,'Times New Roman',serif;font-size:10.5pt;line-height:1.52}
       .report-header{background:linear-gradient(105deg,#f8f4ea 0%,#fffdfa 62%,#f5eee0 100%);border-bottom:1px solid #b49355;border-top:4px solid #26443f;box-shadow:0 2px 0 rgba(38,68,63,.05);gap:15px;margin-bottom:25px;padding:15px 17px 14px;text-align:left}
@@ -592,14 +680,15 @@
       .antecedents-bottom{align-items:end;break-inside:avoid;display:grid;gap:12mm;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);margin-top:12mm;page-break-inside:avoid}.antecedents-location>p{color:#354744;font-size:9.5pt;font-weight:700;margin:0 0 6px}.antecedents-location figure{align-items:center;aspect-ratio:16/10;border:1px solid #c8c0b2;display:flex;justify-content:center;margin:0;overflow:hidden}.antecedents-location img{display:block;height:100%;object-fit:cover;width:100%}.antecedents-location.is-empty figure{background:#fbfaf6;color:#777;font-style:italic}.signature-cover{text-align:center;margin:0}.signature-cover .signature-role{font-size:10pt;font-weight:400;margin:0}.signature-cover .signature-space{height:22mm}.signature-cover strong{display:block;font-size:10.5pt}.signature-cover .signature-office{font-size:10.5pt;font-weight:700;line-height:1.35;margin:8px 0 0}.pdf-conclusion{break-before:page;display:flex;flex-direction:column;min-height:246mm;page-break-before:always}.pdf-conclusion .signature-block{margin-top:auto;margin-bottom:22mm;text-align:center}.pdf-conclusion .signature-block p{font-size:11.2pt;font-weight:700;line-height:1.35;margin:0 0 5px}.pdf-conclusion .signature-space{height:22mm}.pdf-conclusion .signature-block strong{font-size:11pt}.conclusion-legal{border-top:2px solid #26443f;margin-top:auto;padding-top:10px}
       .conclusion-legal p{font-size:10.2pt;font-weight:700;line-height:1.36;margin:0 0 7px}
     </style>`);
-    const reportHeader = reportWindow.document.querySelector(".report-header");
+    const reportHeader = reportDocument.querySelector(".report-header");
     if (reportHeader) reportHeader.insertAdjacentHTML("afterend", `<p class="report-folio"><strong>Número de avalúo:</strong> ${escapeHtml(appraisal.numeroAvaluo)}</p>`);
-    const antecedentesTitle = reportWindow.document.querySelector(".section-title h2");
+    const antecedentesTitle = reportDocument.querySelector(".section-title h2");
     if (antecedentesTitle) antecedentesTitle.textContent = "ANTECEDENTES";
-    reportWindow.document.body.insertAdjacentHTML("beforeend", [renderPdfCharacteristics(appraisal), renderPdfConsiderations(appraisal), renderPdfMarketResearch(appraisal), renderPdfValues(appraisal), renderPdfLegalConsiderations(appraisal), renderPdfConclusion(appraisal)].join(""));
-    reportWindow.document.close();
-    reportWindow.focus();
-    if (options.word) window.setTimeout(() => { window.ControlAvaluosWord?.exportHtml(reportWindow.document.documentElement.outerHTML, appraisal.numeroAvaluo); reportWindow.close(); }, 250);
+    reportDocument.body.insertAdjacentHTML("beforeend", [renderPdfCharacteristics(appraisal), renderPdfConsiderations(appraisal), renderPdfMarketResearch(appraisal), renderPdfValues(appraisal), renderPdfLegalConsiderations(appraisal), renderPdfConclusion(appraisal)].join(""));
+if (targetDocument) targetDocument.head.insertAdjacentHTML("beforeend", `<meta name="viewport" content="width=device-width, initial-scale=1"/><style id="cp6-technical-pdf-screen-preview">@media screen{html{background:#edf0f3}body{background:#fff!important;box-shadow:0 2px 18px rgba(25,35,45,.13);margin:16px auto!important;max-width:816px;padding:18px 24px!important;width:auto!important}.pdf-characteristics,.pdf-considerations,.pdf-market-research,.pdf-values,.pdf-legal-considerations,.pdf-conclusion,.vehicle-page{break-before:auto!important;page-break-before:auto!important}}@media screen and (max-width:560px){body{margin:0!important;padding:12px!important}.pdf-field{grid-template-columns:1fr!important}.antecedents-bottom{grid-template-columns:1fr!important}.market-research-table,.appraisal-values-table{font-size:8pt!important}}</style>`);
+    reportDocument.close();
+    if (reportWindow) reportWindow.focus();
+    if (options.word && reportWindow) window.setTimeout(() => { window.ControlAvaluosWord?.exportHtml(reportDocument.documentElement.outerHTML, appraisal.numeroAvaluo); reportWindow.close(); }, 250);
   }
 
   function openTechnicalCreation() {
@@ -1066,8 +1155,19 @@
     renderTechnicalList();
   });
   window.addEventListener("control-avaluos:technical-appraisals-updated", () => { refreshTechnicalFolio(); renderTechnicalList(); });
+  window.addEventListener("control-avaluos:technical-preview-selection", (event) => {
+    const id = event.detail?.id;
+    if (!id) return;
+    selectedTechnicalAppraisalId = id;
+    renderTechnicalList();
+  });
   technicalSearchInput.addEventListener("input", () => { technicalPage = 1; renderTechnicalList(); });
   technicalStatusFilter?.addEventListener("change", () => { technicalPage = 1; renderTechnicalList(); });
+  technicalPdfPrintButton?.addEventListener("click", () => {
+    if (technicalPdfPreviewFrame?.hidden || !technicalPdfPreviewFrame?.contentWindow) return;
+    technicalPdfPreviewFrame.contentWindow.focus();
+    technicalPdfPreviewFrame.contentWindow.print();
+  });
   technicalDateInput.addEventListener("change", refreshTechnicalFolio);
   typeSelect.addEventListener("change", () => {
     const automotriz = typeSelect.value === "automotriz";
@@ -1143,6 +1243,8 @@
       message.textContent = "Guardando el expediente técnico…";
       await persistAutomotiveImages(appraisal);
       const saved = await app.saveTechnicalAppraisal(appraisal);
+      selectedTechnicalAppraisalId = saved.id;
+      renderTechnicalList();
       folioInput.value = saved.numeroAvaluo || folioInput.value;
       message.classList.remove("is-error");
       message.classList.add("is-success");
