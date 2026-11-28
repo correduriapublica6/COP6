@@ -3,13 +3,13 @@ body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPa
   align-items: stretch !important;
   display: grid !important;
   gap: 18px !important;
-  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr) !important;
+  grid-template-columns: minmax(265px, .42fr) minmax(0, 1fr) !important;
   margin: 16px 0 0 !important;
   min-width: 0 !important;
   width: 100% !important;
 }
 
-body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel > .dashboard-tabs {
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel {
   align-self: start !important;
   background: #fff !important;
   border: 1px solid #e2e7eb !important;
@@ -57,7 +57,7 @@ body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-p
   flex-direction: column !important;
   gap: 0 !important;
   margin: 0 !important;
-  min-height: 650px !important;
+  min-height: 690px !important;
   min-width: 0 !important;
   overflow: hidden !important;
   padding: 0 !important;
@@ -138,7 +138,7 @@ body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-p
   display: flex !important;
   flex: 1 1 auto !important;
   justify-content: center !important;
-  min-height: 565px !important;
+  min-height: 600px !important;
   min-width: 0 !important;
   overflow: auto !important;
   padding: 14px !important;
@@ -154,7 +154,7 @@ body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPre
   display: block !important;
   flex: 1 1 auto !important;
   height: 100% !important;
-  min-height: 565px !important;
+  min-height: 600px !important;
   min-width: 0 !important;
   width: 100% !important;
 }
@@ -175,7 +175,7 @@ body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-p
   justify-content: center !important;
   margin: auto !important;
   max-width: 390px !important;
-  min-height: 565px !important;
+  min-height: 600px !important;
   padding: 26px !important;
   text-align: center !important;
   width: 100% !important;
@@ -205,7 +205,7 @@ body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-p
   }
 
   body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-panel {
-    min-height: 620px !important;
+    min-height: 660px !important;
   }
 }
 
@@ -241,4 +241,216 @@ body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-p
   body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-print-button {
     transition: none !important;
   }
+}
+
+/* Bandeja compacta con búsqueda y filtros integrados. */
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel {
+  align-self: start !important;
+  background: #fff !important;
+  border: 1px solid #dfe5e9 !important;
+  border-radius: 13px !important;
+  box-shadow: 0 4px 15px rgba(30, 41, 52, .04) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: min(860px, calc(100vh - 150px)) !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-heading {
+  align-items: center !important;
+  border-bottom: 1px solid #e7ecef !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+  justify-content: space-between !important;
+  margin: 0 !important;
+  padding: 15px 15px 11px !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-heading h3 {
+  color: #34414a !important;
+  font: 700 15px/1.3 Arial, Helvetica, sans-serif !important;
+  margin: 0 !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-heading .section-count {
+  align-items: center !important;
+  background: #edf1f3 !important;
+  border-radius: 999px !important;
+  color: #53616a !important;
+  display: inline-flex !important;
+  font: 700 11px/1 Arial, Helvetica, sans-serif !important;
+  justify-content: center !important;
+  min-height: 24px !important;
+  min-width: 24px !important;
+  padding: 0 7px !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-controls {
+  display: grid !important;
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 11px 12px 12px !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-controls .cp6-approved-technical-search {
+  align-items: center !important;
+  background: #fff !important;
+  border: 1px solid #d6dee3 !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  gap: 8px !important;
+  min-height: 38px !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-controls .cp6-approved-technical-search > i { color: #78858d !important; flex: 0 0 auto !important; font-size: 13px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalSearchInput {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #37434a !important;
+  font: 400 11px/1.3 Arial, Helvetica, sans-serif !important;
+  min-height: 34px !important;
+  min-width: 0 !important;
+  outline: none !important;
+  padding: 7px 0 !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalStatusFilter {
+  background: #fff !important;
+  border: 1px solid #d6dee3 !important;
+  border-radius: 8px !important;
+  color: #44515a !important;
+  font: 500 11px/1.3 Arial, Helvetica, sans-serif !important;
+  min-height: 36px !important;
+  min-width: 0 !important;
+  padding: 7px 9px !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-controls #technicalFilteredCount { color: #718089 !important; font: 500 10px/1.3 Arial, Helvetica, sans-serif !important; min-height: 13px !important; padding: 0 2px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalAppraisalList {
+  border: 0 !important;
+  display: grid !important;
+  flex: 1 1 auto !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  max-height: 100% !important;
+  min-height: 120px !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  padding: 0 10px 12px !important;
+  scrollbar-color: #c3cdd2 transparent !important;
+  scrollbar-width: thin !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card {
+  background: #fff !important;
+  border: 1px solid #e1e7eb !important;
+  border-radius: 9px !important;
+  color: #39464e !important;
+  display: grid !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  padding: 10px !important;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card.is-technical-pdf-selected { background: #f0f3f5 !important; border-color: #8998a1 !important; box-shadow: inset 3px 0 #596771 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-main {
+  align-items: flex-start !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: inherit !important;
+  cursor: pointer !important;
+  display: flex !important;
+  gap: 8px !important;
+  justify-content: space-between !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-main:focus-visible { border-radius: 5px !important; outline: 2px solid #8797a0 !important; outline-offset: 2px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-main-copy { display: grid !important; gap: 3px !important; min-width: 0 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-main-copy strong { color: #313c43 !important; font: 700 14px/1.25 Arial, Helvetica, sans-serif !important; overflow-wrap: anywhere !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-kind { color: #6d7a82 !important; font: 700 9px/1.3 Arial, Helvetica, sans-serif !important; letter-spacing: .055em !important; text-transform: uppercase !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-main-copy > span:not(.technical-appraisal-card-kind) { color: #68767e !important; font: 500 10px/1.3 Arial, Helvetica, sans-serif !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-record-status { align-items: center !important; border-radius: 999px !important; display: inline-flex !important; flex: 0 0 auto !important; font: 700 9px/1.2 Arial, Helvetica, sans-serif !important; gap: 5px !important; justify-self: start !important; margin: 0 !important; padding: 4px 7px !important; white-space: nowrap !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-record-status.is-complete { background: #e8f2ed !important; color: #426b59 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-record-status.is-draft { background: #f3eddc !important; color: #7b6431 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-record-status.is-unknown { background: #edf0f2 !important; color: #68757d !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-date { align-items: center !important; color: #728089 !important; display: flex !important; flex: 0 0 auto !important; font: 400 10px/1.35 Arial, Helvetica, sans-serif !important; gap: 8px !important; min-width: 0 !important; overflow-wrap: anywhere !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-date i { color: #75828a !important; font-size: 10px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-meta { display: grid !important; gap: 6px 10px !important; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) !important; min-width: 0 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-meta > div { display: grid !important; gap: 2px !important; min-width: 0 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-meta span { color: #89949a !important; font: 700 8px/1.25 Arial, Helvetica, sans-serif !important; letter-spacing: .045em !important; text-transform: uppercase !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-meta strong { color: #4c5960 !important; font: 500 10px/1.3 Arial, Helvetica, sans-serif !important; overflow-wrap: anywhere !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-actions { align-items: center !important; border-top: 1px solid #edf0f2 !important; display: flex !important; flex-wrap: wrap !important; gap: 5px !important; justify-content: flex-start !important; padding: 7px 0 0 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-actions .technical-icon-button { align-items: center !important; background: #f7f8f9 !important; border: 1px solid #dce3e7 !important; border-radius: 7px !important; box-shadow: none !important; color: #51606a !important; display: inline-flex !important; font: 600 10px/1 Arial, Helvetica, sans-serif !important; gap: 5px !important; height: 29px !important; justify-content: center !important; margin: 0 !important; min-width: 30px !important; padding: 4px 7px !important; width: auto !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-actions .technical-icon-button:hover { background: #eef1f3 !important; border-color: #cbd5db !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-actions .action-pdf { background: #edf1f3 !important; border-color: #cfd8de !important; color: #3d4b53 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-actions .action-delete { color: #8c514a !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-actions .action-icon { font-size: 12px !important; line-height: 1 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-actions .action-icon-label { display: inline !important; font: 700 9px/1 Arial, Helvetica, sans-serif !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-empty { background: #fafbfb !important; border: 1px dashed #d5dee3 !important; border-radius: 8px !important; color: #78858d !important; font: 500 10px/1.4 Arial, Helvetica, sans-serif !important; padding: 10px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel .table-pagination { align-items: center !important; background: #fff !important; border-top: 1px solid #edf0f2 !important; bottom: 0 !important; display: flex !important; font: 500 10px/1.3 Arial, Helvetica, sans-serif !important; gap: 8px !important; justify-content: space-between !important; margin: 0 !important; padding: 10px 12px !important; position: sticky !important; z-index: 1 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel .table-pagination > div { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel .table-page-button { background: #fff !important; border: 1px solid #d6dee3 !important; border-radius: 6px !important; color: #52616a !important; font: 600 10px/1 Arial, Helvetica, sans-serif !important; height: 26px !important; min-width: 26px !important; padding: 0 5px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel .table-page-button.is-active { background: #3d454b !important; border-color: #3d454b !important; color: #fff !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalAppraisalList:empty { min-height: 120px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-controls[hidden] { display: none !important; }
+
+/* Acciones contextuales de Gestión en la barra superior visible. */
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions { align-items: center !important; display: flex !important; flex: 0 0 auto !important; flex-wrap: wrap !important; gap: 8px !important; justify-content: flex-end !important; margin-left: auto !important; }
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions.is-hidden,
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions button.is-hidden { display: none !important; }
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions button { align-items: center !important; border-radius: 8px !important; box-shadow: none !important; display: inline-flex !important; font: 600 12px/1.2 Arial, Helvetica, sans-serif !important; gap: 7px !important; justify-content: center !important; min-height: 38px !important; padding: 9px 12px !important; white-space: nowrap !important; }
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions .technical-context-back { background: #fff !important; border: 1px solid #d2dbe0 !important; color: #4b5961 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions .technical-context-create { background: #303a40 !important; border: 1px solid #303a40 !important; color: #fff !important; }
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions .technical-context-create:hover { background: #20292e !important; border-color: #20292e !important; }
+body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions button:focus-visible { outline: 3px solid #a8b5bc !important; outline-offset: 2px !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #perfilView .cp6-profile-connection { align-items: center !important; display: grid !important; gap: 3px 8px !important; grid-template-columns: 8px minmax(0, 1fr) !important; grid-template-rows: auto auto !important; justify-content: start !important; position: relative !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #perfilView .cp6-profile-connection::before { grid-column: 1 !important; grid-row: 1 / span 2 !important; margin: 0 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #perfilView .cp6-profile-connection > span { color: #7a858b !important; font: 500 9px/1.2 Arial, Helvetica, sans-serif !important; grid-column: 2 !important; grid-row: 1 !important; padding: 0 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #perfilView .cp6-profile-connection > strong { color: #47545b !important; font: 600 11px/1.3 Arial, Helvetica, sans-serif !important; grid-column: 2 !important; grid-row: 2 !important; padding: 0 !important; }
+@media (max-width: 1120px) {
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel:not([hidden]) { grid-template-columns: minmax(0, 1fr) !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel { max-height: 560px !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-panel { min-height: 660px !important; }
+}
+@media (max-width: 640px) {
+  body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions { flex: 1 1 100% !important; justify-content: flex-start !important; margin: 10px 0 0 !important; width: 100% !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui .technical-context-actions button { flex: 1 1 auto !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel:not([hidden]) { gap: 12px !important; margin-top: 10px !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-queue-panel { max-height: 620px !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-main { flex-wrap: wrap !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card-main > .technical-appraisal-card-date { width: 100% !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-heading { align-items: flex-start !important; flex-direction: column !important; gap: 9px !important; padding: 13px !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-print-button { width: 100% !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-panel { min-height: 550px !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-stage { min-height: 480px !important; padding: 7px !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection #technicalPdfPreviewFrame,
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-preview-empty { min-height: 480px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-appraisal-card,
+  body.cp6-redesign #appShell.cp6-approved-ui #crearAvaluoSection .technical-pdf-print-button { transition: none !important; }
+}
+
+/* Evitar que las reglas globales de tablas compriman las acciones de cada tarjeta. */
+body.cp6-redesign #appShell#appShell#appShell#appShell.cp6-approved-ui #crearAvaluoSection #technicalListPanel #technicalAppraisalList .technical-appraisal-card-actions .technical-icon-button {
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+  height: 29px !important;
+  max-width: none !important;
+  min-height: 29px !important;
+  min-width: 32px !important;
+  overflow: visible !important;
+  padding: 4px 7px !important;
+  white-space: nowrap !important;
+  width: auto !important;
 }

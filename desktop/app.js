@@ -171,6 +171,10 @@
     if (label) label.textContent = normalized === "online" ? "En línea" : normalized === "checking" ? "Comprobando servidor" : "Sin conexión";
     if (usersConnectionLabel) usersConnectionLabel.textContent = normalized === "online" ? "En línea" : normalized === "checking" ? "Comprobando servidor" : "Sin conexión";
     if (indicator) indicator.title = normalized === "online" ? "Conectado al servidor de Recepción; los datos se sincronizan con la base central." : normalized === "checking" ? "Comprobando conexión con el servidor de Recepción." : "No se puede acceder al servidor de Recepción; los datos no se están sincronizando.";
+    const profileConnection = $("#profileConnectionBadge");
+    const profileConnectionLabel = $("#profileConnectionStatus");
+    if (profileConnection) profileConnection.dataset.connectionState = normalized;
+    if (profileConnectionLabel) profileConnectionLabel.textContent = normalized === "online" ? "En línea" : normalized === "checking" ? "Comprobando conexión" : "Sin conexión";
   }
   function loadTechnicalObjectives() {
     try {
@@ -934,7 +938,7 @@
     configuracion: { title: "Configuración", kicker: "", description: "Exporta, importa y respalda la información del equipo." },
     mensajeria: { title: "Mensajería", kicker: "COMUNICACIÓN INSTITUCIONAL", description: "Conecta con el equipo CP6 y los usuarios externos en conversaciones seguras." },
     juegos: { title: "Juegos", kicker: "ESPACIO DE DESCANSO", description: "Elige una actividad para despejar la mente entre tus actividades de trabajo." },
-    perfil: { title: "Inicio", kicker: "ESPACIO DE TRABAJO", description: "Métricas y avalúos de tu operación." },
+    perfil: { title: "Mi perfil", kicker: "", description: "Datos de cuenta y rendimiento." },
     buscar: { title: "Buscar", kicker: "CONSULTA DE AVALÚOS", description: "Localiza registros de Recepción y consulta su información." },
   };
   function setUsersSection(section = "menu") {
@@ -981,6 +985,7 @@
     window.dispatchEvent(new CustomEvent("control-avaluos:close-technical-creation"));
     activeAppView = view;
     appShell.classList.remove("is-reception-view");
+    $("#technicalContextActions")?.classList.add("is-hidden");
     $("#pageTitle").closest(".workspace-header")?.classList.toggle("avaluos-header", view === "avaluos");
     $$(".app-view").forEach((section) => { const active = section.id === `${view}View`; section.hidden = !active; section.classList.toggle("is-active", active); });
     $$("[data-app-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.appView === (view === "perfil" ? "inicio" : view)));
@@ -2154,15 +2159,17 @@
     closeProfileMenu();
     const user = String(activeSessionUser || "");
     const remote = Array.isArray(remoteUsers) ? remoteUsers.find((item) => item.name === user) : null;
+    $("#profilePageName") && ($("#profilePageName").textContent = user || "No registrado");
+    $("#profilePageInitial") && ($("#profilePageInitial").textContent = Array.from(user.trim())[0]?.toLocaleUpperCase("es-MX") || "U");
     $("#profilePageEmail") && ($("#profilePageEmail").textContent = remote?.email || "No registrado");
     $("#profilePagePhone") && ($("#profilePagePhone").textContent = remote?.phone || "No registrado");
     $("#profilePageRole") && ($("#profilePageRole").textContent = roleLabel(roleFor(user)));
-    $("#profilePageBrokerage") && ($("#profilePageBrokerage").textContent = remote?.brokerage || "Correduría Pública 6 - Torreón");
     switchAppView("perfil");
     profileRequestsPage = 1;
     renderProfileDashboard();
   };
   profileButton?.addEventListener("click", (event) => { event.stopPropagation(); const open = profileMenu?.hidden !== false; if (profileMenu) profileMenu.hidden = !open; profileButton.setAttribute("aria-expanded", String(open)); });
+  $("#profileChangePasswordButton")?.addEventListener("click", openCredentialSetup);
   $("#profileMetricsFilter")?.addEventListener("change", () => { profileRequestsPage = 1; renderProfileDashboard(); });
   $("#profilePeriodFilter")?.addEventListener("change", (event) => { $("#profileCustomDates") && ($("#profileCustomDates").hidden = event.target.value !== "custom"); profileRequestsPage = 1; renderProfileDashboard(); });
   $("#profileStartDate")?.addEventListener("change", () => { profileRequestsPage = 1; renderProfileDashboard(); });
@@ -2196,6 +2203,7 @@
       validacion: { title: "Validación", description: "Autoriza folios y verifica cuáles siguen pendientes de Recepción." },
     }[section] || { title: "Avalúos", description: "" };
     const inAvaluos = activeAppView === "avaluos";
+    $("#technicalContextActions")?.classList.toggle("is-hidden", !inAvaluos || section !== "crear");
     appShell.classList.toggle("is-reception-view", inAvaluos && section === "recepcion");
     $("#pageTitle").textContent = details.title;
     $("#pageDescription").textContent = details.description;
@@ -2226,6 +2234,7 @@
   });
   window.addEventListener("control-avaluos:technical-creation-state", (event) => {
     if (activeAppView !== "avaluos") return;
+    $("#technicalContextActions")?.classList.toggle("is-hidden", Boolean(event.detail));
     $("#newTechnicalAppraisalButton").classList.toggle("is-hidden", Boolean(event.detail) || !canEdit());
   });
   window.addEventListener("control-avaluos:close-reception-editor", closeDialog);
