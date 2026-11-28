@@ -469,3 +469,41 @@ body.cp6-redesign #appShell.control-shell #buscarView .search-detail-field-wide 
 body.cp6-redesign #appShell.control-shell #buscarView .search-detail-section { margin-top: 15px; padding-top: 12px; }
 body.cp6-redesign #appShell.control-shell #buscarView .search-detail-actions button { flex: 1 1 auto; }
 }
+
+/* Buscador: contacto bajo el solicitante y folios alineados al extremo derecho. */
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-topline {
+  align-items: flex-start;
+  gap: 14px;
+  justify-content: space-between;
+  letter-spacing: 0;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-applicant-block { flex: 1 1 260px; min-width: 0; }
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-applicant-block h3 {
+  color: #202b35;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-contact-line {
+  color: #6d7983;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-identifiers {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  margin-left: auto;
+  max-width: 100%;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-identifier { white-space: nowrap; }
+@media (max-width: 520px) {
+  body.cp6-redesign #appShell.control-shell #buscarView .search-detail-topline { gap: 10px; }
+  body.cp6-redesign #appShell.control-shell #buscarView .search-detail-applicant-block { flex-basis: 100%; }
+  body.cp6-redesign #appShell.control-shell #buscarView .search-detail-identifiers { width: 100%; }
+}
