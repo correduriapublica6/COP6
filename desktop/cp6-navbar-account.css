@@ -1,0 +1,246 @@
+/* CP6 · Perfil, estado del servidor y herramientas inferiores de la barra lateral.
+   Solo estilos: se conservan los botones, identificadores y eventos existentes. */
+@media (min-width: 1001px) {
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .v2-sidebar-foot {
+    display: block !important;
+    margin-top: auto !important;
+    padding: 10px 0 0 !important;
+    border-top: 0 !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-account {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 52px !important;
+    margin: 0 0 8px !important;
+    padding: 6px 7px !important;
+    box-sizing: border-box !important;
+    border: 1px solid rgba(226, 232, 240, .11) !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, .035) !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .navbar-profile-wrap {
+    position: relative !important;
+    display: flex !important;
+    flex: 1 1 82px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    height: auto !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #profileButton.navbar-profile-button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex: 1 1 auto !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 2px !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #f3f6f8 !important;
+    transform: none !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #profileButton .navbar-profile-avatar {
+    order: 0 !important;
+    display: grid !important;
+    flex: 0 0 30px !important;
+    place-items: center !important;
+    width: 30px !important;
+    height: 30px !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(226, 232, 240, .16) !important;
+    border-radius: 9px !important;
+    background: #303943 !important;
+    color: #fff !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #profileButton .navbar-profile-avatar .user-icon {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #profileButton::after {
+    order: 1 !important;
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    color: #f3f6f8 !important;
+    content: "Mi perfil" !important;
+    font: 650 10px/1.2 "DM Sans", Inter, sans-serif !important;
+    text-align: left !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #profileButton .navbar-profile-chevron {
+    order: 2 !important;
+    flex: 0 0 11px !important;
+    width: 11px !important;
+    height: 11px !important;
+    margin-left: 0 !important;
+    opacity: .78 !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-status {
+    display: flex !important;
+    flex: 0 1 64px !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+    max-width: 64px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: #d6dde4 !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #serverConnectionStatus {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #serverConnectionStatus::before {
+    display: block !important;
+    flex: 0 0 6px !important;
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    background: #31c982 !important;
+    box-shadow: 0 0 0 3px rgba(49, 201, 130, .12) !important;
+    content: "" !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui[data-server-status="checking"] > .v2-sidebar #serverConnectionStatus::before,
+  body.cp6-redesign[data-server-status="checking"] #appShell.control-shell.cp6-approved-ui > .v2-sidebar #serverConnectionStatus::before {
+    background: #e7ad50 !important;
+    box-shadow: 0 0 0 3px rgba(231, 173, 80, .12) !important;
+  }
+
+  body.cp6-redesign[data-server-status="offline"] #appShell.control-shell.cp6-approved-ui > .v2-sidebar #serverConnectionStatus::before {
+    background: #e77979 !important;
+    box-shadow: 0 0 0 3px rgba(231, 121, 121, .12) !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #serverStatusLabel {
+    display: block !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    color: #d6dde4 !important;
+    font: 600 9px/1.2 "DM Sans", Inter, sans-serif !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 5px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn {
+    position: relative !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 !important;
+    border: 1px solid #3a434d !important;
+    border-radius: 10px !important;
+    background: #20262d !important;
+    box-shadow: none !important;
+    color: #f3f6f8 !important;
+    transform: none !important;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:hover,
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:focus-visible {
+    border-color: #647181 !important;
+    background: #303943 !important;
+    color: #fff !important;
+    outline: none !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .logout-header-button {
+    border-color: rgba(190, 93, 101, .34) !important;
+    background: rgba(126, 46, 54, .15) !important;
+    color: #e49a9f !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .logout-header-button:hover,
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .logout-header-button:focus-visible {
+    border-color: rgba(214, 113, 121, .58) !important;
+    background: rgba(126, 46, 54, .3) !important;
+    color: #ffd7d9 !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .alerts-button #alertsCount:not([hidden]) {
+    position: absolute !important;
+    top: -5px !important;
+    right: -5px !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    padding: 0 3px !important;
+    border: 1px solid #101419 !important;
+    border-radius: 999px !important;
+    background: #c94b55 !important;
+    color: #fff !important;
+    font-size: 9px !important;
+    line-height: 13px !important;
+    text-align: center !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .navbar-profile-wrap .profile-menu {
+    left: 0 !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: calc(100% + 8px) !important;
+    max-width: 210px !important;
+  }
+
+  /* Nunca hacer visible un control que la lógica existente haya ocultado. */
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .v2-sidebar-foot[hidden],
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools[hidden],
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn[hidden],
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar #profileButton[hidden] {
+    display: none !important;
+  }
+}
