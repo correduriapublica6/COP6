@@ -648,6 +648,7 @@
     const totalAppraisals = visibleRecords.length + visibleTechnicalAppraisals.length;
     const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = String(value); };
     setText("homeTotalRequests", requests.length); setText("homePendingRequests", pending); setText("homeCompletedRequests", completed); setText("homeTotalAppraisals", totalAppraisals);
+    renderHomeProgress(requests);
     const badge = document.getElementById("homeServerBadge"); if (badge) { const online = document.body.dataset.serverStatus === "online"; badge.classList.toggle("is-offline", !online); badge.innerHTML = `<span></span>${online ? "Servidor conectado" : "Servidor sin conexión"}`; }
     const chart = document.getElementById("homeRequestsChart");
     if (chart) {
@@ -670,6 +671,49 @@
       activity.innerHTML = items.length ? items.map((item) => `<article class="cp6-activity-item"><span class="cp6-activity-icon ${item.tone}"><i class="fa-solid ${item.icon}"></i></span><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)}</small></div><time>${relativeTime(item.at)}</time></article>`).join("") : `<p class="cp6-empty-state">Aún no hay actividad registrada.</p>`;
     }
     renderHomeActions();
+  }
+
+  function renderHomeProgress(requests) {
+    const baseList = Array.isArray(requests) ? requests : [];
+    const completed = baseList.filter((item) => profileRequestStatus(item) === "concluida").length;
+    const pending = baseList.filter((item) => profileRequestStatus(item) === "pendiente").length;
+    const counts = baseList.reduce((result, item) => {
+      const category = profileRequestCategory(item);
+      result[category] = (result[category] || 0) + 1;
+      return result;
+    }, {});
+    const paid = counts.pagado || 0;
+    const productionRate = baseList.length ? Math.round((completed / baseList.length) * 100) : 0;
+    const collectionRate = completed ? Math.round((paid / completed) * 100) : 0;
+    const generalRate = Math.round((productionRate + collectionRate) / 2);
+    const values = {
+      homeProgressCompleted: completed,
+      homeProgressPending: pending,
+      homeProgressPaid: paid,
+      homeProgressDeliveryPending: counts["pendiente-entrega"] || 0,
+      homeProgressUnpaidDelivered: counts["entregado-sin-pago"] || 0,
+      homeProgressExpired: counts.vencido || 0,
+      homeProgressTotal: baseList.length,
+      homeProductionBreakdown: `${completed} concluidos de ${baseList.length} solicitudes`,
+      homeProductionRate: `${productionRate}%`,
+      homeCollectionBreakdown: `${paid} pagados de ${completed} concluidos`,
+      homeCollectionRate: `${collectionRate}%`,
+      homeGlobalPerformance: `${generalRate}%`,
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = String(value);
+    });
+    const productionBar = document.getElementById("homeProductionBar");
+    const collectionBar = document.getElementById("homeCollectionBar");
+    if (productionBar) productionBar.style.width = `${productionRate}%`;
+    if (collectionBar) collectionBar.style.width = `${collectionRate}%`;
+    const scope = document.getElementById("homeProgressScope");
+    if (scope) {
+      const admin = roleFor(activeSessionUser) === "admin";
+      const selectedUser = admin && workspaceSelectedUser === "__all" ? "Todos los usuarios" : (admin ? workspaceSelectedUser : activeSessionUser || "Mi cuenta");
+      scope.textContent = `${selectedUser} · Todas las fechas`;
+    }
   }
 
   function renderHomeActions() {
@@ -874,7 +918,7 @@
     // El selector de métricas debe estar disponible desde el primer inicio de sesión.
     window.setTimeout(() => { syncProfileMetricsFilter?.(user); renderProfileDashboard?.(); }, 0);
     window.setTimeout(() => appShell.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-    switchAppView("perfil");
+    switchAppView("inicio");
     renderWelcomeTasks();
     renderAdminHome();
     window.dispatchEvent(new CustomEvent("control-avaluos:authenticated", { detail: { user } }));
@@ -929,7 +973,7 @@
   }
 
   const VIEW_DETAILS = {
-    inicio: { title: "Avalúos", kicker: "", description: "Consulta expedientes técnicos, administra solicitudes de servicio y gestiona el flujo de validación." },
+    inicio: { title: "Inicio", kicker: "", description: "Resumen de avance y rendimiento de la operación." },
     solicitudes: { title: "Solicitudes", kicker: "CONTROL DE SOLICITUDES", description: "Administra solicitudes, asesores y estados del proceso." },
     avaluos: { title: "Avalúos", kicker: "", description: "Consulta expedientes técnicos, administra solicitudes de servicio y gestiona el flujo de validación." },
     "fe-publica": { title: "Fe Pública", kicker: "", description: "" },
@@ -988,7 +1032,7 @@
     $("#technicalContextActions")?.classList.add("is-hidden");
     $("#pageTitle").closest(".workspace-header")?.classList.toggle("avaluos-header", view === "avaluos");
     $$(".app-view").forEach((section) => { const active = section.id === `${view}View`; section.hidden = !active; section.classList.toggle("is-active", active); });
-    $$("[data-app-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.appView === (view === "perfil" ? "inicio" : view)));
+    $$("[data-app-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.appView === view));
     const details = VIEW_DETAILS[view];
     $("#pageTitle").textContent = details.title;
     $("#pageKicker").textContent = details.kicker;
@@ -1000,7 +1044,7 @@
     }
     if (view === "solicitudes") window.dispatchEvent(new CustomEvent("control-avaluos:section", { detail: "solicitudes" }));
     window.dispatchEvent(new CustomEvent("control-avaluos:view", { detail: view }));
-    if (view === "perfil") resetHomeScrollPosition();
+    if (view === "perfil" || view === "inicio") resetHomeScrollPosition();
     if (view === "usuarios") { setUsersSection("menu"); window.dispatchEvent(new CustomEvent("control-avaluos:users-view")); }
     if (view === "resumen") initialiseReportDates();
     if (view === "buscar") {
@@ -1986,7 +2030,7 @@
   $("#closeAdminAccessButton")?.addEventListener("click", () => adminAccessDialog.close());
   $("#cancelAdminAccessButton")?.addEventListener("click", () => adminAccessDialog.close());
   $("#taskForm")?.addEventListener("submit", createTask);
-  $("#homeButton")?.addEventListener("click", (event) => { event.preventDefault(); switchAppView("perfil"); });
+  $("#homeButton")?.addEventListener("click", (event) => { event.preventDefault(); switchAppView("inicio"); });
   $$('[data-home-action]').forEach((card) => card?.addEventListener('click', () => openHomeAction(card.dataset.homeAction)));
   $("#openCredentialSetupButton")?.addEventListener("click", openCredentialSetup);
   $("#adminProfileButton")?.addEventListener("click", openCredentialSetup);
@@ -2205,8 +2249,10 @@
     const inAvaluos = activeAppView === "avaluos";
     $("#technicalContextActions")?.classList.toggle("is-hidden", !inAvaluos || section !== "crear");
     appShell.classList.toggle("is-reception-view", inAvaluos && section === "recepcion");
-    $("#pageTitle").textContent = details.title;
-    $("#pageDescription").textContent = details.description;
+    if (inAvaluos) {
+      $("#pageTitle").textContent = details.title;
+      $("#pageDescription").textContent = details.description;
+    }
     const workspaceHeader = $("#pageTitle").closest(".workspace-header");
     workspaceHeader?.classList.toggle("reception-header", inAvaluos && section === "recepcion");
     workspaceHeader?.classList.toggle("technical-creation-header", inAvaluos && section === "crear");
@@ -2275,7 +2321,7 @@
       if (editButton && canEditReception()) { switchAppView("avaluos"); openDialog(editButton.dataset.searchEditRecord); }
     });
   $$("[data-view]").forEach((button) => button?.addEventListener("click", () => { operationalView = button.dataset.view; $$("[data-view]").forEach((item) => item.classList.toggle("is-active", item === button)); render(); }));
-  $$("[data-app-view]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); if (button.dataset.appView === "mensajeria") { window.dispatchEvent(new CustomEvent("control-avaluos:open-messaging-popup")); return; } switchAppView(button.dataset.appView === "inicio" ? "perfil" : button.dataset.appView); }));
+  $$("[data-app-view]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); if (button.dataset.appView === "mensajeria") { window.dispatchEvent(new CustomEvent("control-avaluos:open-messaging-popup")); return; } switchAppView(button.dataset.appView); }));
   $("#generateInlineReportButton")?.addEventListener("click", prepareInlineReport);
   $$('[data-users-section]').forEach((button) => button?.addEventListener("click", () => setUsersSection(button.dataset.usersSection)));
   $$('[data-users-back]').forEach((button) => button?.addEventListener("click", () => setUsersSection("menu")));

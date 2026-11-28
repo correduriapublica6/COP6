@@ -1,0 +1,122 @@
+/* CP6 — Avance y rendimiento en Home. No altera el resto del tablero. */
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section {
+  background: #fff !important;
+  border: 1px solid #e2e7eb !important;
+  border-radius: 14px !important;
+  box-shadow: 0 5px 16px rgba(31, 41, 55, .05) !important;
+  margin: 0 0 18px !important;
+  min-width: 0 !important;
+  padding: 17px !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-heading {
+  align-items: center !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px 16px !important;
+  justify-content: space-between !important;
+  margin: 0 0 12px !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-heading .cp6-section-kicker {
+  color: #73818a !important;
+  display: block !important;
+  font: 700 9px/1.3 Arial, Helvetica, sans-serif !important;
+  letter-spacing: .09em !important;
+  margin: 0 0 4px !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-heading h3 {
+  color: #303a41 !important;
+  font: 700 16px/1.3 Arial, Helvetica, sans-serif !important;
+  margin: 0 !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-heading > small {
+  color: #77848b !important;
+  font: 500 10px/1.4 Arial, Helvetica, sans-serif !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpis {
+  display: grid !important;
+  gap: 8px !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpi {
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  min-height: 84px !important;
+  min-width: 0 !important;
+  padding: 11px 10px !important;
+  text-align: left !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpi > span {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpi b {
+  color: inherit !important;
+  display: block !important;
+  font: 600 10px/1.25 Arial, Helvetica, sans-serif !important;
+  min-height: 25px !important;
+  overflow-wrap: anywhere !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpi strong {
+  color: inherit !important;
+  display: block !important;
+  font: 700 24px/1 Arial, Helvetica, sans-serif !important;
+  margin: 4px 0 0 !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpi small {
+  color: inherit !important;
+  display: block !important;
+  font: 400 8px/1.3 Arial, Helvetica, sans-serif !important;
+  margin: 4px 0 0 !important;
+  opacity: .86 !important;
+  overflow-wrap: anywhere !important;
+  white-space: normal !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard {
+  background: #fff !important;
+  border: 1px solid #e2e7eb !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  margin: 12px 0 0 !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-blocks {
+  display: grid !important;
+  gap: 10px !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(140px, .55fr) !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-block,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-global {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  min-height: 82px !important;
+  padding: 13px !important;
+}
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-block-heading > div { min-width: 0 !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-block-heading small { white-space: normal !important; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-global > small {
+  color: rgba(255, 255, 255, .76) !important;
+  font: 400 9px/1.35 Arial, Helvetica, sans-serif !important;
+  margin-top: 7px !important;
+}
+@media (max-width: 1120px) {
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-blocks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-global { grid-column: 1 / -1 !important; }
+}
+@media (max-width: 680px) {
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section { padding: 13px !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-progress-section .cp6-workspace-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-blocks { grid-template-columns: minmax(0, 1fr) !important; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homePerformanceCard .cp6-performance-global { grid-column: auto !important; }
+}
