@@ -1135,7 +1135,7 @@
     juegos: { title: "Juegos", kicker: "ESPACIO DE DESCANSO", description: "Elige una actividad para despejar la mente entre tus actividades de trabajo." },
     perfil: { title: "Mi perfil", kicker: "", description: "Datos de cuenta y rendimiento." },
     buscar: { title: "Buscar", kicker: "CONSULTA DE AVALÚOS", description: "Localiza registros de Recepción y consulta su información." },
-    notas: { title: "Notas y recordatorios", kicker: "ORGANIZACIÓN DEL EQUIPO", description: "Notas generales y seguimiento de recordatorios." },
+    notas: { title: "Notas y recordatorios", kicker: "ORGANIZACIÓN DEL EQUIPO", description: "Tus notas privadas y recordatorios del equipo." },
   };
   function setUsersSection(section = "menu") {
     const menu = $("#usuariosMenuSection");

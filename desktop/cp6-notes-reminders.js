@@ -146,7 +146,7 @@
     const visible = notes.filter((note) => !query || `${note.title} ${note.content}`.toLocaleLowerCase("es-MX").includes(query));
     if (!list) return;
     if (!visible.length) {
-      list.innerHTML = `<div class="cp6-notes-empty"><span aria-hidden="true"><i class="fa-regular fa-note-sticky"></i></span><strong>${query ? "No hay coincidencias" : "Aún no hay notas"}</strong><p>${query ? "Prueba con otras palabras." : "Agrega una nota general para que el equipo pueda consultarla."}</p></div>`;
+      list.innerHTML = `<div class="cp6-notes-empty"><span aria-hidden="true"><i class="fa-regular fa-note-sticky"></i></span><strong>${query ? "No hay coincidencias" : "Aún no tienes notas"}</strong><p>${query ? "Prueba con otras palabras." : "Las notas que registres aparecerán aquí y solo tú podrás verlas."}</p></div>`;
       return;
     }
     list.innerHTML = visible.map((note) => `<article class="cp6-note-card"><div class="cp6-note-copy"><h3>${escapeHtml(note.title)}</h3><p>${escapeHtml(note.content).replace(/\n/g, "<br>")}</p></div>${note.canEdit ? `<div class="cp6-note-actions"><button type="button" data-edit-note="${escapeHtml(note.id)}" aria-label="Modificar nota ${escapeHtml(note.title)}" title="Modificar"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i><span>Modificar</span></button><button type="button" class="is-danger" data-delete-note="${escapeHtml(note.id)}" aria-label="Eliminar nota ${escapeHtml(note.title)}" title="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Eliminar</span></button></div>` : ""}</article>`).join("");
@@ -257,7 +257,7 @@
       await request(endpoint, { method: editingNoteId ? "PUT" : "POST", body: JSON.stringify({ title, content }) });
       resetNoteForm();
       await loadData({ quiet: true });
-      setFeedback("cp6NotesFeedback", wasEditing ? "Nota actualizada para el equipo." : "Nota guardada para el equipo.", "success");
+      setFeedback("cp6NotesFeedback", wasEditing ? "Nota actualizada." : "Nota guardada en tus notas.", "success");
     } catch (error) { setFeedback("cp6NotesFeedback", error.message, "error"); }
     finally { setBusy(false); }
   }

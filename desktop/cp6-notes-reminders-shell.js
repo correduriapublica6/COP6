@@ -35,11 +35,11 @@
     section.id = VIEW_ID;
     section.className = "app-view cp6-notes-reminders-view";
     section.hidden = true;
-    section.setAttribute("aria-label", "Notas generales y recordatorios");
+    section.setAttribute("aria-label", "Notas privadas y recordatorios");
     section.innerHTML = `
       <div class="cp6-notes-page-shell">
         <header class="cp6-notes-page-header">
-          <div><span class="cp6-notes-kicker">ORGANIZACIÓN DEL EQUIPO</span><h2>Notas y recordatorios</h2><p>Notas generales y seguimiento de recordatorios.</p></div>
+          <div><span class="cp6-notes-kicker">ORGANIZACIÓN DEL EQUIPO</span><h2>Notas y recordatorios</h2><p>Tus notas privadas y recordatorios del equipo.</p></div>
         </header>
         <section class="cp6-notes-gate" id="cp6NotesGate" aria-labelledby="cp6NotesGateTitle">
           <div class="cp6-notes-gate-card">
@@ -52,14 +52,14 @@
         <div id="cp6NotesWorkspace" class="cp6-notes-workspace" hidden>
           <div class="cp6-notes-columns">
             <section class="cp6-notes-panel cp6-notes-panel-notes" aria-labelledby="cp6NotesPanelTitle">
-              <header class="cp6-notes-panel-header"><div><h3 id="cp6NotesPanelTitle">Notas generales</h3><p>Comparte información útil para el equipo.</p></div><span class="cp6-notes-panel-icon" aria-hidden="true"><i class="fa-regular fa-note-sticky"></i></span></header>
+              <header class="cp6-notes-panel-header"><div><h3 id="cp6NotesPanelTitle">Mis notas</h3><p>Solo tú puedes ver las notas que registres.</p></div><span class="cp6-notes-panel-icon" aria-hidden="true"><i class="fa-regular fa-note-sticky"></i></span></header>
               <form id="cp6SharedNoteForm" class="cp6-notes-form">
                 <label for="cp6NoteTitle">Título</label><input id="cp6NoteTitle" name="title" maxlength="160" placeholder="Escribe un título" required>
                 <label for="cp6NoteContent">Contenido</label><textarea id="cp6NoteContent" name="content" maxlength="12000" rows="4" placeholder="Escribe el contenido de la nota" required></textarea>
                 <div class="cp6-notes-form-actions"><button type="submit" id="cp6SaveNoteButton" class="cp6-notes-primary-button"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Guardar nota</button><button type="button" id="cp6CancelNoteEdit" class="cp6-notes-secondary-button" hidden>Cancelar</button></div>
                 <p id="cp6NotesFeedback" class="cp6-notes-feedback" role="status" aria-live="polite" hidden></p>
               </form>
-              <div class="cp6-notes-list-toolbar"><h4>Notas</h4><label class="cp6-notes-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="cp6NotesSearch" type="search" placeholder="Buscar nota" aria-label="Buscar nota"></label></div>
+              <div class="cp6-notes-list-toolbar"><h4>Mis notas</h4><label class="cp6-notes-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="cp6NotesSearch" type="search" placeholder="Buscar nota" aria-label="Buscar nota"></label></div>
               <div class="cp6-shared-notes-list" id="cp6SharedNotesList" aria-live="polite"></div>
             </section>
             <section class="cp6-notes-panel cp6-notes-panel-reminders" aria-labelledby="cp6ReminderPanelTitle">
@@ -77,7 +77,7 @@
               <section class="cp6-reminder-list-section is-overdue" aria-labelledby="cp6OverdueTitle"><header><h4 id="cp6OverdueTitle">Vencidos</h4><span class="cp6-reminder-count" id="cp6OverdueCount">0</span></header><div id="cp6OverdueReminders" class="cp6-reminder-list" aria-live="polite"></div><p class="cp6-overdue-note">Los recordatorios vencidos permanecen aquí hasta que se modifiquen o eliminen.</p></section>
             </section>
           </div>
-          <p class="cp6-notes-footer"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Las notas son generales para usuarios de CP6. Al llegar la fecha y hora, los recordatorios se envían por WhatsApp a cada destinatario; Node y la sesión de WhatsApp deben estar activos. Si no hay conexión, el envío puede llegar tarde.</p>
+          <p class="cp6-notes-footer"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Tus notas son privadas: solo tú puedes verlas, modificarlas y eliminarlas. Los recordatorios se envían por WhatsApp a cada destinatario al llegar su fecha y hora; Node y la sesión de WhatsApp deben estar activos. Si no hay conexión, el envío puede llegar tarde.</p>
         </div>
       </div>`;
     workspace.append(section);
