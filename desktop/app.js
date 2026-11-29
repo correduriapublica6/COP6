@@ -1071,6 +1071,7 @@
   }
   function resetAuthUiBeforeLogout() {
     sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem("cp6.notes.reminders.session.v1");
     sessionStorage.removeItem("control-avaluos.applicant");
     // Evita que el formulario inline de Crear cuenta quede visible al cambiar
     // de usuario. La recarga también elimina cualquier valor no persistido del DOM.
@@ -1126,6 +1127,7 @@
     juegos: { title: "Juegos", kicker: "ESPACIO DE DESCANSO", description: "Elige una actividad para despejar la mente entre tus actividades de trabajo." },
     perfil: { title: "Mi perfil", kicker: "", description: "Datos de cuenta y rendimiento." },
     buscar: { title: "Buscar", kicker: "CONSULTA DE AVALÚOS", description: "Localiza registros de Recepción y consulta su información." },
+    notas: { title: "Notas y recordatorios", kicker: "ORGANIZACIÓN DEL EQUIPO", description: "Notas generales y seguimiento de recordatorios." },
   };
   function setUsersSection(section = "menu") {
     const menu = $("#usuariosMenuSection");
@@ -1164,7 +1166,7 @@
   }
 
   function switchAppView(view) {
-    if (!VIEW_DETAILS[view] || (view === "resumen" ? !canViewSummary() : view === "fe-publica" ? !canViewFePublica() : view === "solicitudes" ? !canViewRequests() : view === "buscar" ? !canViewReception() : view !== "avaluos" && view !== "inicio" && view !== "mensajeria" && view !== "juegos" && view !== "perfil" && !isAdmin())) return;
+    if (!VIEW_DETAILS[view] || (view === "resumen" ? !canViewSummary() : view === "fe-publica" ? !canViewFePublica() : view === "solicitudes" ? !canViewRequests() : view === "buscar" ? !canViewReception() : view !== "avaluos" && view !== "inicio" && view !== "mensajeria" && view !== "juegos" && view !== "perfil" && view !== "notas" && !isAdmin())) return;
     // Toda navegación del Navbar inicia las subsecciones en modo lista.
     // El formulario de Recepción y cualquier ficha técnica nunca se arrastran a otra vista.
     window.dispatchEvent(new CustomEvent("control-avaluos:close-reception-editor"));
@@ -2584,6 +2586,7 @@
 
   window.ControlAvaluosDesktop = {
     canEdit,
+    switchAppView,
     getActiveUser: () => activeSessionUser,
     getTechnicalObjectives: loadTechnicalObjectives,
     saveTechnicalObjectives,
