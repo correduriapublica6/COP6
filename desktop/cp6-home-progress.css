@@ -48,6 +48,20 @@ body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-topbar-meta {
   gap: 8px;
   justify-content: flex-end;
 }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-filter-controls { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 7px; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-filter-control { display: flex; flex-direction: column; gap: 4px; min-width: 132px; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-filter-control > span,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-custom-dates label { color: #77858c; font: 700 8px/1.2 "DM Sans", Arial, sans-serif; letter-spacing: .04em; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-filter-control select,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-custom-dates input { background: #fff; border: 1px solid #dce3e6; border-radius: 7px; color: #52636b; font: 600 10px/1.2 "DM Sans", Arial, sans-serif; min-height: 34px; min-width: 0; padding: 7px 9px; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-filter-control select:focus,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-custom-dates input:focus { border-color: #91a1a8; box-shadow: 0 0 0 2px rgba(82,99,107,.12); outline: none; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homeUserFilterWrap { min-width: 168px; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homeUserFilterWrap[hidden],
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView #homeCustomDates[hidden] { display: none; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-custom-dates { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 7px; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-custom-dates label { display: flex; flex-direction: column; gap: 4px; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-custom-dates input { min-width: 128px; }
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-scope {
   align-items: center;
   background: #fff;

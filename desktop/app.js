@@ -30,12 +30,19 @@
   let authorizedAppraisalNumbers = [];
   let operationalView = "todos";
   let receptionPage = 1;
-  const AVALUOS_PAGE_SIZE = 9;
+  let searchPage = 1;
+  let selectedSearchItemId = "";
+  const AVALUOS_PAGE_SIZE = 5;
+  const SEARCH_PAGE_SIZE = 7;
   let activeAppView = "avaluos";
   let activeSessionUser = "";
   let workspaceSelectedUser = "__all";
   let profileRequestsPage = 1;
   let profileQuickFilter = "";
+  let homeRequestFilter = "todos";
+  let homeRequestsPage = 1;
+  let homeDateFilter = "week";
+  const HOME_REQUESTS_PAGE_SIZE = 5;
   const PROFILE_REQUESTS_PAGE_SIZE = 5;
   let notifications = [];
   let pendingCredentialAuthorization = null;
@@ -168,6 +175,10 @@
     if (label) label.textContent = normalized === "online" ? "En línea" : normalized === "checking" ? "Comprobando servidor" : "Sin conexión";
     if (usersConnectionLabel) usersConnectionLabel.textContent = normalized === "online" ? "En línea" : normalized === "checking" ? "Comprobando servidor" : "Sin conexión";
     if (indicator) indicator.title = normalized === "online" ? "Conectado al servidor de Recepción; los datos se sincronizan con la base central." : normalized === "checking" ? "Comprobando conexión con el servidor de Recepción." : "No se puede acceder al servidor de Recepción; los datos no se están sincronizando.";
+    const profileConnection = $("#profileConnectionBadge");
+    const profileConnectionLabel = $("#profileConnectionStatus");
+    if (profileConnection) profileConnection.dataset.connectionState = normalized;
+    if (profileConnectionLabel) profileConnectionLabel.textContent = normalized === "online" ? "En línea" : normalized === "checking" ? "Comprobando conexión" : "Sin conexión";
   }
   function loadTechnicalObjectives() {
     try {
@@ -398,6 +409,7 @@
   const isAdmin = () => roleFor(activeSessionUser) === "admin";
   const canEdit = () => ["admin", "editor", "valuador", "auditor"].includes(roleFor(activeSessionUser));
   const canEditReception = () => ["admin", "editor", "valuador", "auditor"].includes(roleFor(activeSessionUser));
+  const canViewReception = () => Boolean(activeSessionUser);
   const canCreateTask = () => ["admin", "editor", "valuador", "auditor"].includes(roleFor(activeSessionUser));
   const canViewSummary = () => ["admin", "editor", "auditor"].includes(roleFor(activeSessionUser));
   const canAuthorizeFolios = () => ["admin", "auditor"].includes(roleFor(activeSessionUser));
@@ -449,8 +461,8 @@
     return candidates.includes(normalized) || Boolean(remote?.email && candidates.includes(String(remote.email).toLowerCase()));
   }
   function syncWorkspaceUserFilter() {
-    const wrap = $("#workspaceUserFilterWrap");
-    const select = $("#workspaceUserFilter");
+    const wrap = $("#homeUserFilterWrap");
+    const select = $("#homeUserFilter");
     const admin = roleFor(activeSessionUser) === "admin";
     if (!wrap || !select) return;
     wrap.hidden = !admin;
@@ -602,6 +614,8 @@
     if (activeAppView === "resumen" && !canViewSummary()) switchAppView("avaluos");
     if (activeAppView === "fe-publica" && !canViewFePublica()) switchAppView("avaluos");
     $$(".solicitudes-access").forEach((button) => button.classList.toggle("is-hidden", !canViewRequests()));
+    $$(".reception-access").forEach((button) => button.classList.toggle("is-hidden", !canViewReception()));
+    if (activeAppView === "buscar" && !canViewReception()) switchAppView("avaluos");
     syncWorkspaceUserFilter();
     if (activeAppView === "solicitudes" && !canViewRequests()) switchAppView("avaluos");
     renderHomeActions();
@@ -627,8 +641,11 @@
     });
   }
   function renderAdminHome() {
+    syncWorkspaceUserFilter();
     const requestsBase = scopeServiceRequestsForActiveUser(Array.isArray(window.__controlSolicitudes) ? window.__controlSolicitudes : []);
-    const requests = roleFor(activeSessionUser) === "admin" ? requestsBase.filter((item) => workspaceUserMatches(item)) : requestsBase;
+    const selectedUserRequests = roleFor(activeSessionUser) === "admin" ? requestsBase.filter((item) => workspaceUserMatches(item)) : requestsBase;
+    const homeDateRange = homeRequestDateRange();
+    const requests = selectedUserRequests.filter((item) => homeRequestMatchesDate(item, homeDateRange));
     const visibleRecordsBase = roleFor(activeSessionUser) === "valuador" ? records.filter(assignedToActiveValuator) : records;
     const visibleTechnicalBase = roleFor(activeSessionUser) === "valuador" ? technicalAppraisals.filter(assignedToActiveValuator) : technicalAppraisals;
     const visibleRecords = roleFor(activeSessionUser) === "admin" ? visibleRecordsBase.filter((item) => workspaceUserMatches(item)) : visibleRecordsBase;
@@ -638,6 +655,7 @@
     const totalAppraisals = visibleRecords.length + visibleTechnicalAppraisals.length;
     const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = String(value); };
     setText("homeTotalRequests", requests.length); setText("homePendingRequests", pending); setText("homeCompletedRequests", completed); setText("homeTotalAppraisals", totalAppraisals);
+    renderHomeProgress(requests);
     const badge = document.getElementById("homeServerBadge"); if (badge) { const online = document.body.dataset.serverStatus === "online"; badge.classList.toggle("is-offline", !online); badge.innerHTML = `<span></span>${online ? "Servidor conectado" : "Servidor sin conexión"}`; }
     const chart = document.getElementById("homeRequestsChart");
     if (chart) {
@@ -660,6 +678,175 @@
       activity.innerHTML = items.length ? items.map((item) => `<article class="cp6-activity-item"><span class="cp6-activity-icon ${item.tone}"><i class="fa-solid ${item.icon}"></i></span><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail)}</small></div><time>${relativeTime(item.at)}</time></article>`).join("") : `<p class="cp6-empty-state">Aún no hay actividad registrada.</p>`;
     }
     renderHomeActions();
+  }
+  function homeRequestLocalDate(item) {
+    const raw = String(item?.fechaSolicitud || item?.createdAt || item?.fecha || item?.date || item?.creadoEn || item?.updatedAt || "").trim();
+    const dateOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 12, 0, 0, 0);
+    const date = new Date(raw);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  function homeRequestDateRange() {
+    if (homeDateFilter === "all") return null;
+    if (homeDateFilter === "custom") {
+      const startValue = $("#homeStartDate")?.value || "";
+      const endValue = $("#homeEndDate")?.value || "";
+      return {
+        start: startValue ? new Date(`${startValue}T00:00:00`) : null,
+        end: endValue ? new Date(`${endValue}T23:59:59.999`) : null,
+      };
+    }
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (homeDateFilter === "week") start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    if (homeDateFilter === "month") start.setDate(1);
+    return { start, end: now };
+  }
+  function homeRequestMatchesDate(item, range) {
+    if (!range) return true;
+    const date = homeRequestLocalDate(item);
+    if (!date) return false;
+    return (!range.start || date >= range.start) && (!range.end || date <= range.end);
+  }
+  function renderHomeProgress(requests) {
+    const baseList = Array.isArray(requests) ? requests : [];
+    const completed = baseList.filter((item) => profileRequestStatus(item) === "concluida").length;
+    const pending = baseList.filter((item) => !["concluida", "cancelada"].includes(profileRequestStatus(item))).length;
+    const counts = baseList.reduce((result, item) => {
+      const category = profileRequestCategory(item);
+      result[category] = (result[category] || 0) + 1;
+      return result;
+    }, {});
+    const paid = counts.pagado || 0;
+    // Se conserva el cálculo de rendimiento existente: promedio de productividad y cobro.
+    const productionRate = baseList.length ? Math.round((completed / baseList.length) * 100) : 0;
+    const collectionRate = completed ? Math.round((paid / completed) * 100) : 0;
+    const generalRate = Math.round((productionRate + collectionRate) / 2);
+    const values = {
+      homeProgressCompleted: completed,
+      homeProgressPending: pending,
+      homeProgressPaid: paid,
+      homeProgressDeliveryPending: counts["pendiente-entrega"] || 0,
+      homeProgressUnpaidDelivered: counts["entregado-sin-pago"] || 0,
+      homeProgressExpired: counts.vencido || 0,
+      homeProgressTotal: baseList.length,
+      homeProductionBreakdown: `${completed} concluidos de ${baseList.length} solicitudes`,
+      homeProductionRate: `${productionRate}%`,
+      homeCollectionBreakdown: `${paid} pagados de ${completed} concluidos`,
+      homeCollectionRate: `${collectionRate}%`,
+      homeGlobalPerformance: `${generalRate}%`,
+      homePerformancePeriod: ({ week: "Esta semana", today: "Hoy", month: "Este mes", all: "Todas las fechas", custom: "Rango personalizado" })[homeDateFilter] || "Esta semana",
+    };
+    Object.entries(values).forEach(([id, value]) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = String(value);
+    });
+    const productionBar = document.getElementById("homeProductionBar");
+    const collectionBar = document.getElementById("homeCollectionBar");
+    if (productionBar) productionBar.style.width = `${productionRate}%`;
+    if (collectionBar) collectionBar.style.width = `${collectionRate}%`;
+    const gauge = document.getElementById("homePerformanceRing");
+    if (gauge) {
+      const value = Math.min(100, Math.max(0, generalRate));
+      const range = generalRate < 50 ? "low" : generalRate < 80 ? "mid" : "high";
+      gauge.dataset.range = range;
+      gauge.style.setProperty("--gauge-progress", `${value}%`);
+      gauge.setAttribute("aria-valuenow", String(value));
+      gauge.setAttribute("aria-label", `Rendimiento general ${value}%`);
+    }
+    const scope = document.getElementById("homeProgressScope");
+    if (scope) {
+      const admin = roleFor(activeSessionUser) === "admin";
+      const selectedUser = admin && workspaceSelectedUser === "__all" ? "Todos los usuarios" : (admin ? workspaceSelectedUser : activeSessionUser || "Mi cuenta");
+      scope.textContent = `${selectedUser} · Todas las fechas`;
+    }
+    renderHomeRequests(baseList);
+  }
+  function renderHomeRequests(requests) {
+    const target = document.getElementById("welcomeRequestsTable");
+    if (!target) return;
+    const list = Array.isArray(requests) ? requests : [];
+    const canUploadFinal = ["admin", "auditor", "valuador"].includes(roleFor(activeSessionUser));
+    const sorted = [...list].sort((left, right) => {
+      const leftDate = profileRequestDate(left)?.getTime() || 0;
+      const rightDate = profileRequestDate(right)?.getTime() || 0;
+      return rightDate - leftDate;
+    });
+    const categoryCounts = sorted.reduce((counts, item) => {
+      const category = profileRequestCategory(item);
+      counts[category] = (counts[category] || 0) + 1;
+      return counts;
+    }, {});
+    const filterCounts = {
+      todos: sorted.length,
+      pendiente: sorted.filter((item) => !["concluida", "cancelada"].includes(profileRequestStatus(item))).length,
+      concluida: sorted.filter((item) => profileRequestStatus(item) === "concluida").length,
+      pagado: categoryCounts.pagado || 0,
+      "pendiente-entrega": categoryCounts["pendiente-entrega"] || 0,
+      "entregado-sin-pago": categoryCounts["entregado-sin-pago"] || 0,
+      vencido: categoryCounts.vencido || 0,
+    };
+    document.querySelectorAll("[data-home-filter-count]").forEach((element) => {
+      const key = element.dataset.homeFilterCount;
+      if (Object.prototype.hasOwnProperty.call(filterCounts, key)) element.textContent = String(filterCounts[key]);
+    });
+    document.querySelectorAll("[data-home-filter]").forEach((button) => {
+      const active = button.dataset.homeFilter === homeRequestFilter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const filtered = homeRequestFilter === "todos" ? sorted : sorted.filter((item) => {
+      if (homeRequestFilter === "pendiente") return !["concluida", "cancelada"].includes(profileRequestStatus(item));
+      if (homeRequestFilter === "concluida") return profileRequestStatus(item) === homeRequestFilter;
+      return profileRequestCategory(item) === homeRequestFilter;
+    });
+    const labels = { todos: "Todas las solicitudes", pendiente: "Pendientes de concluir", concluida: "Solicitudes concluidas", pagado: "Solicitudes pagadas", "pendiente-entrega": "Pendientes de entrega", "entregado-sin-pago": "Entregados sin pago", vencido: "Solicitudes vencidas" };
+    const title = document.getElementById("homeRequestFilterTitle");
+    if (title) title.textContent = labels[homeRequestFilter] || labels.todos;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / HOME_REQUESTS_PAGE_SIZE));
+    homeRequestsPage = Math.min(Math.max(1, homeRequestsPage), totalPages);
+    const startIndex = (homeRequestsPage - 1) * HOME_REQUESTS_PAGE_SIZE;
+    const pageItems = filtered.slice(startIndex, startIndex + HOME_REQUESTS_PAGE_SIZE);
+    const endIndex = Math.min(startIndex + pageItems.length, filtered.length);
+    const note = document.getElementById("homeRequestResultNote");
+    if (note) note.textContent = filtered.length ? `Mostrando ${startIndex + 1}–${endIndex} de ${filtered.length} · ${sorted.length} en total` : "0 resultados";
+    if (!pageItems.length) {
+      target.innerHTML = '<p class="cp6-home-empty">No hay solicitudes para esta categoría.</p>';
+    } else {
+      target.innerHTML = pageItems.map((item) => {
+        const folio = profileRequestFolio(item);
+        const appraisal = profileRequestAppraisal(item);
+        const applicant = profileRequestApplicant(item);
+        const date = profileRequestDisplayDate(item);
+        const detailId = String(item.id || "");
+        const finalPdf = item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url;
+        const workflow = profileRequestStatus(item);
+        const workflowLabel = workflow === "concluida" ? "Concluida" : workflow === "cancelada" ? "Cancelada" : workflow === "vencido" ? "Vencida" : "En trámite";
+        const category = profileRequestCategory(item);
+        const linkedNumber = String(item?.numeroAvaluo || item?.numeroAvalúo || item?.avaluo || "").replace(/\D/g, "");
+        const hasReceiptRecord = Boolean(linkedNumber && records.some((record) => String(record?.numeroAvaluo || "").replace(/\D/g, "") === linkedNumber));
+        const paymentLabel = category === "pagado" ? "Pagado" : category === "entregado-sin-pago" ? "Entregado · sin pago" : category === "pendiente-entrega" ? "Pendiente de entrega" : hasReceiptRecord ? "Pendiente de pago" : "Sin registro de pago";
+        const paymentClass = category === "pagado" ? "is-paid" : category === "entregado-sin-pago" ? "is-unpaid" : category === "pendiente-entrega" ? "is-delivery" : "is-neutral";
+        const uploadIcon = finalPdf ? '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4"></path></svg>' : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 18h9a4.5 4.5 0 0 0 .7-8.95A5.5 5.5 0 0 0 6.5 10.5 3.5 3.5 0 0 0 7.5 18Z"></path><path d="M12 15V9m-2.4 2.4L12 9l2.4 2.4"></path></svg>';
+        const uploadAction = canUploadFinal ? `<button aria-label="${finalPdf ? "Reemplazar archivo" : "Subir archivo"}" class="cp6-home-upload-final" data-upload-final-row="${escapeHtml(detailId)}" title="${finalPdf ? "Reemplazar archivo" : "Subir archivo"}" type="button">${uploadIcon}</button>` : "";
+        return `<article class="cp6-home-request-row"><div class="cp6-home-request-folio"><strong>${escapeHtml(folio)}</strong><small>${appraisal !== "—" ? `Avalúo ${escapeHtml(appraisal)}` : "Sin número de avalúo"}</small></div><div class="cp6-home-request-applicant">${escapeHtml(applicant)}</div><time class="cp6-home-request-date">${escapeHtml(date)}</time><span class="cp6-home-request-status is-${escapeHtml(workflow)}">${escapeHtml(workflowLabel)}</span><span class="cp6-home-request-payment ${paymentClass}"><i aria-hidden="true"></i>${escapeHtml(paymentLabel)}</span><div class="cp6-home-request-actions"><button aria-label="Ver solicitud de ${escapeHtml(applicant)}" class="cp6-home-view-request" data-home-request-detail="${escapeHtml(detailId)}" type="button"><i aria-hidden="true" class="fa-regular fa-eye"></i><span>Ver solicitud</span></button>${uploadAction}</div></article>`;
+      }).join("");
+    }
+    const pagination = document.getElementById("homeRequestsPagination");
+    if (pagination) {
+      if (totalPages <= 1) pagination.innerHTML = "";
+      else pagination.innerHTML = `<span>Página ${homeRequestsPage} de ${totalPages}</span><button aria-label="Página anterior" data-home-page="${homeRequestsPage - 1}" ${homeRequestsPage <= 1 ? "disabled" : ""} type="button"><i aria-hidden="true" class="fa-solid fa-chevron-left"></i></button><button aria-label="Página siguiente" data-home-page="${homeRequestsPage + 1}" ${homeRequestsPage >= totalPages ? "disabled" : ""} type="button"><i aria-hidden="true" class="fa-solid fa-chevron-right"></i></button>`;
+    }
+    target.querySelectorAll("[data-home-request-detail]").forEach((button) => button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (button.dataset.homeRequestDetail) window.SolicitudesControl?.openHomeDetail?.(button.dataset.homeRequestDetail);
+    }));
+    target.querySelectorAll("[data-upload-final-row]").forEach((button) => button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (button.dataset.uploadFinalRow) window.SolicitudesControl?.uploadFinal?.(button.dataset.uploadFinalRow);
+    }));
   }
 
   function renderHomeActions() {
@@ -854,6 +1041,15 @@
     applyProfileAvatar(user);
     $("#welcomeUserName").textContent = user || "usuario";
     const currentRole = roleFor(user);
+    homeRequestFilter = "todos";
+    homeRequestsPage = 1;
+    workspaceSelectedUser = "__all";
+    homeDateFilter = "week";
+    if ($("#homeUserFilter")) $("#homeUserFilter").value = "__all";
+    if ($("#homeDateFilter")) $("#homeDateFilter").value = "week";
+    if ($("#homeCustomDates")) $("#homeCustomDates").hidden = true;
+    if ($("#homeStartDate")) $("#homeStartDate").value = "";
+    if ($("#homeEndDate")) $("#homeEndDate").value = "";
     $("#welcomeRoleCopy").textContent = currentRole === "admin" ? "Tienes acceso administrativo para gestionar los avalúos, el resumen y la configuración local." : currentRole === "auditor" ? "Tienes acceso total a Avalúos, Fe Pública, resumen, Chat, Notas/Tareas y registro en Recepción." : currentRole === "valuador" ? "Puedes crear y editar avalúos técnicos, registrar avalúos en Recepción y usar el Chat y las Notas/Tareas." : currentRole === "editor" ? "Puedes registrar y editar avalúos, además de consultar el Control de saldos." : "Puedes consultar los avalúos, recibos y listados disponibles en este equipo.";
     loginScreen.classList.add("is-hidden");
     loginScreen.hidden = true;
@@ -864,7 +1060,7 @@
     // El selector de métricas debe estar disponible desde el primer inicio de sesión.
     window.setTimeout(() => { syncProfileMetricsFilter?.(user); renderProfileDashboard?.(); }, 0);
     window.setTimeout(() => appShell.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-    switchAppView("perfil");
+    switchAppView("inicio");
     renderWelcomeTasks();
     renderAdminHome();
     window.dispatchEvent(new CustomEvent("control-avaluos:authenticated", { detail: { user } }));
@@ -919,7 +1115,7 @@
   }
 
   const VIEW_DETAILS = {
-    inicio: { title: "Avalúos", kicker: "", description: "Consulta expedientes técnicos, administra solicitudes de servicio y gestiona el flujo de validación." },
+    inicio: { title: "Inicio", kicker: "", description: "Resumen de avance y rendimiento de la operación." },
     solicitudes: { title: "Solicitudes", kicker: "CONTROL DE SOLICITUDES", description: "Administra solicitudes, asesores y estados del proceso." },
     avaluos: { title: "Avalúos", kicker: "", description: "Consulta expedientes técnicos, administra solicitudes de servicio y gestiona el flujo de validación." },
     "fe-publica": { title: "Fe Pública", kicker: "", description: "" },
@@ -928,7 +1124,8 @@
     configuracion: { title: "Configuración", kicker: "", description: "Exporta, importa y respalda la información del equipo." },
     mensajeria: { title: "Mensajería", kicker: "COMUNICACIÓN INSTITUCIONAL", description: "Conecta con el equipo CP6 y los usuarios externos en conversaciones seguras." },
     juegos: { title: "Juegos", kicker: "ESPACIO DE DESCANSO", description: "Elige una actividad para despejar la mente entre tus actividades de trabajo." },
-    perfil: { title: "Inicio", kicker: "ESPACIO DE TRABAJO", description: "Métricas y avalúos de tu operación." },
+    perfil: { title: "Mi perfil", kicker: "", description: "Datos de cuenta y rendimiento." },
+    buscar: { title: "Buscar", kicker: "CONSULTA DE AVALÚOS", description: "Localiza registros de Recepción y consulta su información." },
   };
   function setUsersSection(section = "menu") {
     const menu = $("#usuariosMenuSection");
@@ -967,15 +1164,16 @@
   }
 
   function switchAppView(view) {
-    if (!VIEW_DETAILS[view] || (view === "resumen" ? !canViewSummary() : view === "fe-publica" ? !canViewFePublica() : view === "solicitudes" ? !canViewRequests() : view !== "avaluos" && view !== "inicio" && view !== "mensajeria" && view !== "juegos" && view !== "perfil" && !isAdmin())) return;
+    if (!VIEW_DETAILS[view] || (view === "resumen" ? !canViewSummary() : view === "fe-publica" ? !canViewFePublica() : view === "solicitudes" ? !canViewRequests() : view === "buscar" ? !canViewReception() : view !== "avaluos" && view !== "inicio" && view !== "mensajeria" && view !== "juegos" && view !== "perfil" && !isAdmin())) return;
     // Toda navegación del Navbar inicia las subsecciones en modo lista.
     // El formulario de Recepción y cualquier ficha técnica nunca se arrastran a otra vista.
     window.dispatchEvent(new CustomEvent("control-avaluos:close-reception-editor"));
     window.dispatchEvent(new CustomEvent("control-avaluos:close-technical-creation"));
     activeAppView = view;
+    appShell.classList.remove("is-reception-view");
     $("#pageTitle").closest(".workspace-header")?.classList.toggle("avaluos-header", view === "avaluos");
     $$(".app-view").forEach((section) => { const active = section.id === `${view}View`; section.hidden = !active; section.classList.toggle("is-active", active); });
-    $$("[data-app-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.appView === (view === "perfil" ? "inicio" : view)));
+    $$("[data-app-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.appView === view));
     const details = VIEW_DETAILS[view];
     $("#pageTitle").textContent = details.title;
     $("#pageKicker").textContent = details.kicker;
@@ -987,9 +1185,17 @@
     }
     if (view === "solicitudes") window.dispatchEvent(new CustomEvent("control-avaluos:section", { detail: "solicitudes" }));
     window.dispatchEvent(new CustomEvent("control-avaluos:view", { detail: view }));
-    if (view === "perfil") resetHomeScrollPosition();
+    if (view === "perfil" || view === "inicio") resetHomeScrollPosition();
     if (view === "usuarios") { setUsersSection("menu"); window.dispatchEvent(new CustomEvent("control-avaluos:users-view")); }
     if (view === "resumen") initialiseReportDates();
+    if (view === "buscar") {
+      renderSearchWorkspace();
+      if (canViewRequests() && window.SolicitudesControl?.renderRequests) {
+        Promise.resolve(window.SolicitudesControl.renderRequests()).then(() => {
+          if (activeAppView === "buscar") renderSearchWorkspace();
+        }).catch(() => {});
+      }
+    }
     if (view === "configuracion") { renderNotarySettings(); renderPendingReceptionSummary(); refreshOperationalSettings(); }
   }
 
@@ -998,16 +1204,17 @@
   const dateInRange = (value, start, end) => Boolean(value && (!start || value >= start) && (!end || value <= end));
   function currentWeekRange() { const date = new Date(`${today()}T12:00:00`); const day = date.getDay(); date.setDate(date.getDate() + (day === 0 ? -6 : 1 - day)); const start = date.toISOString().slice(0, 10); date.setDate(date.getDate() + 6); return { start, end: date.toISOString().slice(0, 10) }; }
   function prioritize(items) { return [...items].sort((left, right) => { const leftDate = new Date(left.creadoEn || left.createdAt || left.fechaAvaluo || 0).getTime() || 0; const rightDate = new Date(right.creadoEn || right.createdAt || right.fechaAvaluo || 0).getTime() || 0; return rightDate - leftDate; }); }
-  function getVisibleRecords() {
-    const query = searchInput.value.trim().toLocaleLowerCase("es-MX");
-    const numericQuery = normalizeNumber(query);
-    return prioritize(records.filter((record) => {
+  function filterRecordsByQuery(query, source = records) {
+    const normalizedQuery = String(query || "").trim().toLocaleLowerCase("es-MX");
+    const numericQuery = normalizeNumber(normalizedQuery);
+    return prioritize(source.filter((record) => {
       const linkedRequest = (window.__controlSolicitudes || []).find((request) => normalizeNumber(request.numeroAvaluo) === normalizeNumber(record.numeroAvaluo));
       const searchableValues = [record.numeroAvaluo, record.solicitante, record.usuario, record.asesorValuador, record.asesor, record.folioSolicitud, record.solicitudFolio, linkedRequest?.folio, linkedRequest?.numeroSolicitud, linkedRequest?.id];
-      const matchesSearch = !query || searchableValues.some((value) => String(value ?? "").toLocaleLowerCase("es-MX").includes(query)) || (numericQuery && searchableValues.some((value) => normalizeNumber(value).includes(numericQuery)));
+      const matchesSearch = !normalizedQuery || searchableValues.some((value) => String(value ?? "").toLocaleLowerCase("es-MX").includes(normalizedQuery)) || (numericQuery && searchableValues.some((value) => normalizeNumber(value).includes(numericQuery)));
       return matchesSearch;
     }));
   }
+  function getVisibleRecords() { return filterRecordsByQuery(searchInput.value); }
   function getRecordsForOperationalView(view, source) {
     if (view === "pendientes-entrega") return source.filter((record) => !record.pagado && !record.seEntregoA && !isExpiredWithoutDeliveryOrPayment(record));
     if (view === "entregados-sin-pago") return source.filter((record) => !record.pagado && Boolean(record.seEntregoA));
@@ -1055,6 +1262,246 @@
     const pageItems = items.slice((receptionPage - 1) * AVALUOS_PAGE_SIZE, receptionPage * AVALUOS_PAGE_SIZE);
     $("#statusRecordList").innerHTML = `<div class="operational-table-wrap"><table class="operational-table operational-table-compact cp6-request-stacked"><thead><tr><th>Solicitud</th><th>Solicitante</th><th>Dirección</th><th>Valuador</th><th>Honorarios</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${pageItems.length ? pageItems.map(renderListRow).join("") : `<tr><td colspan="7" class="empty">${escapeHtml(emptyCopy)}</td></tr>`}</tbody></table></div>${paginationMarkup("reception", receptionPage, items.length)}`;
   }
+  function linkedSearchRequestFor(record) {
+    if (!record) return null;
+    const requests = Array.isArray(window.__controlSolicitudes) ? window.__controlSolicitudes : [];
+    const requestId = String(record.solicitudId || record.requestId || record.serviceRequestId || "").trim();
+    if (requestId) {
+      const linkedById = requests.find((request) => String(request.id) === requestId);
+      if (linkedById) return linkedById;
+    }
+    const appraisalNumber = normalizeNumber(record?.numeroAvaluo);
+    const linkedByAppraisal = requests.find((request) => appraisalNumber && normalizeNumber(request.numeroAvaluo) === appraisalNumber);
+    if (linkedByAppraisal) return linkedByAppraisal;
+    const requestFolio = normalizeSearchText(record.folioSolicitud || record.solicitudFolio || record.numeroSolicitud || "");
+    if (requestFolio) {
+      const linkedByFolio = requests.find((request) => normalizeSearchText(request.folio || request.numeroSolicitud || "") === requestFolio);
+      if (linkedByFolio) return linkedByFolio;
+    }
+    return null;
+  }
+  function searchTimestamp(value) {
+    if (value == null || value === "") return 0;
+    if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+    if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.getTime() : 0;
+    if (typeof value === "object") {
+      if (Number.isFinite(Number(value.seconds))) return Number(value.seconds) * 1000;
+      if (Number.isFinite(Number(value._seconds))) return Number(value._seconds) * 1000;
+      if (value.toDate instanceof Function) return searchTimestamp(value.toDate());
+      return 0;
+    }
+    const raw = String(value).trim();
+    if (!raw) return 0;
+    const localDate = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if (localDate) return new Date(Number(localDate[3]), Number(localDate[2]) - 1, Number(localDate[1])).getTime();
+    const parsed = Date.parse(raw);
+    if (Number.isFinite(parsed)) return parsed;
+    return 0;
+  }
+  function searchRequestDateValue(request, record) {
+    return request?.fechaSolicitud || request?.fecha_solicitud || request?.fechaCreacion || request?.fecha_creacion || request?.createdAt || request?.creadoEn || request?.fecha || record?.creadoEn || record?.createdAt || record?.fechaAvaluo || "";
+  }
+  function searchFormattedDate(value) {
+    const raw = typeof value === "string" ? value.trim() : "";
+    const localDate = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if (localDate) return formatDate(`${localDate[3]}-${localDate[2].padStart(2, "0")}-${localDate[1].padStart(2, "0")}`);
+    const isoDate = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (isoDate) return formatDate(isoDate[1]);
+    const timestamp = searchTimestamp(value);
+    if (!timestamp) return "";
+    const date = new Date(timestamp);
+    const localIsoDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    return formatDate(localIsoDate);
+  }
+  function searchItemTimestamp(item) {
+    return searchTimestamp(searchRequestDateValue(item.request, item.record));
+  }
+  function prioritizeSearchItems(items) {
+    return [...items].sort((left, right) => searchItemTimestamp(right) - searchItemTimestamp(left) || searchTimestamp(right.record?.creadoEn || right.record?.createdAt || right.record?.fechaAvaluo) - searchTimestamp(left.record?.creadoEn || left.record?.createdAt || left.record?.fechaAvaluo));
+  }
+  function searchRecordAddress(record, requestOverride = null) {
+    const linkedRequest = requestOverride || linkedSearchRequestFor(record);
+    const specific = linkedRequest?.datosEspecificos || {};
+    return String(specific.direccionVisita || specific.direccion_visita || linkedRequest?.contactoVisita?.direccion || linkedRequest?.direccionVisita || linkedRequest?.direccion || record?.direccion || record?.ubicacion || "").trim();
+  }
+  function normalizeSearchText(value) {
+    return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-MX").replace(/\s+/g, " ").trim();
+  }
+  function collectSearchableValues(source) {
+    const values = [];
+    const visited = new WeakSet();
+    const visit = (value) => {
+      if (value == null) return;
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") { values.push(String(value)); return; }
+      if (typeof value !== "object" || visited.has(value)) return;
+      visited.add(value);
+      if (Array.isArray(value)) { value.forEach(visit); return; }
+      Object.values(value).forEach(visit);
+    };
+    visit(source);
+    return values;
+  }
+  function getSearchItems(query) {
+    const normalizedQuery = normalizeSearchText(query);
+    const requests = canViewRequests() && Array.isArray(window.__controlSolicitudes) ? window.__controlSolicitudes : [];
+    const items = [];
+    const linkedRequests = new Set();
+    records.forEach((record, index) => {
+      const request = linkedSearchRequestFor(record);
+      if (request) linkedRequests.add(request);
+      const id = record.id ?? record.numeroAvaluo ?? `sin-id-${index}`;
+      items.push({ id: `registro:${String(id)}`, record, request });
+    });
+    requests.forEach((request, index) => {
+      const appraisalNumber = normalizeNumber(request?.numeroAvaluo);
+      const hasReceptionRecord = appraisalNumber && records.some((record) => normalizeNumber(record.numeroAvaluo) === appraisalNumber);
+      if (linkedRequests.has(request) || hasReceptionRecord) return;
+      const id = request?.id ?? request?.folio ?? request?.numeroAvaluo ?? `sin-id-${index}`;
+      items.push({ id: `solicitud:${String(id)}`, record: null, request });
+    });
+    const prioritized = prioritizeSearchItems(items);
+    if (!normalizedQuery) {
+      const requests = prioritized.filter((item) => item.request);
+      return requests.length ? requests : prioritized;
+    }
+    const numericQuery = /\d/.test(normalizedQuery) && /^[\d\s#./-]+$/.test(normalizedQuery) ? normalizeNumber(normalizedQuery) : "";
+    return prioritized.filter((item) => {
+      const { record, request } = item;
+      const specific = request?.datosEspecificos || {};
+      const proprietor = request?.propietario || specific.propietario || specific.razonSocial || record?.propietario || record?.razonSocial || "";
+      const paymentTerms = record ? [record.pagado ? "pagado pago registrado con pago" : "pendiente de pago sin pago", record.pagado ? record.montoPagado : "", record.pagado ? record.metodoPago : "", record.pagado ? record.fechaPago : "", record.pagado ? record.pagoEntregadoA : ""] : ["sin registro en recepcion pago no registrado"];
+      const status = record ? searchRecordStatus(record).label : searchRequestStatus(request).label;
+      const receptionStatus = record ? status : "pendiente de recepcion aun no registrado en recepcion";
+      const searchableValues = collectSearchableValues({ record, solicitud: request, propietario: proprietor, direccion: searchRecordAddress(record, request), estado: status, estadoRecepcion: receptionStatus, terminosPago: paymentTerms });
+      return searchableValues.some((value) => normalizeSearchText(value).includes(normalizedQuery)) || (numericQuery && searchableValues.some((value) => normalizeNumber(value).includes(numericQuery)));
+    });
+  }
+  function searchRecordStatus(record) {
+    const paid = Boolean(record.pagado);
+    const delivered = Boolean(record.seEntregoA);
+    const expired = isExpiredWithoutDeliveryOrPayment(record);
+    return paid ? { key: "pagados", label: "Pagado", className: "status-paid" } : expired ? { key: "vencidos", label: "Vencido", className: "status-expired" } : delivered ? { key: "entregados-sin-pago", label: "Entregado sin pago", className: "status-delivered" } : { key: "pendientes-entrega", label: "Pendiente de entrega", className: "status-pending" };
+  }
+  function searchRequestStatus(request) {
+    const label = String(request?.estado || "En trámite").trim();
+    const normalized = normalizeSearchText(label);
+    const concluded = /concluida|concluido|finalizada|finalizado/.test(normalized);
+    const canceled = /cancelada|cancelado/.test(normalized);
+    return { label, className: concluded ? "status-delivered" : canceled ? "status-expired" : "status-pending" };
+  }
+  function searchItemStatus(item) {
+    return item.record ? searchRecordStatus(item.record) : searchRequestStatus(item.request);
+  }
+  function searchEntityName(value) {
+    if (value && typeof value === "object") return String(value.nombre || value.name || value.razonSocial || value.razon_social || value.correo || "").trim();
+    return String(value ?? "").trim();
+  }
+  function searchDisplayValue(...values) {
+    for (const value of values) {
+      const display = searchEntityName(value);
+      if (display) return display;
+    }
+    return "—";
+  }
+  function renderSearchField(label, value, className = "") {
+    return `<div class="search-detail-field${className ? ` ${className}` : ""}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "—")}</strong></div>`;
+  }
+  function renderSearchSection(title, fields, className = "") {
+    return `<section class="search-detail-section${className ? ` ${className}` : ""}"><h4>${escapeHtml(title)}</h4><div class="search-detail-fields">${fields.join("")}</div></section>`;
+  }
+  function searchPageMarkup(page, totalItems) {
+    const pages = Math.max(1, Math.ceil(totalItems / SEARCH_PAGE_SIZE));
+    if (pages <= 1) return `<span class="search-view-pagination-count">${totalItems} ${totalItems === 1 ? "resultado" : "resultados"}</span>`;
+    const current = Math.min(Math.max(1, page), pages);
+    const first = Math.min((current - 1) * SEARCH_PAGE_SIZE + 1, totalItems);
+    const last = Math.min(current * SEARCH_PAGE_SIZE, totalItems);
+    return `<span class="search-view-pagination-count">Mostrando ${first}–${last} de ${totalItems}</span><div class="search-view-pagination-actions"><button type="button" data-search-page="${current - 1}" aria-label="Página anterior" ${current <= 1 ? "disabled" : ""}>‹</button><button type="button" data-search-page="${current + 1}" aria-label="Página siguiente" ${current >= pages ? "disabled" : ""}>›</button></div>`;
+  }
+  function renderSearchWorkspace() {
+    const list = $("#searchRecordList");
+    const detail = $("#searchRecordDetail");
+    if (!list || !detail) return;
+    const filtered = getSearchItems($("#searchRecordsInput")?.value || "");
+    const searchRecordCount = $("#searchRecordCount");
+    if (searchRecordCount) searchRecordCount.textContent = `${filtered.length} ${filtered.length === 1 ? "resultado" : "resultados"}`;
+    const pages = Math.max(1, Math.ceil(filtered.length / SEARCH_PAGE_SIZE));
+    searchPage = Math.min(Math.max(1, searchPage), pages);
+    const pageItems = filtered.slice((searchPage - 1) * SEARCH_PAGE_SIZE, searchPage * SEARCH_PAGE_SIZE);
+    if (!pageItems.some((item) => String(item.id) === String(selectedSearchItemId))) selectedSearchItemId = pageItems[0]?.id || "";
+    list.innerHTML = pageItems.length ? pageItems.map((item) => {
+      const { record, request } = item;
+      const specific = request?.datosEspecificos || {};
+      const state = searchItemStatus(item);
+      const folio = request?.folio || request?.numeroSolicitud || record?.folioSolicitud || record?.solicitudFolio || record?.numeroSolicitud || "—";
+      const appraisalNumber = record?.numeroAvaluo || request?.numeroAvaluo || "—";
+      const applicant = searchDisplayValue(record?.solicitante, request?.solicitante);
+      const proprietor = searchDisplayValue(request?.propietario, specific.propietario, specific.razonSocial, record?.propietario, record?.razonSocial);
+      const address = searchRecordAddress(record, request);
+      const dateLabel = searchFormattedDate(searchRequestDateValue(request, record));
+      const summary = [dateLabel, proprietor !== "—" ? `Propietario: ${proprietor}` : "", address].filter(Boolean).join(" · ");
+      const active = String(item.id) === String(selectedSearchItemId);
+      return `<button class="search-record-option${active ? " is-selected" : ""}" type="button" data-search-select="${escapeHtml(item.id)}" aria-pressed="${active}"><span class="search-record-option-main"><span class="search-record-id-pair"><strong>Solicitud ${escapeHtml(folio)}</strong><span aria-hidden="true">·</span><strong>Avalúo ${escapeHtml(appraisalNumber)}</strong></span><strong class="search-record-applicant">${escapeHtml(applicant)}</strong></span><span class="search-record-option-meta"><span class="search-record-summary">${escapeHtml(summary || "Solicitud recibida")}</span><span class="avaluo-status ${state.className}">${escapeHtml(state.label)}</span></span></button>`;
+    }).join("") : `<p class="search-view-empty">No se encontraron solicitudes ni avalúos para esta búsqueda.</p>`;
+    const pagination = $("#searchRecordPagination");
+    if (pagination) pagination.innerHTML = searchPageMarkup(searchPage, filtered.length);
+    const selected = filtered.find((item) => String(item.id) === String(selectedSearchItemId));
+    if (!selected) {
+      detail.innerHTML = `<div class="search-detail-empty"><span class="search-detail-empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span><h3>${filtered.length ? "Selecciona una solicitud" : "Sin resultados"}</h3><p>${filtered.length ? "Elige un registro de la lista para consultar sus datos." : "Prueba con otro número, solicitud, solicitante o valuador."}</p></div>`;
+      return;
+    }
+    const selectedRecord = selected.record;
+    const linkedRequest = selected.request;
+    const specific = linkedRequest?.datosEspecificos || {};
+    const state = searchItemStatus(selected);
+    const folio = linkedRequest?.folio || linkedRequest?.numeroSolicitud || selectedRecord?.folioSolicitud || selectedRecord?.solicitudFolio || selectedRecord?.numeroSolicitud || "—";
+    const appraisalNumber = selectedRecord?.numeroAvaluo || linkedRequest?.numeroAvaluo || "—";
+    const address = searchRecordAddress(selectedRecord, linkedRequest) || "Sin ubicación registrada";
+    const proprietor = searchDisplayValue(linkedRequest?.propietario, specific.propietario, specific.razonSocial, selectedRecord?.propietario, selectedRecord?.razonSocial);
+    const applicant = searchDisplayValue(selectedRecord?.solicitante, linkedRequest?.solicitante);
+    const appraisedOn = selectedRecord?.fechaAvaluo ? formatDate(selectedRecord.fechaAvaluo) : "—";
+    const createdOn = selectedRecord?.creadoEn ? formatDate(selectedRecord.creadoEn) : "—";
+    const requestCreatedOn = searchRequestDateValue(linkedRequest, selectedRecord);
+    const requestDate = searchFormattedDate(requestCreatedOn) || "—";
+    const paid = Boolean(selectedRecord?.pagado);
+    const paymentState = selectedRecord ? paid ? "Pagado" : "No pagado" : "Sin registro de pago";
+    const deliveryState = selectedRecord ? selectedRecord.seEntregoA ? "Entregado" : "Pendiente de entrega" : "Aún no registrado en Recepción";
+    const deliveryStateClass = selectedRecord?.seEntregoA ? "status-delivered" : selectedRecord && state.key === "vencidos" ? "status-expired" : "status-pending";
+    const requestStatus = linkedRequest ? searchRequestStatus(linkedRequest).label : "Sin solicitud vinculada";
+    const requestStatusClass = linkedRequest ? searchRequestStatus(linkedRequest).className : "status-pending";
+    const appraiser = searchDisplayValue(selectedRecord?.usuario, selectedRecord?.asesorValuador, selectedRecord?.asesor, linkedRequest?.asesor, linkedRequest?.valuadorAsignado, linkedRequest?.valuador, specific.asesor);
+    const typeOfProperty = searchDisplayValue(selectedRecord?.tipoBien, selectedRecord?.tipo_bien, linkedRequest?.tipoBien, specific.tipoBien, specific.tipo_bien);
+    const appraisalType = searchDisplayValue(selectedRecord?.tipoAvaluo, selectedRecord?.tipo_avaluo, linkedRequest?.tipoAvaluo, specific.tipoAvaluo, specific.tipo_avaluo, specific.tipo_de_avaluo);
+    const operationValue = linkedRequest?.valorOperacion ?? linkedRequest?.valor_operacion ?? specific.valorOperacion ?? specific.valor_operacion;
+    const observations = searchDisplayValue(selectedRecord?.observacion, linkedRequest?.observaciones, specific.observaciones);
+    const applicantPhoneValue = searchDisplayValue(linkedRequest?.solicitante?.telefono, linkedRequest?.solicitante?.phone, linkedRequest?.telefono, specific.telefono);
+    const applicantEmailValue = searchDisplayValue(linkedRequest?.solicitante?.correo, linkedRequest?.solicitante?.email, linkedRequest?.requesterEmail, linkedRequest?.correo, specific.correo);
+    const applicantContact = [applicantEmailValue, applicantPhoneValue].filter((value) => value && value !== "—").join(" · ") || "Sin datos de contacto registrados";
+    const visitContact = searchDisplayValue(linkedRequest?.contactoVisita?.nombre, linkedRequest?.contactoVisita?.name, specific.contactoVisitaNombre, specific.contacto_visita);
+    const visitPhone = searchDisplayValue(linkedRequest?.contactoVisita?.telefono, linkedRequest?.contactoVisita?.phone, specific.contactoVisitaTelefono, specific.telefono_visita);
+    const deliveryFields = [
+      renderSearchField("Entregado a", selectedRecord?.seEntregoA || "—", ""),
+      renderSearchField("Fecha de entrega", selectedRecord?.fechaEntrega || selectedRecord?.fechaEntregado ? formatDate(String(selectedRecord.fechaEntrega || selectedRecord.fechaEntregado)) : "—", ""),
+      renderSearchField("Estatus de pago", paymentState, paid ? "search-detail-payment-paid" : "search-detail-payment-unpaid"),
+      renderSearchField("Cantidad pagada", paid ? formatCurrency(parseMoney(selectedRecord.montoPagado)) : "—"),
+      renderSearchField("Método de pago", paid ? selectedRecord.metodoPago : "—"),
+      renderSearchField("Fecha de pago", paid && selectedRecord.fechaPago ? formatDate(selectedRecord.fechaPago) : "—"),
+      renderSearchField("Pago entregado a", paid ? selectedRecord.pagoEntregadoA : "—"),
+    ];
+    const requestId = linkedRequest?.id == null ? "" : String(linkedRequest.id);
+    const canOpenLinkedRequest = Boolean(requestId && canViewRequests());
+    const requestAction = canOpenLinkedRequest
+      ? `<button class="search-detail-view" type="button" data-search-view-request="${escapeHtml(requestId)}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Ver solicitud</button>`
+      : selectedRecord ? `<button class="search-detail-view" type="button" data-search-view-record="${escapeHtml(selectedRecord.id)}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Ver detalle</button>` : "";
+    const editAction = selectedRecord && canEditReception() ? `<button class="search-detail-edit" type="button" data-search-edit-record="${escapeHtml(selectedRecord.id)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Editar avalúo</button>` : "";
+    detail.innerHTML = `
+      <div class="search-detail-topline"><div class="search-detail-applicant-block"><h3>${escapeHtml(applicant)}</h3><p class="search-detail-contact-line">${escapeHtml(applicantContact)}</p></div><div class="search-detail-identifiers"><span class="search-detail-identifier"><span>Solicitud</span><strong>${escapeHtml(folio)}</strong></span><span class="search-detail-identifier"><span>Avalúo</span><strong>${escapeHtml(appraisalNumber)}</strong></span></div></div>
+      ${renderSearchSection("Propietario e inmueble", [renderSearchField("Propietario", proprietor), renderSearchField("Dirección del inmueble", address, "search-detail-field-wide"), renderSearchField("Valor de operación", operationValue != null && operationValue !== "" ? formatCurrency(parseMoney(operationValue)) : "—")])}
+      ${renderSearchSection("Visita técnica", [renderSearchField("Contacto para visita", visitContact), renderSearchField("Teléfono de visita", visitPhone), renderSearchField("Valuador", appraiser)])}
+      ${renderSearchSection("Estatus del trámite", [renderSearchField("Estatus de solicitud", requestStatus, `search-detail-state ${requestStatusClass}`), renderSearchField("Estatus de recepción", deliveryState, `search-detail-state ${deliveryStateClass}`)])}
+      ${renderSearchSection("Entrega y pago", deliveryFields, "search-detail-payment-section")}
+      ${renderSearchSection("Datos adicionales del avalúo", [renderSearchField("Tipo de bien", typeOfProperty), renderSearchField("Tipo de avalúo", appraisalType), renderSearchField("Fecha de solicitud", requestDate), renderSearchField("Fecha de recepción", appraisedOn), renderSearchField("Fecha de registro", createdOn), renderSearchField("Honorarios", selectedRecord && selectedRecord.valorAvaluo != null && selectedRecord.valorAvaluo !== "" ? formatCurrency(parseMoney(selectedRecord.valorAvaluo)) : "—"), renderSearchField("Observaciones", observations, "search-detail-field-wide")])}
+      ${requestAction || editAction ? `<div class="search-detail-actions">${requestAction}${editAction}</div>` : ""}`;
+  }
   function bindRecordActions() {
     $$('[data-edit]').forEach((button) => button?.addEventListener("click", () => openDialog(button.dataset.edit)));
   $$('[data-view]').forEach((button) => button?.addEventListener("click", () => openDialog(button.dataset.view, true)));
@@ -1066,6 +1513,15 @@
     const visible = getVisibleRecords();
     const operationalRecords = getRecordsForOperationalView(operationalView, visible);
     const titles = { todos: "Registros Recientes", "pendientes-entrega": "Pendientes de entrega", "entregados-sin-pago": "Entregados sin registro de pago", pagados: "Pagados", vencidos: "Vencidos" };
+    const receptionCounts = { todos: visible.length, "pendientes-entrega": getRecordsForOperationalView("pendientes-entrega", visible).length, "entregados-sin-pago": getRecordsForOperationalView("entregados-sin-pago", visible).length, pagados: getRecordsForOperationalView("pagados", visible).length, vencidos: getRecordsForOperationalView("vencidos", visible).length };
+    $$('[data-reception-filter]').forEach((button) => {
+      const key = button.dataset.receptionFilter || "todos";
+      const active = key === operationalView;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+      const count = button.querySelector("[data-reception-status-count]");
+      if (count) count.textContent = String(receptionCounts[key] ?? 0);
+    });
     const filteredCount = $("#filteredCount");
     if (filteredCount) filteredCount.textContent = `${visible.length} ${visible.length === 1 ? "resultado" : "resultados"}`;
     $("#statusListTitle").textContent = titles[operationalView];
@@ -1073,6 +1529,7 @@
     renderList(operationalRecords, "No hay avalúos para este estado, búsqueda o periodo.");
     renderAuthorizedFolios();
     bindRecordActions();
+    if (activeAppView === "buscar") renderSearchWorkspace();
     $$('[data-reception-page]').forEach((button) => button?.addEventListener("click", () => { if (button.disabled) return; receptionPage = Number(button.dataset.receptionPage) || 1; render(); }));
   }
 
@@ -1523,6 +1980,11 @@
     const target = $("#validationRegistryList");
     if (!target) return;
     const filter = $("#validationRegistryFilter")?.value || "todos";
+    $$('[data-validation-filter]').forEach((button) => {
+      const active = button.dataset.validationFilter === filter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     const query = String($("#validationRegistrySearch")?.value || "").trim().toLocaleLowerCase("es-MX");
     const uniqueValidationRows = new Map();
     validationRegistryRows.forEach((item) => {
@@ -1544,10 +2006,10 @@
     const firstButton = Math.max(1, Math.min(validationRegistryPage - 3, pages - 6));
     const pageButtons = Array.from({length: Math.min(7, pages)}, (_, index) => firstButton + index)
       .map(page => `<button type="button" class="table-page-button${page === validationRegistryPage ? " is-active" : ""}" data-validation-page="${page}" aria-current="${page === validationRegistryPage ? "page" : "false"}">${page}</button>`).join("");
-    target.innerHTML = `<table class="validation-registry-table"><thead><tr><th>No. de avalúo</th><th>Fecha</th><th>Valuador</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${items.map(item => {
+    target.innerHTML = `<table class="validation-registry-table"><thead><tr><th>Número de avalúo</th><th>Fecha</th><th>Valuador</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${items.map(item => {
       const stamp = item.fechaRegistro || item.creadoEn;
       const date = stamp ? new Date(stamp).toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
-      return `<tr><td><strong>#${escapeHtml(item.numeroAvaluo)}</strong></td><td>${escapeHtml(date)}</td><td>${escapeHtml(item.valuador || "Sin valuador")}</td><td><span class="folio-validation-status ${item.registrado ? "is-registered" : "is-pending"}">${escapeHtml(item.estado || (item.registrado ? "Registrado en Recepción" : "Pendiente de Recepción"))}</span></td><td><button type="button" class="validation-delete-button" data-delete-validation-folio="${escapeHtml(item.numeroAvaluo)}" aria-label="Eliminar folio ${escapeHtml(item.numeroAvaluo)}" title="Eliminar folio"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button></td></tr>`;
+      return `<tr><td><strong>${escapeHtml(item.numeroAvaluo)}</strong></td><td>${escapeHtml(date)}</td><td>${escapeHtml(item.valuador || "Sin valuador")}</td><td><span class="folio-validation-status ${item.registrado ? "is-registered" : "is-pending"}">${escapeHtml(item.estado || (item.registrado ? "Registrado en Recepción" : "Pendiente de Recepción"))}</span></td><td><button type="button" class="validation-delete-button" data-delete-validation-folio="${escapeHtml(item.numeroAvaluo)}" aria-label="Retirar folio ${escapeHtml(item.numeroAvaluo)}" title="Retirar folio"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></td></tr>`;
     }).join("")}</tbody></table><nav class="table-pagination validation-pagination" aria-label="Paginación de avalúos validados"><span>Mostrando ${start + 1}-${start + items.length} de ${visible.length}</span><div><button type="button" class="table-page-button" data-validation-page="${validationRegistryPage - 1}" ${validationRegistryPage === 1 ? "disabled" : ""} aria-label="Página anterior">‹</button>${pageButtons}<button type="button" class="table-page-button" data-validation-page="${validationRegistryPage + 1}" ${validationRegistryPage === pages ? "disabled" : ""} aria-label="Página siguiente">›</button></div></nav>`;
     target.querySelectorAll("[data-validation-page]").forEach(button => button.addEventListener("click", () => { if (button.disabled) return; validationRegistryPage = Number(button.dataset.validationPage); paintValidationRegistry(); }));
     target.querySelectorAll("[data-delete-validation-folio]").forEach(button => button.addEventListener("click", async () => {
@@ -1592,6 +2054,7 @@
     select.dataset.customEnhanced = "true";
     const wrapper = document.createElement("div");
     wrapper.className = `custom-select${select.id === "methodInput" ? " custom-select-opens-up" : ""}`;
+    if (select.id === "statusViewSelect") wrapper.classList.add("reception-native-filter-wrap");
     select.parentNode.insertBefore(wrapper, select);
     wrapper.appendChild(select);
     select.classList.add("custom-select-native");
@@ -1708,8 +2171,34 @@
   $("#closeAdminAccessButton")?.addEventListener("click", () => adminAccessDialog.close());
   $("#cancelAdminAccessButton")?.addEventListener("click", () => adminAccessDialog.close());
   $("#taskForm")?.addEventListener("submit", createTask);
-  $("#homeButton")?.addEventListener("click", (event) => { event.preventDefault(); switchAppView("perfil"); });
+  $("#homeButton")?.addEventListener("click", (event) => { event.preventDefault(); switchAppView("inicio"); });
   $$('[data-home-action]').forEach((card) => card?.addEventListener('click', () => openHomeAction(card.dataset.homeAction)));
+  $$('[data-home-filter]').forEach((button) => button.addEventListener("click", () => {
+    homeRequestFilter = button.dataset.homeFilter || "todos";
+    homeRequestsPage = 1;
+    renderAdminHome();
+  }));
+  $("#homeUserFilter")?.addEventListener("change", (event) => {
+    workspaceSelectedUser = event.target.value || "__all";
+    homeRequestsPage = 1;
+    renderAdminHome();
+  });
+  $("#homeDateFilter")?.addEventListener("change", (event) => {
+    homeDateFilter = event.target.value || "week";
+    $("#homeCustomDates") && ($("#homeCustomDates").hidden = homeDateFilter !== "custom");
+    homeRequestsPage = 1;
+    renderAdminHome();
+  });
+  ["#homeStartDate", "#homeEndDate"].forEach((selector) => $(selector)?.addEventListener("change", () => {
+    homeRequestsPage = 1;
+    renderAdminHome();
+  }));
+  $("#homeRequestsPagination")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-home-page]");
+    if (!button || button.disabled) return;
+    homeRequestsPage = Number(button.dataset.homePage) || 1;
+    renderAdminHome();
+  });
   $("#openCredentialSetupButton")?.addEventListener("click", openCredentialSetup);
   $("#adminProfileButton")?.addEventListener("click", openCredentialSetup);
   manageUsersButton?.addEventListener("click", () => switchAppView("usuarios"));
@@ -1881,6 +2370,8 @@
     closeProfileMenu();
     const user = String(activeSessionUser || "");
     const remote = Array.isArray(remoteUsers) ? remoteUsers.find((item) => item.name === user) : null;
+    $("#profilePageName") && ($("#profilePageName").textContent = user || "No registrado");
+    $("#profilePageInitial") && ($("#profilePageInitial").textContent = Array.from(user.trim())[0]?.toLocaleUpperCase("es-MX") || "U");
     $("#profilePageEmail") && ($("#profilePageEmail").textContent = remote?.email || "No registrado");
     $("#profilePagePhone") && ($("#profilePagePhone").textContent = remote?.phone || "No registrado");
     $("#profilePageRole") && ($("#profilePageRole").textContent = roleLabel(roleFor(user)));
@@ -1890,6 +2381,7 @@
     renderProfileDashboard();
   };
   profileButton?.addEventListener("click", (event) => { event.stopPropagation(); const open = profileMenu?.hidden !== false; if (profileMenu) profileMenu.hidden = !open; profileButton.setAttribute("aria-expanded", String(open)); });
+  $("#profileChangePasswordButton")?.addEventListener("click", openCredentialSetup);
   $("#profileMetricsFilter")?.addEventListener("change", () => { profileRequestsPage = 1; renderProfileDashboard(); });
   $("#profilePeriodFilter")?.addEventListener("change", (event) => { $("#profileCustomDates") && ($("#profileCustomDates").hidden = event.target.value !== "custom"); profileRequestsPage = 1; renderProfileDashboard(); });
   $("#profileStartDate")?.addEventListener("change", () => { profileRequestsPage = 1; renderProfileDashboard(); });
@@ -1912,6 +2404,7 @@
   });
   window.addEventListener("control-avaluos:subsection-change", (event) => {
     const section = event.detail;
+    $("#avaluosView")?.classList.toggle("is-validating", section === "validacion");
     // Cambiar entre Recepción, Gestión o Validación siempre abandona el formulario.
     if (section !== "recepcion") window.dispatchEvent(new CustomEvent("control-avaluos:close-reception-editor"));
     if (section !== "crear") window.dispatchEvent(new CustomEvent("control-avaluos:close-technical-creation"));
@@ -1922,6 +2415,7 @@
       validacion: { title: "Validación", description: "Autoriza folios y verifica cuáles siguen pendientes de Recepción." },
     }[section] || { title: "Avalúos", description: "" };
     const inAvaluos = activeAppView === "avaluos";
+    appShell.classList.toggle("is-reception-view", inAvaluos && section === "recepcion");
     $("#pageTitle").textContent = details.title;
     $("#pageDescription").textContent = details.description;
     const workspaceHeader = $("#pageTitle").closest(".workspace-header");
@@ -1937,16 +2431,16 @@
     if (backButton && inAvaluos && section === "recepcion") backButton.innerHTML = '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Regresar';
     if (registerButton && inAvaluos && section === "recepcion") registerButton.innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i> Nueva Recepción';
     if (section === "recepcion") createButton?.classList.add("is-hidden");
+    const validationPanel = $("#avaluosAuthorizedFoliosPanel");
     if (section !== "validacion") {
+      if (validationPanel) { delete validationPanel.dataset.open; validationPanel.classList.add("is-hidden"); validationPanel.hidden = true; validationPanel.style.removeProperty("display"); }
       const validationMessage = $("#authorizedFolioMessageAvaluos");
       if (validationMessage) { validationMessage.textContent = ""; validationMessage.className = "form-message"; }
     }
     if (section === "validacion") {
-      const validationPanel = $("#avaluosAuthorizedFoliosPanel");
-      if (validationPanel) { validationPanel.dataset.open = "true"; validationPanel.classList.remove("is-hidden"); validationPanel.hidden = false; validationPanel.style.setProperty("display", "block", "important"); }
+      if (validationPanel) { validationPanel.dataset.open = "true"; validationPanel.hidden = false; validationPanel.style.removeProperty("display"); }
       renderAuthorizedFolios();
       renderValidationRegistry();
-      window.setTimeout(() => { const panel = $("#avaluosAuthorizedFoliosPanel"); if (panel) { panel.classList.remove("is-hidden"); panel.hidden = false; panel.style.setProperty("display", "block", "important"); } }, 0);
     }
   });
   window.addEventListener("control-avaluos:technical-creation-state", (event) => {
@@ -1960,9 +2454,38 @@
   $("#previewReceiptButton")?.addEventListener("click", () => openReceipt(formDraft()));
   paidInput?.addEventListener("change", setPaymentVisibility);
   numberInput?.addEventListener("input", () => { numberInput.value = normalizeNumber(numberInput.value); });
-  searchInput?.addEventListener("input", () => { receptionPage = 1; if (searchInput.value.trim()) { operationalView = "todos"; $$("[data-view]").forEach((item) => item.classList.toggle("is-active", item.dataset.view === "todos")); } render(); });
+    searchInput?.addEventListener("input", () => { receptionPage = 1; if (searchInput.value.trim()) { operationalView = "todos"; $$('[data-reception-filter]').forEach((item) => item.classList.toggle("is-active", item.dataset.receptionFilter === "todos")); } render(); });
+    $("#searchRecordsInput")?.addEventListener("input", () => { searchPage = 1; selectedSearchItemId = ""; renderSearchWorkspace(); });
+    $("#searchRecordList")?.addEventListener("click", (event) => {
+      const selectButton = event.target.closest("[data-search-select]");
+      const pageButton = event.target.closest("[data-search-page]");
+      if (selectButton) { selectedSearchItemId = selectButton.dataset.searchSelect || ""; renderSearchWorkspace(); }
+      if (pageButton && !pageButton.disabled) { searchPage = Number(pageButton.dataset.searchPage) || 1; selectedSearchItemId = ""; renderSearchWorkspace(); }
+    });
+    $("#searchRecordPagination")?.addEventListener("click", (event) => {
+      const pageButton = event.target.closest("[data-search-page]");
+      if (!pageButton || pageButton.disabled) return;
+      searchPage = Number(pageButton.dataset.searchPage) || 1;
+      selectedSearchItemId = "";
+      renderSearchWorkspace();
+    });
+    $("#searchRecordDetail")?.addEventListener("click", (event) => {
+      const requestButton = event.target.closest("[data-search-view-request]");
+      const viewRecordButton = event.target.closest("[data-search-view-record]");
+      const editButton = event.target.closest("[data-search-edit-record]");
+      if (requestButton && canViewRequests()) {
+        const requestId = requestButton.dataset.searchViewRequest || "";
+        const hasRequest = (window.__controlSolicitudes || []).some((request) => String(request.id) === String(requestId));
+        if (hasRequest && window.SolicitudesControl?.openDetail) {
+          switchAppView("solicitudes");
+          window.setTimeout(() => window.SolicitudesControl?.openDetail?.(requestId), 0);
+        }
+      }
+      if (viewRecordButton) { switchAppView("avaluos"); openDialog(viewRecordButton.dataset.searchViewRecord, true); }
+      if (editButton && canEditReception()) { switchAppView("avaluos"); openDialog(editButton.dataset.searchEditRecord); }
+    });
   $$("[data-view]").forEach((button) => button?.addEventListener("click", () => { operationalView = button.dataset.view; $$("[data-view]").forEach((item) => item.classList.toggle("is-active", item === button)); render(); }));
-  $$("[data-app-view]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); if (button.dataset.appView === "mensajeria") { window.dispatchEvent(new CustomEvent("control-avaluos:open-messaging-popup")); return; } switchAppView(button.dataset.appView === "inicio" ? "perfil" : button.dataset.appView); }));
+  $$("[data-app-view]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); if (button.dataset.appView === "mensajeria") { window.dispatchEvent(new CustomEvent("control-avaluos:open-messaging-popup")); return; } switchAppView(button.dataset.appView); }));
   $("#generateInlineReportButton")?.addEventListener("click", prepareInlineReport);
   $$('[data-users-section]').forEach((button) => button?.addEventListener("click", () => setUsersSection(button.dataset.usersSection)));
   $$('[data-users-back]').forEach((button) => button?.addEventListener("click", () => setUsersSection("menu")));
@@ -1972,7 +2495,13 @@
   $("#importDataButton")?.addEventListener("click", importBackup);
   $("#exportButton")?.addEventListener("click", () => switchAppView("configuracion"));
   $("#reportButton")?.addEventListener("click", () => switchAppView("resumen"));
-  $("#statusViewSelect")?.addEventListener("change", (event) => { operationalView = event.target.value; receptionPage = 1; render(); });
+    $("#statusViewSelect")?.addEventListener("change", (event) => { operationalView = event.target.value; receptionPage = 1; render(); });
+    $$('[data-reception-filter]').forEach((button) => button?.addEventListener("click", () => {
+      const filter = $("#statusViewSelect");
+      if (!filter) return;
+      filter.value = button.dataset.receptionFilter || "todos";
+      filter.dispatchEvent(new Event("change", { bubbles: true }));
+    }));
   $("#notaryForm")?.addEventListener("submit", async (event) => { event.preventDefault(); if (!isAdmin()) return; const id = $("#notaryEditId").value.trim(); const payload = { municipio: $("#notaryMunicipalityInput").value.trim(), numero: $("#notaryNumberInput").value, nombre: $("#notaryNameInput").value.trim(), direccion: $("#notaryAddressInput").value.trim(), telefono: $("#notaryPhoneInput").value.trim() }; const message = $("#notaryMessage"); try { const saved = await apiRequest(id ? `/notarias/${encodeURIComponent(id)}` : "/notarias", { method: id ? "PUT" : "POST", body: JSON.stringify(payload) }); notarias = Array.isArray(saved) ? saved : (id ? notarias.map((item) => item.id === id ? saved : item) : [...notarias, saved]); $("#notaryForm").reset(); $("#notaryEditId").value = ""; message.textContent = "Notaría guardada correctamente."; message.className = "form-message is-success"; renderNotarySettings(); window.dispatchEvent(new CustomEvent("control-avaluos:notarias-updated", { detail: notarias })); } catch (error) { message.textContent = error.message; message.className = "form-message is-error"; } });
   $("#toggleNotariesRecordsButton")?.addEventListener("click", () => { const target = $("#notariesSettingsList"); const button = $("#toggleNotariesRecordsButton"); if (!target || !button) return; const willShow = target.hidden; target.hidden = !willShow; button.setAttribute("aria-expanded", String(willShow)); button.textContent = willShow ? "Ocultar registros" : "Ver registros"; if (willShow) renderNotarySettings(); });
   $("#cancelNotaryEditButton")?.addEventListener("click", () => { $("#notaryForm").reset(); $("#notaryEditId").value = ""; });
@@ -1984,6 +2513,12 @@
   $("#searchAuthorizedFolioButton")?.addEventListener("click", () => { const value = normalizeNumber($("#authorizedFolioSearchInputAvaluos")?.value || ""); const message = $("#authorizedFolioMessageAvaluos"); if (!/^\d{4}$/.test(value)) { if (message) message.textContent = "Escribe un número de avalúo de cuatro dígitos para buscar."; return; } const authorized = authorizedAppraisalNumbers.some((item) => normalizeNumber(item) === value); const technical = technicalAppraisals.some((item) => normalizeNumber(item.numeroAvaluo || item.numero) === value); const received = records.some((item) => normalizeNumber(item.numeroAvaluo) === value); if (message) { message.textContent = authorized || technical || received ? `El avalúo ${value} fue localizado${received ? " y ya está en Recepción" : technical ? " en expedientes técnicos" : " como folio autorizado"}.` : `No se encontró el avalúo ${value}.`; message.className = `form-message ${authorized || technical || received ? "is-success" : "is-error"}`; } });
   $("#refreshPendingSummaryButton")?.addEventListener("click", renderPendingReceptionSummary);
   $("#validationRegistryFilter")?.addEventListener("change", () => { validationRegistryPage = 1; paintValidationRegistry(); });
+  $$('[data-validation-filter]').forEach((button) => button?.addEventListener("click", () => {
+    const filter = $("#validationRegistryFilter");
+    if (!filter) return;
+    filter.value = button.dataset.validationFilter || "todos";
+    filter.dispatchEvent(new Event("change", { bubbles: true }));
+  }));
   $("#validationRegistrySearch")?.addEventListener("input", () => { validationRegistryPage = 1; paintValidationRegistry(); });
 
   // Cotizaciones se abre dentro del flujo normal de Avalúos, no como popup.
