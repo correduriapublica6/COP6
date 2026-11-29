@@ -1131,7 +1131,7 @@
     resumen: { title: "Resumen general", kicker: "", description: "" },
     usuarios: { title: "Usuarios", kicker: "ACCESO LOCAL", description: "Gestiona usuarios administrativos y usuarios externos registrados." },
     configuracion: { title: "Configuración", kicker: "", description: "Exporta, importa y respalda la información del equipo." },
-    mensajeria: { title: "Mensajería", kicker: "COMUNICACIÓN INSTITUCIONAL", description: "Conecta con el equipo CP6 y los usuarios externos en conversaciones seguras." },
+    mensajeria: { title: "Chat General", kicker: "CANAL ADMINISTRATIVO", description: "Mensajes visibles para los usuarios administrativos de CP6." },
     juegos: { title: "Juegos", kicker: "ESPACIO DE DESCANSO", description: "Elige una actividad para despejar la mente entre tus actividades de trabajo." },
     perfil: { title: "Mi perfil", kicker: "", description: "Datos de cuenta y rendimiento." },
     buscar: { title: "Buscar", kicker: "CONSULTA DE AVALÚOS", description: "Localiza registros de Recepción y consulta su información." },

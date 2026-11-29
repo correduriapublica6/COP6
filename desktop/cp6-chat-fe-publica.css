@@ -1,0 +1,112 @@
+/* CP6 · Chat General y aviso de Fe Pública. Hoja acotada a ambos componentes. */
+#appShell.control-shell #messagingHeaderButton { position: relative !important; overflow: visible !important; }
+#appShell.control-shell #messagingHeaderButton.has-unread::after {
+  content: attr(data-unread); position: absolute; top: -5px; right: -7px; min-width: 17px; height: 17px;
+  display: grid; place-items: center; padding: 0 4px; border: 2px solid #172331; border-radius: 99px;
+  background: #d9ad66; color: #172331; font: 700 10px/1 Inter, Arial, sans-serif; box-sizing: border-box;
+}
+#messagingPopupLayer { position: fixed; inset: 0; z-index: 12000; display: grid; place-items: center; padding: 24px; background: rgba(12, 22, 35, .58); backdrop-filter: blur(4px); }
+#messagingPopupLayer[hidden] { display: none !important; }
+#messagingPopupLayer .messaging-popup-window { position: relative; width: min(1120px, 96vw); height: min(82vh, 790px); min-height: 590px; }
+#messagingPopupLayer .messaging-popup-close { position: absolute; top: -14px; right: -14px; z-index: 4; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 1px solid #d6dee7; border-radius: 50%; background: #172331; color: #fff; font: 400 25px/1 Inter, Arial, sans-serif; box-shadow: 0 8px 22px rgba(0,0,0,.22); cursor: pointer; }
+#messagingPopupLayer .messaging-popup-close:hover { background: #2a3b4f; }
+#messagingPopupLayer .messaging-shell { box-sizing: border-box; display: grid; grid-template-columns: minmax(235px, 300px) minmax(0, 1fr); width: 100%; height: 100%; min-height: 0 !important; max-width: none !important; margin: 0; overflow: hidden; border: 1px solid #dbe2ea; border-radius: 16px; background: #fff; color: #1f2937; box-shadow: 0 24px 64px rgba(15,23,42,.24); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+#messagingPopupLayer .messaging-sidebar { display: flex; min-width: 0; flex-direction: column; overflow: hidden; background: #f7f9fc; border-right: 1px solid #e2e7ed; }
+#messagingPopupLayer .messaging-sidebar-head { box-sizing: border-box; height: 72px; flex: 0 0 72px; gap: 12px; padding: 0 18px; border: 0; border-bottom: 1px solid #304153; background: #243445; color: #fff; }
+#messagingPopupLayer .messaging-self-avatar { width: 38px; height: 38px; flex: 0 0 38px; background: #64758a; color: #fff; font: 700 12px Inter, sans-serif; }
+#messagingPopupLayer .messaging-sidebar-head strong, #messagingPopupLayer .messaging-sidebar-head small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#messagingPopupLayer .messaging-sidebar-head strong { color: #fff; font-size: 14px; font-weight: 650; }
+#messagingPopupLayer .messaging-sidebar-head small { margin-top: 4px; color: #cad3dd; font-size: 11px; }
+#messagingPopupLayer .messaging-sidebar-caption { padding: 13px 17px 10px; display: flex; align-items: center; gap: 9px; color: #46586a; font-size: 12px; font-weight: 600; }
+#messagingPopupLayer .messaging-sidebar-caption i { color: #61758b; }
+#messagingPopupLayer .messaging-contacts { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 10px 14px; scrollbar-color: #c9d2dd #f7f9fc; }
+#messagingPopupLayer .cp6-chat-roster-head { padding: 10px 9px 11px; border-top: 1px solid #e2e7ed; }
+#messagingPopupLayer .cp6-chat-roster-head strong, #messagingPopupLayer .cp6-chat-roster-head small { display: block; }
+#messagingPopupLayer .cp6-chat-roster-head strong { color: #27384a; font-size: 13px; font-weight: 700; }
+#messagingPopupLayer .cp6-chat-roster-head small { margin-top: 4px; color: #8491a0; font-size: 11px; }
+#messagingPopupLayer .cp6-chat-roster-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+#messagingPopupLayer .cp6-chat-member { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; padding: 9px 8px; border-radius: 9px; }
+#messagingPopupLayer .cp6-chat-member-avatar { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #e5eaf0; color: #3a4d61; font-size: 11px; font-weight: 700; }
+#messagingPopupLayer .cp6-chat-member strong, #messagingPopupLayer .cp6-chat-member small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#messagingPopupLayer .cp6-chat-member strong { color: #243142; font-size: 12px; font-weight: 600; }
+#messagingPopupLayer .cp6-chat-member small { margin-top: 3px; color: #7b8795; font-size: 11px; }
+#messagingPopupLayer .cp6-chat-roster-empty { padding: 12px 9px; color: #778494; font-size: 12px; }
+#messagingPopupLayer .messaging-conversation { display: flex; min-width: 0; min-height: 0; flex-direction: column; background: #fff; }
+#messagingPopupLayer .messaging-conversation-head { box-sizing: border-box; height: 72px; flex: 0 0 72px; gap: 12px; padding: 0 22px; border: 0; border-bottom: 1px solid #e7ebf0; background: #fff; color: #1e2c3a; }
+#messagingPopupLayer .messaging-contact-avatar { width: 40px; height: 40px; flex: 0 0 40px; background: #e8edf2; color: #45586c; font-size: 12px; }
+#messagingPopupLayer .messaging-conversation-head strong, #messagingPopupLayer .messaging-conversation-head small { display: block; }
+#messagingPopupLayer .messaging-conversation-head strong { color: #1d2b3a; font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 16px; font-weight: 700; }
+#messagingPopupLayer .messaging-conversation-head small { margin-top: 4px; color: #8290a0; font-size: 12px; }
+#messagingPopupLayer .messaging-messages { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 24px clamp(16px, 3vw, 38px); background: #fff; }
+#messagingPopupLayer .messaging-message { max-width: min(76%, 660px); margin: 0 0 15px; }
+#messagingPopupLayer .messaging-message.is-sent { margin-left: auto; text-align: right; }
+#messagingPopupLayer .messaging-message-author { margin: 0 8px 5px; color: #405367; font-size: 12px; font-weight: 650; }
+#messagingPopupLayer .messaging-bubble { display: inline-block; max-width: 100%; padding: 10px 14px; border: 1px solid #e3e8ee; border-radius: 13px 13px 13px 4px; background: #f2f5f8; color: #263442; line-height: 1.45; overflow-wrap: anywhere; text-align: left; }
+#messagingPopupLayer .messaging-message.is-sent .messaging-bubble { border-color: #314154; border-radius: 13px 13px 4px 13px; background: #314154; color: #fff; }
+#messagingPopupLayer .messaging-meta { margin: 4px 8px 0; color: #8e9aa7; font-size: 10px; }
+#messagingPopupLayer .messaging-empty-state { display: grid; place-content: center; min-height: 100%; gap: 8px; color: #748191; text-align: center; }
+#messagingPopupLayer .messaging-empty-state strong { color: #35485c; font-size: 17px; font-weight: 650; }
+#messagingPopupLayer .messaging-empty-state span { font-size: 13px; }
+#messagingPopupLayer .messaging-compose { position: static; z-index: auto; display: flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 13px 16px; border-top: 1px solid #e6ebf0; background: #fff; }
+#messagingPopupLayer .messaging-compose textarea { box-sizing: border-box; flex: 1 1 auto; width: 100%; height: 46px; min-height: 46px; max-height: 46px; resize: none; overflow: auto; padding: 12px 14px; border: 1px solid #d6dee7; border-radius: 9px; outline: 0; background: #fff; color: #283746; font: 13px/20px Inter, "Segoe UI", Arial, sans-serif; white-space: pre-wrap; }
+#messagingPopupLayer .messaging-compose textarea:focus { border-color: #71869c; box-shadow: 0 0 0 3px rgba(79,103,126,.12); }
+#messagingPopupLayer .messaging-compose button { width: 46px; min-width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1px solid #243445; border-radius: 9px; background: #243445; color: #fff; cursor: pointer; }
+#messagingPopupLayer .messaging-compose button:hover { background: #34495f; }
+#messagingToast { position: fixed; right: 22px; bottom: 22px; z-index: 12001; box-sizing: border-box; display: grid; grid-template-columns: 38px minmax(0,1fr) 28px; align-items: start; gap: 10px; width: min(390px, calc(100vw - 28px)); padding: 14px; border: 1px solid #d7e0e9; border-radius: 12px; background: #fff; box-shadow: 0 16px 38px rgba(16,30,46,.18); color: #233344; cursor: pointer; }
+#messagingToast[hidden] { display: none !important; }
+#messagingToast .messaging-toast-avatar { width: 38px; height: 38px; display: grid; place-items: center; grid-row: 1; border-radius: 50%; background: #e6ebf0; color: #3d536a; font-size: 11px; font-weight: 700; }
+#messagingToast > div { min-width: 0; display: grid; gap: 3px; }
+#messagingToast strong { color: #25384b; font-size: 13px; font-weight: 700; }
+#messagingToast small { color: #8492a0; font-size: 11px; }
+#messagingToast div > span { color: #445363; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+#messagingToast .messaging-toast-close { grid-column: 3; grid-row: 1; width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: #778695; font-size: 20px; cursor: pointer; }
+#messagingToast .messaging-toast-close:hover { background: #f1f4f7; }
+
+#appShell.control-shell #fe-publicaView:not([hidden]) { box-sizing: border-box; width: 100%; min-height: calc(100vh - 82px); padding: clamp(16px, 3vw, 40px); background: #f1f4f8; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-scene { box-sizing: border-box; width: 100%; min-height: clamp(500px, calc(100vh - 150px), 800px); display: grid; place-items: center; overflow: hidden; background: #f1f4f8; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-composition { width: min(100%, 720px); display: grid; justify-items: center; gap: 0; padding: 24px 14px 42px; text-align: center; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-graphic { display: block; width: clamp(185px, 25vw, 300px); height: auto; overflow: visible; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-orbit { fill: none; stroke: #d9dfe5; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 2 4; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-helmet, #appShell.control-shell #fe-publicaView .cp6-fe-publica-brim { fill: none; stroke: #475563; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-mark rect { fill: none; stroke: #536271; stroke-width: 3.3; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-point { fill: #c88d48; opacity: .46; transform-box: fill-box; transform-origin: center; animation: cp6-fe-publica-point-glow 4s ease-in-out infinite; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-point:nth-of-type(1) { animation-delay: .2s; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-point:nth-of-type(2) { animation-delay: .73s; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-point:nth-of-type(3) { animation-delay: 1.26s; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-point:nth-of-type(4) { animation-delay: 1.79s; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-point:nth-of-type(5) { animation-delay: 2.32s; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-point:nth-of-type(6) { animation-delay: 2.85s; }
+@keyframes cp6-fe-publica-point-glow {
+  0%, 5%, 16%, 100% { opacity: .46; transform: scale(1); filter: none; }
+  8%, 12% { opacity: 1; transform: scale(1.16); filter: drop-shadow(0 0 12px rgba(224,158,81,.72)); }
+}
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-copy { margin-top: -10px; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-kicker { display: block; color: #77838f; font: 700 12px/1.3 Inter, "Segoe UI", Arial, sans-serif; letter-spacing: .16em; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-copy h2 { margin: 12px 0 10px; color: #202d39; font: 700 clamp(30px, 3vw, 42px)/1.15 Inter, "Segoe UI", Arial, sans-serif; letter-spacing: -.025em; }
+#appShell.control-shell #fe-publicaView .cp6-fe-publica-copy p { margin: 0; color: #84909d; font: 400 clamp(15px, 1.6vw, 19px)/1.5 Inter, "Segoe UI", Arial, sans-serif; }
+@media (prefers-reduced-motion: reduce) {
+  #appShell.control-shell #fe-publicaView .cp6-fe-publica-point { animation: none !important; opacity: .46; filter: none; }
+}
+@media (max-width: 760px) {
+  #messagingPopupLayer { padding: 10px; }
+  #messagingPopupLayer .messaging-popup-window { width: 100%; height: calc(100dvh - 20px); min-height: 0; }
+  #messagingPopupLayer .messaging-popup-close { top: 7px; right: 7px; color: #fff; }
+  #messagingPopupLayer .messaging-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border-radius: 12px; }
+  #messagingPopupLayer .messaging-sidebar { max-height: 190px; border-right: 0; border-bottom: 1px solid #e2e7ed; }
+  #messagingPopupLayer .messaging-sidebar-head { height: 52px; flex-basis: 52px; padding: 0 12px; }
+  #messagingPopupLayer .messaging-sidebar-caption { padding: 8px 12px 4px; font-size: 11px; }
+  #messagingPopupLayer .messaging-contacts { padding: 0 8px 7px; }
+  #messagingPopupLayer .cp6-chat-roster-head { padding: 6px 8px; }
+  #messagingPopupLayer .cp6-chat-roster-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  #messagingPopupLayer .cp6-chat-member { padding: 5px 7px; }
+  #messagingPopupLayer .messaging-conversation-head { height: 60px; flex-basis: 60px; padding: 0 14px; }
+  #messagingPopupLayer .messaging-messages { padding: 16px 12px; }
+  #messagingPopupLayer .messaging-message { max-width: 90%; }
+  #messagingPopupLayer .messaging-compose { padding: 10px; }
+  #messagingPopupLayer .messaging-compose textarea { height: 44px; min-height: 44px; max-height: 44px; padding-inline: 10px; }
+  #messagingPopupLayer .messaging-compose button { width: 44px; min-width: 44px; height: 44px; }
+  #messagingToast { right: 12px; bottom: 12px; }
+  #appShell.control-shell #fe-publicaView:not([hidden]) { min-height: calc(100vh - 74px); padding: 12px; }
+  #appShell.control-shell #fe-publicaView .cp6-fe-publica-scene { min-height: calc(100vh - 100px); }
+  #appShell.control-shell #fe-publicaView .cp6-fe-publica-composition { padding: 10px 10px 28px; }
+}

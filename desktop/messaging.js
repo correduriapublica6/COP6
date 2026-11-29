@@ -1,5 +1,6 @@
 (() => {
-  const API = "https://api.cp6coahuila.com/api";
+  const localHost = /^(localhost|127\.0\.0\.1|192\.168\..*|10\..*|172\.(1[6-9]|2\d|3[0-1])\..*)$/i.test(window.location.hostname) || window.location.hostname === "";
+  const API = localHost ? `${window.location.origin}/api` : "https://api.cp6coahuila.com/api";
   const INTERNAL_SESSION = "control-avaluos.desktop.session.v1";
   const esc = (value) => String(value ?? "").replace(/[&<>\"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
   const firstName = (name) => String(name || "Usuario").trim().split(/\s+/)[0] || "Usuario";
@@ -10,24 +11,29 @@
   let contacts = [], messages = [], activeConversation = "general", activeContact = null, timer = null, loadedIds = new Set(), lastSeenByConversation = new Map(), unreadByConversation = new Map();
   const unreadStorageKey = "control-avaluos.messaging.unread.v1";
   let audioContext = null;
-  function playIncomingSound() {
+  function unlockIncomingSound() {
     try {
       const AudioCtor = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtor) return;
       audioContext ||= new AudioCtor();
       if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+    } catch {}
+  }
+  function playIncomingSound() {
+    try {
+      if (!audioContext || audioContext.state !== "running") return;
       const start = audioContext.currentTime;
-      [[880, 0], [1175, 0.13]].forEach(([frequency, offset]) => {
+      [[740, 0], [990, 0.14]].forEach(([frequency, offset]) => {
         const oscillator = audioContext.createOscillator();
         const gain = audioContext.createGain();
         oscillator.type = "sine";
         oscillator.frequency.setValueAtTime(frequency, start + offset);
         gain.gain.setValueAtTime(0.0001, start + offset);
-        gain.gain.exponentialRampToValueAtTime(0.16, start + offset + 0.018);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.075, start + offset + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.15);
         oscillator.connect(gain).connect(audioContext.destination);
         oscillator.start(start + offset);
-        oscillator.stop(start + offset + 0.24);
+        oscillator.stop(start + offset + 0.17);
       });
     } catch {}
   }
@@ -44,7 +50,12 @@
 
   function getIdentity() {
     const internal = sessionStorage.getItem(INTERNAL_SESSION);
-    return internal ? { headers: { "x-user-name": encodeURIComponent(internal) }, name: internal, fullName: internal, kind: "internal" } : null;
+    if (!internal) return null;
+    try {
+      const featureSession = JSON.parse(sessionStorage.getItem("cp6.notes.reminders.session.v1") || "null");
+      if (!featureSession?.token || featureSession.name !== internal || Number(featureSession.expiresAtMs) <= Date.now()) return null;
+      return { headers: { "x-user-name": encodeURIComponent(internal), "x-cp6-notes-session": featureSession.token }, name: internal, fullName: internal, kind: "internal" };
+    } catch { return null; }
   }
   async function api(path, options = {}) {
     const identity = getIdentity();
@@ -54,17 +65,22 @@
     if (!response.ok) throw new Error(data.error || "No fue posible conectar con Mensajería.");
     return data;
   }
-  const administrativeContacts = (list) => (Array.isArray(list) ? list : []).filter((item) => item && item.id !== "admin" && (item.kind === "channel" || item.kind === "internal"));
+  const administrativeContacts = (list) => (Array.isArray(list) ? list : []).filter((item) => item && item.id === "general" && item.kind === "channel");
   const isMine = (item) => Boolean(currentUser && item.sender_kind === "internal" && item.sender_id === currentUser.id);
   function loadUnreadState() {
-    try { unreadByConversation = new Map(Object.entries(JSON.parse(sessionStorage.getItem(unreadStorageKey) || "{}"))); } catch { unreadByConversation = new Map(); }
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(unreadStorageKey) || "{}");
+      unreadByConversation = new Map();
+      const generalUnread = Number(saved?.general || 0);
+      if (generalUnread > 0) unreadByConversation.set("general", generalUnread);
+    } catch { unreadByConversation = new Map(); }
   }
   function saveUnreadState() {
     try { sessionStorage.setItem(unreadStorageKey, JSON.stringify(Object.fromEntries(unreadByConversation))); } catch {}
   }
   function updateChatIcon() {
     const button = document.querySelector("#messagingHeaderButton"); if (!button) return;
-    const total = [...unreadByConversation.values()].reduce((sum, value) => sum + Number(value || 0), 0);
+    const total = Number(unreadByConversation.get("general") || 0);
     button.classList.toggle("has-unread", total > 0);
     button.dataset.unread = total > 99 ? "99+" : String(total);
     button.title = total ? `Mensajes nuevos (${total})` : "Mensajes";
@@ -77,13 +93,14 @@
   }
   function renderContacts() {
     const target = document.querySelector("#messagingContacts"); if (!target) return;
-    const visible = administrativeContacts(contacts);
-    target.innerHTML = visible.map((item) => `<button class="messaging-contact${item.id === activeConversation ? " is-active" : ""}" type="button" data-conversation="${esc(item.id)}"><span class="messaging-avatar">${esc(initials(item.name))}</span><span class="messaging-contact-copy"><strong>${esc(item.name)}</strong><small>${esc(item.lastMessage || item.preview || "")}</small></span><time>${esc(time(item.lastAt))}</time></button>`).join("") || `<p class="messaging-empty">No hay coincidencias.</p>`;
-    target.querySelectorAll("[data-conversation]").forEach((button) => button.addEventListener("click", () => selectConversation(button.dataset.conversation)));
+    const channel = administrativeContacts(contacts).find((item) => item.id === "general");
+    const members = Array.isArray(channel?.members) ? channel.members : [];
+    const roleLabel = (role) => ({ admin: "Administrador", auditor: "Auditor", editor: "Editor(a)", valuador: "Valuador", viewer: "Solo lectura" }[role] || "Usuario administrativo");
+    target.innerHTML = `<div class="cp6-chat-roster-head"><strong>Equipo administrativo</strong><small>Solo usuarios administrativos</small></div><ul class="cp6-chat-roster-list" aria-label="Usuarios administrativos">${members.map((member) => `<li class="cp6-chat-member"><span class="cp6-chat-member-avatar" aria-hidden="true">${esc(initials(displayName(member.name)))}</span><span><strong>${esc(displayName(member.name))}</strong><small>${esc(roleLabel(member.role))}</small></span></li>`).join("") || `<li class="cp6-chat-roster-empty">No hay usuarios administrativos disponibles.</li>`}</ul>`;
   }
   function renderMessages() {
     const target = document.querySelector("#messagingMessages"); if (!target) return;
-    target.innerHTML = messages.length ? messages.map((item) => { const mine = isMine(item); return `<article class="messaging-message ${mine ? "is-sent" : "is-received"}"><div class="messaging-message-author">${mine ? "Tú" : esc(displayName(item.sender_name))}</div><div class="messaging-bubble">${esc(item.message).replace(/\n/g, "<br>")}</div><div class="messaging-meta">${esc(time(item.created_at))}${mine ? " · ✓✓" : ""}</div></article>`; }).join("") : `<div class="messaging-empty-state"><strong>Inicia la conversación</strong><span>Comparte información de forma segura con el equipo administrativo.</span></div>`;
+    target.innerHTML = messages.length ? messages.map((item) => { const mine = isMine(item); return `<article class="messaging-message ${mine ? "is-sent" : "is-received"}"><div class="messaging-message-author">${mine ? "Tú" : esc(displayName(item.sender_name))}</div><div class="messaging-bubble">${esc(item.message).replace(/\n/g, "<br>")}</div><div class="messaging-meta">${esc(time(item.created_at))}${mine ? " · ✓✓" : ""}</div></article>`; }).join("") : `<div class="messaging-empty-state"><strong>Inicia la conversación</strong><span>Este canal es visible para los usuarios administrativos de CP6.</span></div>`;
     target.scrollTop = target.scrollHeight;
   }
   function updateHeader() {
@@ -107,12 +124,22 @@
     let toast = document.querySelector("#messagingToast");
     if (!toast) { toast = document.createElement("div"); toast.id = "messagingToast"; toast.className = "messaging-toast messenger-style-toast"; document.body.appendChild(toast); }
     const contact = contacts.find((entry) => entry.id === item.conversation_id);
-    toast.innerHTML = `<button class="messaging-toast-close" type="button" aria-label="Cerrar">×</button><span class="messaging-toast-avatar">${esc(initials(item.sender_name))}</span><div><strong>${esc(displayName(item.sender_name))}</strong><small>${esc(contact?.name || "Mensajería administrativa")}</small><span>${esc(item.message)}</span></div>`;
+    toast.setAttribute("role", "status"); toast.setAttribute("aria-live", "polite");
+    toast.innerHTML = `<button class="messaging-toast-close" type="button" aria-label="Cerrar">×</button><span class="messaging-toast-avatar">${esc(initials(item.sender_name))}</span><div><strong>${esc(displayName(item.sender_name))}</strong><small>${esc(contact?.name || "Chat General")}</small><span>${esc(item.message)}</span></div>`;
     toast.onclick = (event) => { if (event.target.closest(".messaging-toast-close")) { toast.hidden = true; return; } toast.hidden = true; const layer = document.querySelector("#messagingPopupLayer"); if (layer) { openMessagingPopup(); selectConversation(item.conversation_id); } else { loadMessaging(document.querySelector("#messagingApp")).then(() => selectConversation(item.conversation_id)); } };
     toast.hidden = false; clearTimeout(toast._timer); toast._timer = setTimeout(() => { toast.hidden = true; }, 8000);
   }
   async function pollMessages() {
-    if (!currentUser || !getIdentity()) return;
+    if (!currentUser) return;
+    if (!getIdentity()) {
+      if (timer) { clearInterval(timer); timer = null; }
+      closeMessagingPopup();
+      document.querySelectorAll("#messagingPopupLayer, #messagingProfileCard").forEach((node) => node.remove());
+      currentUser = null; contacts = []; messages = []; activeContact = null; loadedIds = new Set();
+      unreadByConversation.clear(); updateChatIcon();
+      document.querySelectorAll("#messagingToast").forEach((node) => { clearTimeout(node._timer); node.remove(); });
+      return;
+    }
     try {
       const data = await api("/messaging/contacts");
       const nextContacts = administrativeContacts(data.contacts || []);
@@ -128,7 +155,7 @@
         const newest = incoming.at(-1);
         const conversationIsOpen = chatIsVisible() && contact.id === activeConversation;
         if (newest && !conversationIsOpen && newIncoming.length) { playIncomingSound(); const previousUnread = Number(unreadByConversation.get(contact.id) || 0); unreadByConversation.set(contact.id, previousUnread + newIncoming.length); showToast(newIncoming.at(-1)); }
-        if (contact.id === activeConversation && document.querySelector(".messaging-shell")) { unreadByConversation.delete(contact.id); messages = latest; latest.forEach((item) => loadedIds.add(item.id)); renderMessages(); }
+        if (contact.id === activeConversation && chatIsVisible()) { unreadByConversation.delete(contact.id); messages = latest; latest.forEach((item) => loadedIds.add(item.id)); renderMessages(); }
       }
       contacts = nextContacts; renderContacts(); updateHeader(); updateChatIcon();
     } catch {}
@@ -146,7 +173,7 @@
   }
   async function loadMessaging(root) {
     const identity = getIdentity();
-    if (!identity) { if (root) root.innerHTML = `<div class="messaging-access-blocked"><i class="fa-solid fa-lock"></i><strong>Mensajería administrativa</strong><span>Inicia sesión con un usuario administrativo para acceder.</span></div>`; return; }
+    if (!identity) { if (root) root.innerHTML = `<div class="messaging-access-blocked"><i class="fa-solid fa-lock"></i><strong>Mensajería administrativa</strong><span>Inicia sesión con tu cuenta administrativa CP6. La sesión puede haber expirado.</span></div>`; return; }
     if (timer) { clearInterval(timer); timer = null; }
     document.querySelectorAll("#messagingPopupLayer, #messagingProfileCard").forEach((node) => node.remove());
     root.innerHTML = viewMarkup();
@@ -169,7 +196,8 @@
   function boot() {
     window.addEventListener("control-avaluos:open-messaging-popup", () => loadMessaging(document.querySelector("#messagingApp")));
     window.addEventListener("control-avaluos:authenticated", () => { document.querySelector('[data-app-view="mensajeria"]')?.classList.remove("is-hidden"); startBackgroundMessaging(); });
-    document.addEventListener("pointerdown", () => { if (audioContext?.state === "suspended") audioContext.resume().catch(() => {}); }, { once: true });
+    document.addEventListener("pointerdown", unlockIncomingSound, { once: true });
+    document.addEventListener("keydown", unlockIncomingSound, { once: true });
     loadUnreadState(); updateChatIcon(); startBackgroundMessaging();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
