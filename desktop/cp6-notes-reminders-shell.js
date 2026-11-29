@@ -7,7 +7,7 @@
     const stylesheet = document.createElement("link");
     stylesheet.id = STYLE_ID;
     stylesheet.rel = "stylesheet";
-    stylesheet.href = "cp6-notes-reminders.css?v=notes-reminders-20261129-01";
+    stylesheet.href = "cp6-notes-reminders.css?v=notes-reminders-20261129-02";
     document.head.append(stylesheet);
   }
   function addNavigation() {
@@ -44,12 +44,8 @@
         <section class="cp6-notes-gate" id="cp6NotesGate" aria-labelledby="cp6NotesGateTitle">
           <div class="cp6-notes-gate-card">
             <span class="cp6-notes-gate-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
-            <div class="cp6-notes-gate-copy"><h3 id="cp6NotesGateTitle">Confirma tu acceso</h3><p>Para proteger las notas y los recordatorios asignados, vuelve a confirmar tu contraseña de CP6. Esta confirmación abre solo este apartado.</p></div>
-            <form id="cp6NotesLoginForm" class="cp6-notes-login-form">
-              <label>Usuario<input id="cp6NotesLoginUser" name="name" autocomplete="username" readonly></label>
-              <label>Contraseña de CP6<input id="cp6NotesLoginPassword" name="password" type="password" autocomplete="current-password" required></label>
-              <button type="submit" class="cp6-notes-primary-button"><i class="fa-solid fa-lock-open" aria-hidden="true"></i> Entrar</button>
-            </form>
+            <div class="cp6-notes-gate-copy"><h3 id="cp6NotesGateTitle">Tu sesión de CP6 es necesaria</h3><p>Este apartado utiliza la misma sesión con la que entraste al sistema. No necesitas escribir tu contraseña de nuevo. Si la sesión venció, cierra sesión y vuelve a entrar a CP6 para renovar el acceso.</p></div>
+            <div class="cp6-notes-form-actions"><button type="button" class="cp6-notes-secondary-button" id="cp6NotesRenewSession"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Cerrar sesión y volver a entrar</button></div>
             <p id="cp6NotesAccessFeedback" class="cp6-notes-feedback" role="status" aria-live="polite" hidden></p>
           </div>
         </section>
@@ -81,7 +77,7 @@
               <section class="cp6-reminder-list-section is-overdue" aria-labelledby="cp6OverdueTitle"><header><h4 id="cp6OverdueTitle">Vencidos</h4><span class="cp6-reminder-count" id="cp6OverdueCount">0</span></header><div id="cp6OverdueReminders" class="cp6-reminder-list" aria-live="polite"></div><p class="cp6-overdue-note">Los recordatorios vencidos permanecen aquí hasta que se modifiquen o eliminen.</p></section>
             </section>
           </div>
-          <p class="cp6-notes-footer"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Las notas son generales para usuarios de CP6. Los recordatorios se muestran según sus destinatarios. Este apartado no envía avisos automáticos.</p>
+          <p class="cp6-notes-footer"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Las notas son generales para usuarios de CP6. Al llegar la fecha y hora, los recordatorios se envían por WhatsApp a cada destinatario; Node y la sesión de WhatsApp deben estar activos. Si no hay conexión, el envío puede llegar tarde.</p>
         </div>
       </div>`;
     workspace.append(section);

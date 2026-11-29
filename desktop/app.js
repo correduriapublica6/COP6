@@ -1100,11 +1100,19 @@
     event.preventDefault();
     const user = loginUser.value;
     const password = loginPassword.value;
+    sessionStorage.removeItem("cp6.notes.reminders.session.v1");
     const credentials = loadCredentials();
     let authenticated = false;
     const remoteUser = remoteUsers?.find((item) => item.name === user);
     if (serverOnline && remoteUser?.hasPassword) {
-      try { await apiRequest("/auth/login", { method: "POST", body: JSON.stringify({ name: user, password }) }); authenticated = true; } catch {}
+      try {
+        const result = await apiRequest("/auth/login", { method: "POST", body: JSON.stringify({ name: user, password, createCp6NotesSession: true }) });
+        const featureSession = result?.cp6NotesSession;
+        if (featureSession?.token && featureSession.name === user && Number.isFinite(new Date(featureSession.expiresAt).getTime())) {
+          sessionStorage.setItem("cp6.notes.reminders.session.v1", JSON.stringify({ token: featureSession.token, userId: featureSession.userId, name: featureSession.name, expiresAtMs: new Date(featureSession.expiresAt).getTime() }));
+        } else sessionStorage.removeItem("cp6.notes.reminders.session.v1");
+        authenticated = true;
+      } catch { sessionStorage.removeItem("cp6.notes.reminders.session.v1"); }
     } else if (credentials[user] && password === credentials[user]) authenticated = true;
     if (!authenticated) {
       loginMessage.textContent = "Selecciona un usuario y captura su contraseña individual válida.";

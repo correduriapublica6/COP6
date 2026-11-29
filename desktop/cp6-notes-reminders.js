@@ -31,18 +31,20 @@
     if (value) sessionStorage.setItem(TOKEN_KEY, JSON.stringify(value));
     else sessionStorage.removeItem(TOKEN_KEY);
   }
-  function closeModuleSession(message = "La confirmación de acceso venció. Escribe de nuevo tu contraseña de CP6.") {
-    saveSession(null);
+  function clearModuleData() {
     notes = [];
     reminders = [];
     users = [];
     resetNoteForm();
     resetReminderForm();
     if ($("#cp6NotesSearch")) $("#cp6NotesSearch").value = "";
-    if ($("#cp6NotesLoginPassword")) $("#cp6NotesLoginPassword").value = "";
     renderUsers();
     renderNotes();
     renderReminders();
+  }
+  function closeModuleSession(message = "La sesión de CP6 venció. Cierra sesión y vuelve a entrar para renovar el acceso a este apartado.") {
+    saveSession(null);
+    clearModuleData();
     setBusy(false);
     setGateVisible(true);
     setFeedback("cp6NotesAccessFeedback", message, "warning");
@@ -61,7 +63,7 @@
   function setBusy(value) {
     loading = Boolean(value);
     section()?.classList.toggle("is-loading", loading);
-    ["#cp6SharedNoteForm", "#cp6ReminderForm", "#cp6NotesLoginForm"].forEach((selector) => {
+    ["#cp6SharedNoteForm", "#cp6ReminderForm"].forEach((selector) => {
       const form = $(selector);
       if (form) form.querySelectorAll("button, input, textarea, select").forEach((field) => { field.disabled = loading; });
     });
@@ -102,8 +104,9 @@
       setGateVisible(false);
       return true;
     }
-    if (saved || session) closeModuleSession();
+    if (saved || session) closeModuleSession("La sesión segura de Notas y recordatorios venció o no coincide con la cuenta actual. Cierra sesión y vuelve a entrar a CP6 para renovarla.");
     setGateVisible(true);
+    if (!saved && !session) setFeedback("cp6NotesAccessFeedback", "Este apartado usa la sesión de CP6. Si acabas de entrar y no se puede validar, revisa la conexión con el servidor y vuelve a iniciar sesión.", "warning");
     return false;
   }
   function localDateParts(value) {
@@ -126,6 +129,17 @@
     const names = (reminder.recipients || []).map((person) => person.name).filter(Boolean);
     return names.length ? `Usuarios específicos: ${names.join(", ")}` : "Usuarios específicos";
   }
+  function displayWhatsAppDelivery(reminder) {
+    const delivery = reminder.whatsappDelivery;
+    if (!delivery || delivery.status === "not-scheduled") return "";
+    const labels = { pending: "En espera de la hora", sent: "Enviado", partial: "Envío parcial", failed: "No se pudo enviar" };
+    const counts = `${Number(delivery.sent || 0)}/${Number(delivery.total || 0)}`;
+    const failures = (delivery.failures || []).map((failure) => `${failure.name}: ${failure.reason}`).join("; ");
+    const help = failures ? ` title="${escapeHtml(failures)}"` : "";
+    const detail = delivery.status === "sent" ? ` (${counts})` : delivery.failed ? ` · ${delivery.failed} fallido(s)` : "";
+    const failureDetail = failures ? `<small class="cp6-reminder-whatsapp-failure">${escapeHtml(failures)}</small>` : "";
+    return `<div class="cp6-reminder-whatsapp-wrap"><p class="cp6-reminder-whatsapp cp6-reminder-whatsapp-${escapeHtml(delivery.status)}"${help}><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp: ${escapeHtml(labels[delivery.status] || "Programado")}${detail}</p>${failureDetail}</div>`;
+  }
   function renderNotes() {
     const list = $("#cp6SharedNotesList");
     const query = String($("#cp6NotesSearch")?.value || "").trim().toLocaleLowerCase("es-MX");
@@ -138,7 +152,7 @@
     list.innerHTML = visible.map((note) => `<article class="cp6-note-card"><div class="cp6-note-copy"><h3>${escapeHtml(note.title)}</h3><p>${escapeHtml(note.content).replace(/\n/g, "<br>")}</p></div>${note.canEdit ? `<div class="cp6-note-actions"><button type="button" data-edit-note="${escapeHtml(note.id)}" aria-label="Modificar nota ${escapeHtml(note.title)}" title="Modificar"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i><span>Modificar</span></button><button type="button" class="is-danger" data-delete-note="${escapeHtml(note.id)}" aria-label="Eliminar nota ${escapeHtml(note.title)}" title="Eliminar"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Eliminar</span></button></div>` : ""}</article>`).join("");
   }
   function renderReminderCard(reminder, overdue) {
-    return `<article class="cp6-reminder-card${overdue ? " is-overdue" : ""}"><div class="cp6-reminder-icon" aria-hidden="true"><i class="fa-regular ${overdue ? "fa-clock" : "fa-calendar-check"}"></i></div><div class="cp6-reminder-main"><h4>${escapeHtml(reminder.title)}</h4><p class="cp6-reminder-subject"><strong>Asunto:</strong> ${escapeHtml(reminder.subject)}</p><p class="cp6-reminder-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i>${escapeHtml(displayDateTime(reminder.reminderAt))}</p><span class="cp6-reminder-audience">${escapeHtml(displayAudience(reminder))}</span></div>${reminder.canEdit ? `<div class="cp6-reminder-actions"><button type="button" data-edit-reminder="${escapeHtml(reminder.id)}" aria-label="Modificar recordatorio ${escapeHtml(reminder.title)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i><span>Modificar</span></button><button type="button" class="is-danger" data-delete-reminder="${escapeHtml(reminder.id)}" aria-label="Eliminar recordatorio ${escapeHtml(reminder.title)}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Eliminar</span></button></div>` : ""}</article>`;
+    return `<article class="cp6-reminder-card${overdue ? " is-overdue" : ""}"><div class="cp6-reminder-icon" aria-hidden="true"><i class="fa-regular ${overdue ? "fa-clock" : "fa-calendar-check"}"></i></div><div class="cp6-reminder-main"><h4>${escapeHtml(reminder.title)}</h4><p class="cp6-reminder-subject"><strong>Asunto:</strong> ${escapeHtml(reminder.subject)}</p><p class="cp6-reminder-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i>${escapeHtml(displayDateTime(reminder.reminderAt))}</p><span class="cp6-reminder-audience">${escapeHtml(displayAudience(reminder))}</span>${displayWhatsAppDelivery(reminder)}</div>${reminder.canEdit ? `<div class="cp6-reminder-actions"><button type="button" data-edit-reminder="${escapeHtml(reminder.id)}" aria-label="Modificar recordatorio ${escapeHtml(reminder.title)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i><span>Modificar</span></button><button type="button" class="is-danger" data-delete-reminder="${escapeHtml(reminder.id)}" aria-label="Eliminar recordatorio ${escapeHtml(reminder.title)}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Eliminar</span></button></div>` : ""}</article>`;
   }
   function renderReminders() {
     const upcomingList = $("#cp6UpcomingReminders");
@@ -225,30 +239,6 @@
     const selected = audience === "selected";
     if (wrapper) wrapper.hidden = !selected;
     if (select) select.required = selected;
-  }
-  async function onLoginSubmit(event) {
-    event.preventDefault();
-    if (loading) return;
-    const name = activeUser();
-    const password = String($("#cp6NotesLoginPassword")?.value || "");
-    if (!name || !password) {
-      setFeedback("cp6NotesAccessFeedback", "Escribe la contraseña del usuario activo de CP6.", "error");
-      return;
-    }
-    setBusy(true);
-    setFeedback("cp6NotesAccessFeedback");
-    try {
-      const response = await request("/cp6-notes/session", { method: "POST", body: JSON.stringify({ name, password }) });
-      const value = { token: response.token, userId: response.user.id, name: response.user.name, expiresAtMs: new Date(response.expiresAt).getTime() };
-      if (!value.token || value.name !== name || !Number.isFinite(value.expiresAtMs)) throw new Error("El servidor no devolvió una sesión válida para este módulo.");
-      saveSession(value);
-      $("#cp6NotesLoginPassword").value = "";
-      setGateVisible(false);
-      setFeedback("cp6NotesAccessFeedback");
-      await loadData();
-    } catch (error) {
-      setFeedback("cp6NotesAccessFeedback", error.message, "error");
-    } finally { setBusy(false); }
   }
   async function onNoteSubmit(event) {
     event.preventDefault();
@@ -351,13 +341,13 @@
     finally { setBusy(false); }
   }
   function bindEvents() {
-    $("#cp6NotesLoginForm")?.addEventListener("submit", onLoginSubmit);
     $("#cp6SharedNoteForm")?.addEventListener("submit", onNoteSubmit);
     $("#cp6ReminderForm")?.addEventListener("submit", onReminderSubmit);
     $("#cp6NotesSearch")?.addEventListener("input", renderNotes);
     $("#cp6ReminderAudience")?.addEventListener("change", syncAudienceControls);
     $("#cp6CancelNoteEdit")?.addEventListener("click", resetNoteForm);
     $("#cp6CancelReminderEdit")?.addEventListener("click", resetReminderForm);
+    $("#cp6NotesRenewSession")?.addEventListener("click", () => $("#logoutHeaderButton")?.click());
     $("#cp6SharedNotesList")?.addEventListener("click", (event) => {
       const edit = event.target.closest("[data-edit-note]");
       const remove = event.target.closest("[data-delete-note]");
@@ -389,9 +379,12 @@
       else if (session && event.detail) setBusy(false);
     });
     window.addEventListener("control-avaluos:authenticated", () => {
-      if (session && session.name !== activeUser()) closeModuleSession();
-      const userField = $("#cp6NotesLoginUser");
-      if (userField) userField.value = activeUser();
+      const saved = getSavedSession();
+      if (saved?.name === activeUser() && Number(saved.expiresAtMs) > Date.now() && saved.token) {
+        if (session && session.name !== saved.name) clearModuleData();
+        session = saved;
+        setFeedback("cp6NotesAccessFeedback");
+      } else if (session && session.name !== activeUser()) closeModuleSession();
     });
     window.setInterval(checkSessionExpiry, 1000);
     window.addEventListener("focus", checkSessionExpiry);

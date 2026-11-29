@@ -96,6 +96,12 @@
 #appShell.control-shell .cp6-reminder-date { align-items: center; color: #647388; display: flex; font-size: 10px; gap: 6px; margin: 5px 0 7px; }
 #appShell.control-shell .cp6-reminder-audience { background: #edf3fa; border-radius: 999px; color: #486482; display: inline-block; font-size: 9px; font-weight: 700; line-height: 1.4; max-width: 100%; overflow-wrap: anywhere; padding: 4px 8px; }
 #appShell.control-shell .cp6-reminder-card.is-overdue .cp6-reminder-audience { background: #fff1d5; color: #93620d; }
+#appShell.control-shell .cp6-reminder-whatsapp { color: #32724d; font-size: 9px; line-height: 1.4; margin: 7px 0 0; overflow-wrap: anywhere; }
+#appShell.control-shell .cp6-reminder-whatsapp i { margin-right: 3px; }
+#appShell.control-shell .cp6-reminder-whatsapp-pending { color: #66768a; }
+#appShell.control-shell .cp6-reminder-whatsapp-partial,
+#appShell.control-shell .cp6-reminder-whatsapp-failed { color: #a3453b; }
+#appShell.control-shell .cp6-reminder-whatsapp-failure { color: #9d5147; display: block; font-size: 9px; line-height: 1.4; margin-top: 3px; overflow-wrap: anywhere; }
 #appShell.control-shell .cp6-reminders-empty { align-items: flex-start; flex-direction: row; font-size: 10px; justify-content: flex-start; min-height: 42px; }
 #appShell.control-shell .cp6-overdue-note { color: #7f7155; font-size: 9px; line-height: 1.45; margin: 7px 0 0; }
 #appShell.control-shell .cp6-notes-footer { align-items: flex-start; color: #727f90; display: flex; font-size: 10px; gap: 7px; line-height: 1.5; margin: 13px 3px 0; }
@@ -105,11 +111,7 @@
 #appShell.control-shell .cp6-notes-gate-icon { align-items: center; background: #eef3f8; border-radius: 10px; color: #344b67; display: flex; font-size: 16px; height: 38px; justify-content: center; width: 38px; }
 #appShell.control-shell .cp6-notes-gate-copy h3 { color: #263242; font-size: 17px; font-weight: 700 !important; margin: 13px 0 6px; }
 #appShell.control-shell .cp6-notes-gate-copy p { color: #6f7d8e; font-size: 12px; line-height: 1.55; margin: 0; max-width: 520px; }
-#appShell.control-shell .cp6-notes-login-form { display: grid; gap: 10px; grid-template-columns: 1fr 1.15fr auto; margin-top: 17px; }
-#appShell.control-shell .cp6-notes-login-form label { color: #4c5a6c; display: grid; font-size: 10px; font-weight: 700; gap: 5px; }
-#appShell.control-shell .cp6-notes-login-form input { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; color: #28374a; font: 12px Arial, Helvetica, sans-serif; min-height: 38px; padding: 8px 9px; width: 100%; }
-#appShell.control-shell .cp6-notes-login-form input[readonly] { background: #f4f6f9; color: #596a7f; }
-#appShell.control-shell .cp6-notes-login-form button { align-self: end; }
+#appShell.control-shell .cp6-notes-gate .cp6-notes-form-actions { margin-top: 17px; }
 #appShell.control-shell .cp6-notes-workspace[hidden],
 #appShell.control-shell .cp6-notes-gate[hidden] { display: none !important; }
 #appShell.control-shell .cp6-notes-reminders-view.is-loading { cursor: progress; }
@@ -123,8 +125,7 @@
   #appShell.control-shell .cp6-notes-panel { border-radius: 11px; padding: 14px; }
   #appShell.control-shell .cp6-notes-columns { gap: 12px; }
   #appShell.control-shell .cp6-notes-page-header { margin-bottom: 14px; }
-  #appShell.control-shell .cp6-notes-login-form { grid-template-columns: 1fr; }
-  #appShell.control-shell .cp6-notes-login-form button { width: 100%; }
+  #appShell.control-shell .cp6-notes-gate .cp6-notes-form-actions button { width: 100%; }
   #appShell.control-shell .cp6-note-card,
   #appShell.control-shell .cp6-reminder-card { flex-wrap: wrap; }
   #appShell.control-shell .cp6-note-actions,
