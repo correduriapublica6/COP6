@@ -39,6 +39,9 @@
   let workspaceSelectedUser = "__all";
   let profileRequestsPage = 1;
   let profileQuickFilter = "";
+  let homeRequestFilter = "todos";
+  let homeRequestsPage = 1;
+  const HOME_REQUESTS_PAGE_SIZE = 5;
   const PROFILE_REQUESTS_PAGE_SIZE = 5;
   let notifications = [];
   let pendingCredentialAuthorization = null;
@@ -672,17 +675,17 @@
     }
     renderHomeActions();
   }
-
   function renderHomeProgress(requests) {
     const baseList = Array.isArray(requests) ? requests : [];
     const completed = baseList.filter((item) => profileRequestStatus(item) === "concluida").length;
-    const pending = baseList.filter((item) => profileRequestStatus(item) === "pendiente").length;
+    const pending = baseList.filter((item) => !["concluida", "cancelada"].includes(profileRequestStatus(item))).length;
     const counts = baseList.reduce((result, item) => {
       const category = profileRequestCategory(item);
       result[category] = (result[category] || 0) + 1;
       return result;
     }, {});
     const paid = counts.pagado || 0;
+    // Se conserva el cálculo de rendimiento existente: promedio de productividad y cobro.
     const productionRate = baseList.length ? Math.round((completed / baseList.length) * 100) : 0;
     const collectionRate = completed ? Math.round((paid / completed) * 100) : 0;
     const generalRate = Math.round((productionRate + collectionRate) / 2);
@@ -708,12 +711,108 @@
     const collectionBar = document.getElementById("homeCollectionBar");
     if (productionBar) productionBar.style.width = `${productionRate}%`;
     if (collectionBar) collectionBar.style.width = `${collectionRate}%`;
+    const gauge = document.getElementById("homePerformanceRing");
+    if (gauge) {
+      const value = Math.min(100, Math.max(0, generalRate));
+      const range = generalRate < 50 ? "low" : generalRate < 80 ? "mid" : "high";
+      gauge.dataset.range = range;
+      gauge.style.setProperty("--gauge-progress", `${value}%`);
+      gauge.setAttribute("aria-valuenow", String(value));
+      gauge.setAttribute("aria-label", `Rendimiento general ${value}%`);
+    }
     const scope = document.getElementById("homeProgressScope");
     if (scope) {
       const admin = roleFor(activeSessionUser) === "admin";
       const selectedUser = admin && workspaceSelectedUser === "__all" ? "Todos los usuarios" : (admin ? workspaceSelectedUser : activeSessionUser || "Mi cuenta");
       scope.textContent = `${selectedUser} · Todas las fechas`;
     }
+    renderHomeRequests(baseList);
+  }
+  function renderHomeRequests(requests) {
+    const target = document.getElementById("welcomeRequestsTable");
+    if (!target) return;
+    const list = Array.isArray(requests) ? requests : [];
+    const canUploadFinal = ["admin", "auditor", "valuador"].includes(roleFor(activeSessionUser));
+    const sorted = [...list].sort((left, right) => {
+      const leftDate = profileRequestDate(left)?.getTime() || 0;
+      const rightDate = profileRequestDate(right)?.getTime() || 0;
+      return rightDate - leftDate;
+    });
+    const categoryCounts = sorted.reduce((counts, item) => {
+      const category = profileRequestCategory(item);
+      counts[category] = (counts[category] || 0) + 1;
+      return counts;
+    }, {});
+    const filterCounts = {
+      todos: sorted.length,
+      pendiente: sorted.filter((item) => !["concluida", "cancelada"].includes(profileRequestStatus(item))).length,
+      concluida: sorted.filter((item) => profileRequestStatus(item) === "concluida").length,
+      pagado: categoryCounts.pagado || 0,
+      "pendiente-entrega": categoryCounts["pendiente-entrega"] || 0,
+      "entregado-sin-pago": categoryCounts["entregado-sin-pago"] || 0,
+      vencido: categoryCounts.vencido || 0,
+    };
+    document.querySelectorAll("[data-home-filter-count]").forEach((element) => {
+      const key = element.dataset.homeFilterCount;
+      if (Object.prototype.hasOwnProperty.call(filterCounts, key)) element.textContent = String(filterCounts[key]);
+    });
+    document.querySelectorAll("[data-home-filter]").forEach((button) => {
+      const active = button.dataset.homeFilter === homeRequestFilter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const filtered = homeRequestFilter === "todos" ? sorted : sorted.filter((item) => {
+      if (homeRequestFilter === "pendiente") return !["concluida", "cancelada"].includes(profileRequestStatus(item));
+      if (homeRequestFilter === "concluida") return profileRequestStatus(item) === homeRequestFilter;
+      return profileRequestCategory(item) === homeRequestFilter;
+    });
+    const labels = { todos: "Todas las solicitudes", pendiente: "Pendientes de concluir", concluida: "Solicitudes concluidas", pagado: "Solicitudes pagadas", "pendiente-entrega": "Pendientes de entrega", "entregado-sin-pago": "Entregados sin pago", vencido: "Solicitudes vencidas" };
+    const title = document.getElementById("homeRequestFilterTitle");
+    if (title) title.textContent = labels[homeRequestFilter] || labels.todos;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / HOME_REQUESTS_PAGE_SIZE));
+    homeRequestsPage = Math.min(Math.max(1, homeRequestsPage), totalPages);
+    const startIndex = (homeRequestsPage - 1) * HOME_REQUESTS_PAGE_SIZE;
+    const pageItems = filtered.slice(startIndex, startIndex + HOME_REQUESTS_PAGE_SIZE);
+    const endIndex = Math.min(startIndex + pageItems.length, filtered.length);
+    const note = document.getElementById("homeRequestResultNote");
+    if (note) note.textContent = filtered.length ? `Mostrando ${startIndex + 1}–${endIndex} de ${filtered.length} · ${sorted.length} en total` : "0 resultados";
+    if (!pageItems.length) {
+      target.innerHTML = '<p class="cp6-home-empty">No hay solicitudes para esta categoría.</p>';
+    } else {
+      target.innerHTML = pageItems.map((item) => {
+        const folio = profileRequestFolio(item);
+        const appraisal = profileRequestAppraisal(item);
+        const applicant = profileRequestApplicant(item);
+        const date = profileRequestDisplayDate(item);
+        const detailId = String(item.id || "");
+        const finalPdf = item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url;
+        const workflow = profileRequestStatus(item);
+        const workflowLabel = workflow === "concluida" ? "Concluida" : workflow === "cancelada" ? "Cancelada" : workflow === "vencido" ? "Vencida" : "En trámite";
+        const category = profileRequestCategory(item);
+        const linkedNumber = String(item?.numeroAvaluo || item?.numeroAvalúo || item?.avaluo || "").replace(/\D/g, "");
+        const hasReceiptRecord = Boolean(linkedNumber && records.some((record) => String(record?.numeroAvaluo || "").replace(/\D/g, "") === linkedNumber));
+        const paymentLabel = category === "pagado" ? "Pagado" : category === "entregado-sin-pago" ? "Entregado · sin pago" : category === "pendiente-entrega" ? "Pendiente de entrega" : hasReceiptRecord ? "Pendiente de pago" : "Sin registro de pago";
+        const paymentClass = category === "pagado" ? "is-paid" : category === "entregado-sin-pago" ? "is-unpaid" : category === "pendiente-entrega" ? "is-delivery" : "is-neutral";
+        const uploadIcon = finalPdf ? '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4"></path></svg>' : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 18h9a4.5 4.5 0 0 0 .7-8.95A5.5 5.5 0 0 0 6.5 10.5 3.5 3.5 0 0 0 7.5 18Z"></path><path d="M12 15V9m-2.4 2.4L12 9l2.4 2.4"></path></svg>';
+        const uploadAction = canUploadFinal ? `<button aria-label="${finalPdf ? "Reemplazar archivo" : "Subir archivo"}" class="cp6-home-upload-final" data-upload-final-row="${escapeHtml(detailId)}" title="${finalPdf ? "Reemplazar archivo" : "Subir archivo"}" type="button">${uploadIcon}</button>` : "";
+        return `<article class="cp6-home-request-row"><div class="cp6-home-request-folio"><strong>${escapeHtml(folio)}</strong><small>${appraisal !== "—" ? `Avalúo ${escapeHtml(appraisal)}` : "Sin número de avalúo"}</small></div><div class="cp6-home-request-applicant">${escapeHtml(applicant)}</div><time class="cp6-home-request-date">${escapeHtml(date)}</time><span class="cp6-home-request-status is-${escapeHtml(workflow)}">${escapeHtml(workflowLabel)}</span><span class="cp6-home-request-payment ${paymentClass}"><i aria-hidden="true"></i>${escapeHtml(paymentLabel)}</span><div class="cp6-home-request-actions"><button aria-label="Ver solicitud de ${escapeHtml(applicant)}" class="cp6-home-view-request" data-home-request-detail="${escapeHtml(detailId)}" type="button"><i aria-hidden="true" class="fa-regular fa-eye"></i><span>Ver solicitud</span></button>${uploadAction}</div></article>`;
+      }).join("");
+    }
+    const pagination = document.getElementById("homeRequestsPagination");
+    if (pagination) {
+      if (totalPages <= 1) pagination.innerHTML = "";
+      else pagination.innerHTML = `<span>Página ${homeRequestsPage} de ${totalPages}</span><button aria-label="Página anterior" data-home-page="${homeRequestsPage - 1}" ${homeRequestsPage <= 1 ? "disabled" : ""} type="button"><i aria-hidden="true" class="fa-solid fa-chevron-left"></i></button><button aria-label="Página siguiente" data-home-page="${homeRequestsPage + 1}" ${homeRequestsPage >= totalPages ? "disabled" : ""} type="button"><i aria-hidden="true" class="fa-solid fa-chevron-right"></i></button>`;
+    }
+    target.querySelectorAll("[data-home-request-detail]").forEach((button) => button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (button.dataset.homeRequestDetail) window.SolicitudesControl?.openHomeDetail?.(button.dataset.homeRequestDetail);
+    }));
+    target.querySelectorAll("[data-upload-final-row]").forEach((button) => button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (button.dataset.uploadFinalRow) window.SolicitudesControl?.uploadFinal?.(button.dataset.uploadFinalRow);
+    }));
   }
 
   function renderHomeActions() {
@@ -908,6 +1007,8 @@
     applyProfileAvatar(user);
     $("#welcomeUserName").textContent = user || "usuario";
     const currentRole = roleFor(user);
+    homeRequestFilter = "todos";
+    homeRequestsPage = 1;
     $("#welcomeRoleCopy").textContent = currentRole === "admin" ? "Tienes acceso administrativo para gestionar los avalúos, el resumen y la configuración local." : currentRole === "auditor" ? "Tienes acceso total a Avalúos, Fe Pública, resumen, Chat, Notas/Tareas y registro en Recepción." : currentRole === "valuador" ? "Puedes crear y editar avalúos técnicos, registrar avalúos en Recepción y usar el Chat y las Notas/Tareas." : currentRole === "editor" ? "Puedes registrar y editar avalúos, además de consultar el Control de saldos." : "Puedes consultar los avalúos, recibos y listados disponibles en este equipo.";
     loginScreen.classList.add("is-hidden");
     loginScreen.hidden = true;
@@ -1029,7 +1130,6 @@
     window.dispatchEvent(new CustomEvent("control-avaluos:close-technical-creation"));
     activeAppView = view;
     appShell.classList.remove("is-reception-view");
-    $("#technicalContextActions")?.classList.add("is-hidden");
     $("#pageTitle").closest(".workspace-header")?.classList.toggle("avaluos-header", view === "avaluos");
     $$(".app-view").forEach((section) => { const active = section.id === `${view}View`; section.hidden = !active; section.classList.toggle("is-active", active); });
     $$("[data-app-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.appView === view));
@@ -2032,6 +2132,17 @@
   $("#taskForm")?.addEventListener("submit", createTask);
   $("#homeButton")?.addEventListener("click", (event) => { event.preventDefault(); switchAppView("inicio"); });
   $$('[data-home-action]').forEach((card) => card?.addEventListener('click', () => openHomeAction(card.dataset.homeAction)));
+  $$('[data-home-filter]').forEach((button) => button.addEventListener("click", () => {
+    homeRequestFilter = button.dataset.homeFilter || "todos";
+    homeRequestsPage = 1;
+    renderAdminHome();
+  }));
+  $("#homeRequestsPagination")?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-home-page]");
+    if (!button || button.disabled) return;
+    homeRequestsPage = Number(button.dataset.homePage) || 1;
+    renderAdminHome();
+  });
   $("#openCredentialSetupButton")?.addEventListener("click", openCredentialSetup);
   $("#adminProfileButton")?.addEventListener("click", openCredentialSetup);
   manageUsersButton?.addEventListener("click", () => switchAppView("usuarios"));
@@ -2208,6 +2319,7 @@
     $("#profilePageEmail") && ($("#profilePageEmail").textContent = remote?.email || "No registrado");
     $("#profilePagePhone") && ($("#profilePagePhone").textContent = remote?.phone || "No registrado");
     $("#profilePageRole") && ($("#profilePageRole").textContent = roleLabel(roleFor(user)));
+    $("#profilePageBrokerage") && ($("#profilePageBrokerage").textContent = remote?.brokerage || "Correduría Pública 6 - Torreón");
     switchAppView("perfil");
     profileRequestsPage = 1;
     renderProfileDashboard();
@@ -2247,12 +2359,9 @@
       validacion: { title: "Validación", description: "Autoriza folios y verifica cuáles siguen pendientes de Recepción." },
     }[section] || { title: "Avalúos", description: "" };
     const inAvaluos = activeAppView === "avaluos";
-    $("#technicalContextActions")?.classList.toggle("is-hidden", !inAvaluos || section !== "crear");
     appShell.classList.toggle("is-reception-view", inAvaluos && section === "recepcion");
-    if (inAvaluos) {
-      $("#pageTitle").textContent = details.title;
-      $("#pageDescription").textContent = details.description;
-    }
+    $("#pageTitle").textContent = details.title;
+    $("#pageDescription").textContent = details.description;
     const workspaceHeader = $("#pageTitle").closest(".workspace-header");
     workspaceHeader?.classList.toggle("reception-header", inAvaluos && section === "recepcion");
     workspaceHeader?.classList.toggle("technical-creation-header", inAvaluos && section === "crear");
@@ -2280,7 +2389,6 @@
   });
   window.addEventListener("control-avaluos:technical-creation-state", (event) => {
     if (activeAppView !== "avaluos") return;
-    $("#technicalContextActions")?.classList.toggle("is-hidden", Boolean(event.detail));
     $("#newTechnicalAppraisalButton").classList.toggle("is-hidden", Boolean(event.detail) || !canEdit());
   });
   window.addEventListener("control-avaluos:close-reception-editor", closeDialog);

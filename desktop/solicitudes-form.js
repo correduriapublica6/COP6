@@ -1449,7 +1449,9 @@
     if (user !== window.ControlAvaluosDesktop?.getActiveUser?.()) return;
     window.dispatchEvent(new CustomEvent("control-avaluos:home-refresh"));
     const visible = requests;
-    panel.hidden = false; table.innerHTML = homeRequestRows(visible.slice(0, 8)); bindRequestDetailButtons(table, visible.slice(0, 8));
+    panel.hidden = false;
+    if (table.dataset.homeProgressManaged === "true") return;
+    table.innerHTML = homeRequestRows(visible.slice(0, 8)); bindRequestDetailButtons(table, visible.slice(0, 8));
     table.querySelectorAll("[data-upload-final-row]").forEach((button) => button?.addEventListener("click", () => { const item = requests.find((request) => request.id === button.dataset.uploadFinalRow); if (item) uploadFinalPdf(item); }));
   }
 
@@ -1593,6 +1595,6 @@
     fillNotaries();
     window.addEventListener("control-avaluos:notarias-updated", (event) => { window.__controlNotarias = event.detail || []; fillNotaries(); });
   }
-  window.SolicitudesControl = { renderRequests, renderWelcomeRequests, renderApplicantRequests, openDetail: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) renderRequestDetail(item); }, open: () => { clearRequestDraft(); resetRequestForm(); openDialog(requestDialog); fillAdvisors(); fillNotaries(); bindNewRequestExternalAssignment(); } };
+  window.SolicitudesControl = { renderRequests, renderWelcomeRequests, renderApplicantRequests, openDetail: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) renderRequestDetail(item); }, openHomeDetail: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) renderHomeQuickDetail(item); }, uploadFinal: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) uploadFinalPdf(item); }, open: () => { clearRequestDraft(); resetRequestForm(); openDialog(requestDialog); fillAdvisors(); fillNotaries(); bindNewRequestExternalAssignment(); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
 })();
