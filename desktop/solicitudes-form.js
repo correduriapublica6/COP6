@@ -15,7 +15,7 @@
   let requestsLoadKey = "";
   let requestsLoadSequence = 0;
   let requestsPage = 1;
-  const REQUESTS_PAGE_SIZE = 5;
+  const REQUESTS_PAGE_SIZE = 7;
   let editingRequestId = "";
   let applicantSession = null;
   let archivosSeleccionados = [];
@@ -1330,11 +1330,11 @@
       const appraisalNumber = item.numeroAvaluo || "Pendiente";
       const requestNumber = item.folio || item.numeroSolicitud || item.requestNumber || "Pendiente";
       const finalPdf = item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url;
+      const isConcluded = ["concluida", "concluido"].includes(requestStatusClass(item.estado));
       const actions = `<button type="button" class="request-icon-button request-info-button client-table-view-button cp6-card-detail-button" title="Ver detalle" aria-label="Ver detalle" data-request-detail="${escapeHtml(item.id)}">${infoIcon}<span>Ver detalles</span></button>${canUploadFinal ? `<button type="button" class="request-icon-button request-upload-pdf-button cp6-card-upload-action" title="${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}" aria-label="${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}" data-upload-final-row="${escapeHtml(item.id)}">${finalPdf ? replaceIcon : uploadIcon}<span>${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}</span></button>` : ""}${canDelete ? `<button type="button" class="request-icon-button request-delete-button cp6-card-icon-action" title="Eliminar" aria-label="Eliminar" data-delete-request="${escapeHtml(item.id)}">${deleteIcon}</button>` : ""}`;
-      return `<article class="cp6-request-card cp6-admin-request-card cp6-solicitudes-inbox-card">
-        <div class="cp6-solicitudes-cell cp6-solicitudes-reference"><span class="cp6-solicitudes-label">Solicitud / Avalúo</span><strong class="cp6-solicitudes-number">${escapeHtml(requestNumber)}</strong><span class="cp6-solicitudes-secondary">Avalúo ${escapeHtml(appraisalNumber)}</span></div>
-        <div class="cp6-solicitudes-cell"><span class="cp6-solicitudes-label">Solicitante</span><strong>${escapeHtml(applicant)}</strong></div>
-        <div class="cp6-solicitudes-cell"><span class="cp6-solicitudes-label">Propietario</span><strong>${escapeHtml(owner)}</strong></div>
+      return `<article class="cp6-request-card cp6-admin-request-card cp6-solicitudes-inbox-card${isConcluded ? " is-concluded" : ""}">
+        <div class="cp6-solicitudes-cell cp6-solicitudes-reference"><span class="cp6-solicitudes-label">N° de solicitud</span><strong class="cp6-solicitudes-number">${escapeHtml(requestNumber)}</strong><span class="cp6-solicitudes-label">N° de avalúo</span><strong class="cp6-solicitudes-number">${escapeHtml(appraisalNumber)}</strong></div>
+        <div class="cp6-solicitudes-cell cp6-solicitudes-parties"><div class="cp6-solicitudes-party"><span class="cp6-solicitudes-label">Solicitante</span><strong>${escapeHtml(applicant)}</strong></div><div class="cp6-solicitudes-party"><span class="cp6-solicitudes-label">Propietario</span><strong>${escapeHtml(owner)}</strong></div></div>
         <div class="cp6-solicitudes-cell cp6-solicitudes-location"><span class="cp6-solicitudes-label">Ubicación</span><strong><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}</strong></div>
         <div class="cp6-solicitudes-cell"><span class="cp6-solicitudes-label">Contacto para visita</span><strong>${escapeHtml(contactName)}</strong><span class="cp6-solicitudes-secondary">${escapeHtml(visitPhone)}</span></div>
         <div class="cp6-solicitudes-cell"><span class="cp6-solicitudes-label">Valuador</span><strong>${escapeHtml(advisor)}</strong></div>
