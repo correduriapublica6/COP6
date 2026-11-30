@@ -214,7 +214,6 @@
     queueAnimation();
   });
   window.addEventListener("control-avaluos:view", (event) => {
-    replaySidebar(event.detail);
     if (event.detail === "inicio") {
       if (!hasEnteredHome) scheduleInitial(700);
       else if (!animationFrame && !startFrame) queueAnimation();

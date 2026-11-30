@@ -1,8 +1,4 @@
 /* CP6 · animación discreta de navegación y Home; sin alterar el diseño base. */
-@keyframes cp6NavActiveIn {
-  from { opacity: .82; transform: translateX(-3px); }
-  to { opacity: 1; transform: translateX(0); }
-}
 @keyframes cp6HomeContentIn {
   from { opacity: .82; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
@@ -78,14 +74,6 @@ body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > butt
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button[aria-current="page"]::before {
   transform: scaleY(1);
 }
-body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link.is-active,
-body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link.active,
-body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button.v2-active,
-body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button.active,
-body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button[aria-current="page"] {
-  animation: cp6NavActiveIn .28s cubic-bezier(.22,.72,.25,1) both;
-}
-
 /* La clase se activa nuevamente al navegar a Inicio, no al iniciar sesión. */
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion {
   animation: cp6HomeContentIn .32s ease both;

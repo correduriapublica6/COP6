@@ -64,9 +64,21 @@ body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) 
 #loginScreen.preview-admin-mode #adminAccessDialog:not([hidden]) { display: block !important; }
 #loginScreen.preview-admin-mode .public-entry-internal { visibility: hidden; pointer-events: none; }
 
-#adminAccessDialog {
-  box-sizing: border-box;
-  width: 100%;
+/* Seccion inline, sin el borde/sombra/dimensiones heredados del dialog antiguo. */
+body.cp6-redesign #loginScreen #adminAccessDialog {
+  position: static !important;
+  inset: auto !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
 }
 #adminAccessDialog .preview-admin-card {
   position: relative;
@@ -74,13 +86,11 @@ body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) 
   width: 100%;
   max-width: 380px;
   margin: 0 auto;
-  padding: 26px 0 0;
+  padding: 30px 34px;
   border: 0;
-  background: transparent;
+  background: #fff;
   color: #273039;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: block;
   animation: cp6-motion-rise .44s cubic-bezier(.22, .72, .25, 1) both;
 }
 #adminAccessDialog .preview-admin-card > * {
@@ -151,7 +161,7 @@ body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) 
 }
 #adminAccessDialog .preview-admin-card .cp6-login-input-wrap:focus-within::after { transform: scaleX(1); }
 #adminAccessDialog .preview-admin-card .login-message {
-  min-height: 18px;
+  min-height: 0;
   margin: 0 0 3px;
   color: #b42318;
   font: 600 11px/1.4 "Plus Jakarta Sans", Arial, sans-serif;
@@ -275,4 +285,38 @@ body.cp6-redesign #appShell.cp6-login-arrive { animation: none !important; opaci
   #adminAccessDialog .preview-admin-card .login-button,
   #adminAccessDialog .preview-admin-card .login-button::before,
   body.cp6-redesign #appShell.cp6-login-arrive { transition: none !important; }
+}
+
+/* Mismo diseño de tarjeta que la vista aprobada; los errores solo ocupan espacio si existen. */
+body.cp6-redesign #loginScreen #adminAccessDialog #loginMessage:empty { display: none; }
+body.cp6-redesign #loginScreen #adminAccessDialog .login-copy { display: block !important; }
+body.cp6-redesign #loginScreen #adminAccessDialog .admin-access-close[hidden] { display: none !important; }
+body.cp6-redesign #loginScreen #adminAccessDialog #openCredentialSetupButton.is-hidden { display: none !important; }
+
+/* La tarjeta aprobada usa select nativo, no el trigger editorial heredado. */
+body.cp6-redesign #loginScreen #adminAccessDialog #loginUser {
+  position: static !important;
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  opacity: 1 !important;
+  z-index: auto !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  pointer-events: auto !important;
+  inset: auto !important;
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  padding: 0 14px !important;
+  border: 1px solid #ccd3d8 !important;
+  border-radius: 11px !important;
+  background: #fbfcfd !important;
+  color: #273039 !important;
+  font: 500 13px/1.2 "Plus Jakarta Sans", Arial, sans-serif !important;
+}
+body.cp6-redesign #loginScreen #adminAccessDialog .custom-select > .custom-select-trigger,
+body.cp6-redesign #loginScreen #adminAccessDialog .custom-select > .custom-select-menu { display: none !important; }
+body.cp6-redesign #loginScreen #adminAccessDialog #loginUser:focus {
+  border-color: #3a4249 !important;
+  box-shadow: 0 0 0 3px rgba(58,66,73,.12) !important;
 }
