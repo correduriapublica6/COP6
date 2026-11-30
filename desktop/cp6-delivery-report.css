@@ -1,4 +1,4 @@
-/* Estilos acotados al Resumen general y a los datos de entrega de Recepción/Buscador. */
+/* Estilos acotados al Resumen general y a los datos de entrega del Buscador. */
 body.cp6-redesign #appShell.control-shell #resumenView .report-preview { min-width: 0; }
 body.cp6-redesign #appShell.control-shell #resumenView .print-report { border: 1px solid #e1e5e8; border-radius: 13px; box-shadow: 0 7px 20px rgb(37 47 55 / .045); padding: clamp(16px, 2vw, 24px); }
 body.cp6-redesign #appShell.control-shell #resumenView .report-header { border-bottom: 1px solid #e3e7ea; padding-bottom: 14px; }
@@ -28,8 +28,6 @@ body.cp6-redesign #appShell.control-shell #resumenView .report-pending-list tabl
 body.cp6-redesign #appShell.control-shell #resumenView .report-list-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.cp6-redesign #appShell.control-shell #resumenView .report-list-grid .report-table-section { min-width: 0; }
 body.cp6-redesign #appShell.control-shell #resumenView .report-method-note { color: #7a6841; font-size: 11px; margin: 8px 2px 0; }
-body.cp6-redesign #appShell#appShell#appShell.control-shell #recepcionAvaluosSection #statusRecordList .reception-delivery-info { color: #73808a; display: block; font-size: 10px; line-height: 1.4; margin-top: 6px; max-width: 210px; overflow-wrap: anywhere; white-space: normal; }
-body.cp6-redesign #appShell#appShell#appShell.control-shell #recepcionAvaluosSection #statusRecordList .reception-delivery-info span { display: block; }
 @media (max-width: 900px) {
   body.cp6-redesign #appShell.control-shell #resumenView .report-list-grid { grid-template-columns: minmax(0, 1fr); }
 }
