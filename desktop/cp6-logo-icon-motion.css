@@ -29,6 +29,15 @@ body.cp6-redesign #appShell.cp6-approved-ui .v2-brand .cp6-approved-mark g > rec
 body.cp6-redesign #appShell.cp6-approved-ui:not([hidden]):not(.is-hidden) .v2-brand .cp6-approved-mark g > rect {
   animation-play-state: running;
 }
+@media (min-width: 761px) {
+  body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar {
+    overflow-x: hidden !important;
+  }
+}
+body.cp6-redesign #appShell.cp6-approved-ui > .v2-sidebar .v2-brand > div {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
 body.cp6-redesign #appShell.cp6-approved-ui .v2-brand .cp6-approved-mark g > rect:nth-child(1) { animation-delay: 0s; }
 body.cp6-redesign #appShell.cp6-approved-ui .v2-brand .cp6-approved-mark g > rect:nth-child(2) { animation-delay: .34s; }
 body.cp6-redesign #appShell.cp6-approved-ui .v2-brand .cp6-approved-mark g > rect:nth-child(3) { animation-delay: .68s; }
@@ -39,8 +48,11 @@ body.cp6-redesign #appShell.cp6-approved-ui .v2-brand .cp6-approved-mark g > rec
 body.cp6-redesign #appShell.cp6-approved-ui .v2-brand strong[data-glint] {
   position: relative;
   display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
   white-space: nowrap;
   color: inherit !important;
+  contain: paint;
 }
 body.cp6-redesign #appShell.cp6-approved-ui .v2-brand strong[data-glint]::after {
   position: absolute;

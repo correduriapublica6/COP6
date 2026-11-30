@@ -37,10 +37,21 @@
   let homeEntryPending = false;
   let sidebarTimer = 0;
   let activeSidebarTimer = 0;
+  let sidebarSessionVisible = false;
 
   const reducedMotion = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const homeIsVisible = () => !shell.hidden && !home.hidden && home.classList.contains("is-active");
   const sidebarIsVisible = () => !shell.hidden && !shell.classList.contains("is-hidden") && Boolean(shell.querySelector(".v2-sidebar"));
+  function syncSidebarSessionVisibility() {
+    const visible = sidebarIsVisible();
+    if (!visible) {
+      sidebarSessionVisible = false;
+      return;
+    }
+    if (sidebarSessionVisible) return;
+    sidebarSessionVisible = true;
+    replaySidebar();
+  }
   const clamp = (value, min = 0, max = 100) => Math.max(min, Math.min(max, Number(value) || 0));
   const readNumber = (value) => {
     const match = String(value ?? "").replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
@@ -322,7 +333,7 @@
 
   window.addEventListener("control-avaluos:authenticated", () => {
     // La sidebar solo reentra por autenticación/restauración, nunca por view.
-    replaySidebar("inicio");
+    syncSidebarSessionVisibility();
     if (homeIsVisible()) {
       homeWasVisible = true;
       if (!activeAnimation && !homeEntryPending) homeEntryPending = true;
@@ -332,11 +343,15 @@
   window.addEventListener("control-avaluos:view", handleView);
   window.addEventListener("control-avaluos:home-progress-rendered", handleProgressRendered);
 
+  // Cubre la sesión restaurada antes de registrar el evento de autenticación.
+  const sidebarSessionObserver = new MutationObserver(syncSidebarSessionVisibility);
+  sidebarSessionObserver.observe(shell, { attributes: true, attributeFilter: ["hidden", "class"] });
+
   // La sesión puede restaurarse automáticamente antes de que este archivo cargue.
   homeWasVisible = homeIsVisible();
   if (homeWasVisible) {
     homeEntryPending = true;
     scheduleHomeEntry(650);
   }
-  if (sidebarIsVisible()) replaySidebar();
+  syncSidebarSessionVisibility();
 })();

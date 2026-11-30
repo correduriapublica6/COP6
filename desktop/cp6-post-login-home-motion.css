@@ -4,19 +4,33 @@ body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link,
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button {
   transition: background-color .24s ease, color .24s ease, border-color .24s ease, transform .2s ease;
 }
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link .cp6-hand-icon,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button > i,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn svg {
+  transition: transform .2s cubic-bezier(.22,.72,.25,1), color .2s ease;
+}
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:hover .cp6-hand-icon,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:hover > i,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:hover svg {
+  transform: translateY(-1px) scale(1.08);
+}
 
 /* Entrada de sidebar: solo la activa el script en autenticación o restauración.
    La navegación entre vistas no añade cp6-sidebar-entry-motion. */
 @keyframes cp6SidebarItemIn {
-  from { opacity: 0; transform: translateX(-9px); }
+  from { opacity: 0; transform: translateX(-16px); }
   to { opacity: 1; transform: translateX(0); }
+}
+@keyframes cp6SidebarIconIn {
+  from { opacity: .25; transform: translateX(-5px) scale(.78); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
 }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar > .v2-brand,
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar > .v2-nav-label,
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav,
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-operation-nav,
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-sidebar-foot {
-  animation: cp6SidebarItemIn .28s cubic-bezier(.22,.72,.25,1) both;
+  animation: cp6SidebarItemIn .34s cubic-bezier(.22,.72,.25,1) both;
 }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar > .v2-brand { animation-delay: .03s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar > .v2-nav-label:nth-of-type(1) { animation-delay: .08s; }
@@ -27,7 +41,11 @@ body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav .cp6-nav-link,
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-operation-nav > button,
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn {
-  animation: cp6SidebarItemIn .26s cubic-bezier(.22,.72,.25,1) both;
+  animation: cp6SidebarItemIn .34s cubic-bezier(.22,.72,.25,1) both;
+}
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn > svg,
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn > span > svg {
+  animation: cp6SidebarIconIn .34s cubic-bezier(.22,.72,.25,1) both;
 }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav .cp6-nav-link:nth-child(1) { animation-delay: .15s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav .cp6-nav-link:nth-child(2) { animation-delay: .21s; }
@@ -46,6 +64,16 @@ body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(3) { animation-delay: .88s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(4) { animation-delay: .94s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(5) { animation-delay: 1s; }
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(1) > svg,
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(1) > span > svg { animation-delay: .76s; }
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(2) > svg,
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(2) > span > svg { animation-delay: .82s; }
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(3) > svg,
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(3) > span > svg { animation-delay: .88s; }
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(4) > svg,
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(4) > span > svg { animation-delay: .94s; }
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(5) > svg,
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:nth-child(5) > span > svg { animation-delay: 1s; }
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link,
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button { position: relative; }
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link::before,
@@ -100,13 +128,19 @@ body.cp6-redesign #appShell.cp6-approved-ui.cp6-home-counting #inicioView .cp6-h
 
 @media (prefers-reduced-motion: reduce) {
   body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link,
-  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button {
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn svg,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn > span > svg {
     animation: none !important;
     transition: none !important;
   }
   body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar > *,
   body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-nav-link,
   body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-operation-nav > button,
+  body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn,
+  body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn svg,
+  body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn > span > svg,
   body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link::before,
   body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button::before {
     animation: none !important;
