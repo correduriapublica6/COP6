@@ -9,7 +9,7 @@ body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView {
 
 body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-toolbar {
   display: grid !important;
-  grid-template-columns: minmax(220px, 1fr) auto auto;
+  grid-template-columns: minmax(240px, 1fr) auto minmax(240px, 1fr) !important;
   align-items: center;
   gap: 10px 14px;
   margin: 0 0 12px !important;
@@ -46,6 +46,22 @@ body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .reque
   border-color: #263238 !important;
 }
 
+body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .request-status-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content !important;
+  max-width: 100%;
+  justify-self: center;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  gap: 8px;
+}
+
+body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-heading-actions {
+  justify-self: end;
+}
+
 body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable {
   margin-top: 0 !important;
 }
@@ -59,7 +75,7 @@ body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .
 body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-inbox-card {
   display: grid !important;
   box-sizing: border-box !important;
-  grid-template-columns: minmax(105px, .62fr) minmax(160px, 1fr) minmax(250px, 1.65fr) minmax(120px, .8fr) minmax(100px, .7fr) minmax(130px, .8fr) minmax(190px, 1.2fr);
+  grid-template-columns: minmax(105px, .62fr) minmax(200px, 1.2fr) minmax(240px, 1.55fr) minmax(120px, .8fr) minmax(100px, .7fr) minmax(130px, .8fr) minmax(190px, 1.2fr);
   align-items: center;
   gap: 10px 14px;
   width: 100%;
@@ -98,6 +114,12 @@ body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-location {
+  align-self: start;
+  justify-content: flex-start;
+  padding-top: 0;
 }
 
 body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-label {
@@ -162,8 +184,7 @@ body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .
   min-width: 0;
 }
 
-body.cp6-redesign #appShell#appShell#appShell#appShell#appShell#appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-actions .cp6-card-detail-button,
-body.cp6-redesign #appShell#appShell#appShell#appShell#appShell#appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-actions .cp6-card-upload-action {
+body.cp6-redesign #appShell#appShell#appShell#appShell#appShell#appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-actions .cp6-card-detail-button {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -183,8 +204,7 @@ body.cp6-redesign #appShell#appShell#appShell#appShell#appShell#appShell.control
   white-space: nowrap;
 }
 
-body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-actions .cp6-card-detail-button:hover,
-body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-actions .cp6-card-upload-action:hover {
+body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-actions .cp6-card-detail-button:hover {
   border-color: #202a30 !important;
   background: #202a30 !important;
 }
@@ -207,7 +227,7 @@ body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .reque
 
 @media (min-width: 1700px) {
   body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-inbox-card {
-    grid-template-columns: minmax(145px, .8fr) minmax(200px, 1fr) minmax(310px, 1.7fr) minmax(155px, .85fr) minmax(140px, .75fr) minmax(150px, .8fr) minmax(210px, 1.1fr);
+    grid-template-columns: minmax(145px, .8fr) minmax(240px, 1.25fr) minmax(310px, 1.7fr) minmax(155px, .85fr) minmax(140px, .75fr) minmax(150px, .8fr) minmax(210px, 1.1fr);
     gap: 10px 12px;
   }
 }
@@ -236,11 +256,23 @@ body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .reque
 
 @media (max-width: 1100px) {
   body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
   }
 
   body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-search-wrap {
-    grid-column: 1 / -1;
+    grid-column: 1 / -1 !important;
+  }
+
+  body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .request-status-pills {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    justify-self: center;
+  }
+
+  body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-heading-actions {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    justify-self: end;
   }
 
   body.cp6-redesign #appShell.control-shell .app-workspace #serviceRequestsTable .cp6-solicitudes-inbox-card {
@@ -259,14 +291,14 @@ body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .reque
   }
 
   body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-toolbar {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 9px;
   }
 
   body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-search-wrap,
   body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .request-status-pills,
   body.cp6-redesign #appShell.control-shell .app-workspace #solicitudesView .solicitudes-heading-actions {
-    grid-column: 1;
+    grid-column: 1 !important;
     width: 100%;
   }
 

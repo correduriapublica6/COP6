@@ -1311,11 +1311,7 @@
 
   function requestRows(list, canManage = false, canViewDetail = true, canDelete = false) {
     if (!list.length) return `<p class="request-empty">No hay solicitudes para mostrar.</p>`;
-    const activeRole = String($("#appShell")?.dataset.role || "");
-    const canUploadFinal = ["admin", "auditor", "valuador"].includes(activeRole);
     const infoIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v6M12 7h.01"></path></svg>`;
-    const uploadIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18h9a4.5 4.5 0 0 0 .7-8.95A5.5 5.5 0 0 0 6.5 10.5 3.5 3.5 0 0 0 7.5 18Z"></path><path d="M12 10v5M9.8 12.2 12 10l2.2 2.2"></path></svg>`;
-    const replaceIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4"></path></svg>`;
     const deleteIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7l1-3h4l1 3"></path></svg>`;
     return `<div class="cp6-request-card-grid cp6-admin-request-cards">${list.map((item) => {
       const specific = item.datosEspecificos || {};
@@ -1329,9 +1325,8 @@
       const advisor = item.asesor || item.valuadorAsignado || item.valuador || "Sin asignar";
       const appraisalNumber = item.numeroAvaluo || "Pendiente";
       const requestNumber = item.folio || item.numeroSolicitud || item.requestNumber || "Pendiente";
-      const finalPdf = item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url;
       const isConcluded = ["concluida", "concluido"].includes(requestStatusClass(item.estado));
-      const actions = `<button type="button" class="request-icon-button request-info-button client-table-view-button cp6-card-detail-button" title="Ver detalle" aria-label="Ver detalle" data-request-detail="${escapeHtml(item.id)}">${infoIcon}<span>Ver detalles</span></button>${canUploadFinal ? `<button type="button" class="request-icon-button request-upload-pdf-button cp6-card-upload-action" title="${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}" aria-label="${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}" data-upload-final-row="${escapeHtml(item.id)}">${finalPdf ? replaceIcon : uploadIcon}<span>${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}</span></button>` : ""}${canDelete ? `<button type="button" class="request-icon-button request-delete-button cp6-card-icon-action" title="Eliminar" aria-label="Eliminar" data-delete-request="${escapeHtml(item.id)}">${deleteIcon}</button>` : ""}`;
+      const actions = `<button type="button" class="request-icon-button request-info-button client-table-view-button cp6-card-detail-button" title="Ver detalle" aria-label="Ver detalle" data-request-detail="${escapeHtml(item.id)}">${infoIcon}<span>Ver detalles</span></button>${canDelete ? `<button type="button" class="request-icon-button request-delete-button cp6-card-icon-action" title="Eliminar" aria-label="Eliminar" data-delete-request="${escapeHtml(item.id)}">${deleteIcon}</button>` : ""}`;
       return `<article class="cp6-request-card cp6-admin-request-card cp6-solicitudes-inbox-card${isConcluded ? " is-concluded" : ""}">
         <div class="cp6-solicitudes-cell cp6-solicitudes-reference"><span class="cp6-solicitudes-label">N° de solicitud</span><strong class="cp6-solicitudes-number">${escapeHtml(requestNumber)}</strong><span class="cp6-solicitudes-label">N° de avalúo</span><strong class="cp6-solicitudes-number">${escapeHtml(appraisalNumber)}</strong></div>
         <div class="cp6-solicitudes-cell cp6-solicitudes-parties"><div class="cp6-solicitudes-party"><span class="cp6-solicitudes-label">Solicitante</span><strong>${escapeHtml(applicant)}</strong></div><div class="cp6-solicitudes-party"><span class="cp6-solicitudes-label">Propietario</span><strong>${escapeHtml(owner)}</strong></div></div>
