@@ -761,6 +761,7 @@
       scope.textContent = `${selectedUser} · Todas las fechas`;
     }
     renderHomeRequests(baseList);
+    window.dispatchEvent(new CustomEvent("control-avaluos:home-progress-rendered"));
   }
   function renderHomeRequests(requests) {
     const target = document.getElementById("welcomeRequestsTable");
@@ -1131,7 +1132,7 @@
     resumen: { title: "Resumen general", kicker: "", description: "" },
     usuarios: { title: "Usuarios", kicker: "ACCESO LOCAL", description: "Gestiona usuarios administrativos y usuarios externos registrados." },
     configuracion: { title: "Configuración", kicker: "", description: "Exporta, importa y respalda la información del equipo." },
-    mensajeria: { title: "Chat General", kicker: "CANAL ADMINISTRATIVO", description: "Mensajes visibles para los usuarios administrativos de CP6." },
+    mensajeria: { title: "Mensajería", kicker: "COMUNICACIÓN INSTITUCIONAL", description: "Conecta con el equipo CP6 y los usuarios externos en conversaciones seguras." },
     juegos: { title: "Juegos", kicker: "ESPACIO DE DESCANSO", description: "Elige una actividad para despejar la mente entre tus actividades de trabajo." },
     perfil: { title: "Mi perfil", kicker: "", description: "Datos de cuenta y rendimiento." },
     buscar: { title: "Buscar", kicker: "CONSULTA DE AVALÚOS", description: "Localiza registros de Recepción y consulta su información." },
@@ -1323,10 +1324,6 @@
     const localIsoDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     return formatDate(localIsoDate);
   }
-  function deliveryDateLabel(record) {
-    const value = record?.fechaEntrega || record?.fechaEntregado || "";
-    return searchFormattedDate(value) || "Fecha no registrada";
-  }
   function searchItemTimestamp(item) {
     return searchTimestamp(searchRequestDateValue(item.request, item.record));
   }
@@ -1452,8 +1449,7 @@
       const proprietor = searchDisplayValue(request?.propietario, specific.propietario, specific.razonSocial, record?.propietario, record?.razonSocial);
       const address = searchRecordAddress(record, request);
       const dateLabel = searchFormattedDate(searchRequestDateValue(request, record));
-      const deliverySummary = record?.seEntregoA ? `Entregado a: ${record.seEntregoA} · Fecha de entrega: ${deliveryDateLabel(record)}` : "";
-      const summary = [dateLabel, proprietor !== "—" ? `Propietario: ${proprietor}` : "", address, deliverySummary].filter(Boolean).join(" · ");
+      const summary = [dateLabel, proprietor !== "—" ? `Propietario: ${proprietor}` : "", address].filter(Boolean).join(" · ");
       const active = String(item.id) === String(selectedSearchItemId);
       return `<button class="search-record-option${active ? " is-selected" : ""}" type="button" data-search-select="${escapeHtml(item.id)}" aria-pressed="${active}"><span class="search-record-option-main"><span class="search-record-id-pair"><strong>Solicitud ${escapeHtml(folio)}</strong><span aria-hidden="true">·</span><strong>Avalúo ${escapeHtml(appraisalNumber)}</strong></span><strong class="search-record-applicant">${escapeHtml(applicant)}</strong></span><span class="search-record-option-meta"><span class="search-record-summary">${escapeHtml(summary || "Solicitud recibida")}</span><span class="avaluo-status ${state.className}">${escapeHtml(state.label)}</span></span></button>`;
     }).join("") : `<p class="search-view-empty">No se encontraron solicitudes ni avalúos para esta búsqueda.</p>`;
@@ -1495,7 +1491,7 @@
     const visitPhone = searchDisplayValue(linkedRequest?.contactoVisita?.telefono, linkedRequest?.contactoVisita?.phone, specific.contactoVisitaTelefono, specific.telefono_visita);
     const deliveryFields = [
       renderSearchField("Entregado a", selectedRecord?.seEntregoA || "—", ""),
-      renderSearchField("Fecha de entrega", selectedRecord?.seEntregoA ? deliveryDateLabel(selectedRecord) : "—", ""),
+      renderSearchField("Fecha de entrega", selectedRecord?.fechaEntrega || selectedRecord?.fechaEntregado ? formatDate(String(selectedRecord.fechaEntrega || selectedRecord.fechaEntregado)) : "—", ""),
       renderSearchField("Estatus de pago", paymentState, paid ? "search-detail-payment-paid" : "search-detail-payment-unpaid"),
       renderSearchField("Cantidad pagada", paid ? formatCurrency(parseMoney(selectedRecord.montoPagado)) : "—"),
       renderSearchField("Método de pago", paid ? selectedRecord.metodoPago : "—"),
@@ -1627,13 +1623,6 @@
     const data = new FormData(form);
     return { numeroAvaluo: normalizeNumber(data.get("numeroAvaluo")), usuario: String(data.get("usuario") || "").trim(), asesorValuador: String(data.get("asesorValuador") || "").trim(), tipoBien: String(data.get("tipoBien") || "").trim(), tipoAvaluo: String(data.get("tipoAvaluo") || "").trim(), solicitante: String(data.get("solicitante") || "").trim(), valorAvaluo: parseMoney(data.get("valorAvaluo")), seEntregoA: String(data.get("seEntregoA") || "").trim(), pagoEntregadoA: paidInput.checked ? String(data.get("pagoEntregadoA") || "") : "", observacion: String(data.get("observacion") || "").trim(), fechaAvaluo: String(data.get("fechaAvaluo") || ""), pagado: paidInput.checked, montoPagado: paidInput.checked ? parseMoney(data.get("montoPagado")) : 0, metodoPago: paidInput.checked ? String(data.get("metodoPago") || "") : "", fechaPago: paidInput.checked ? String(data.get("fechaPago") || "") : "" };
   }
-  function localDateOnly(date = new Date()) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; }
-  function deliveryDateForSave(draft, previousRecord) {
-    if (!String(draft?.seEntregoA || "").trim()) return "";
-    const wasDelivered = Boolean(String(previousRecord?.seEntregoA || "").trim());
-    if (!wasDelivered) return localDateOnly();
-    return previousRecord?.fechaEntrega || previousRecord?.fechaEntregado || "";
-  }
   let receptionLookupTimer = null;
   function setReceptionSummary(id, value) { const node = document.getElementById(id); if (node) node.textContent = value || "—"; }
   function syncReceptionReadonlyTypes(typeBien = form?.elements.namedItem("tipoBien")?.value, typeAvaluo = form?.elements.namedItem("tipoAvaluo")?.value) {
@@ -1717,9 +1706,7 @@
     if (required.some((value) => !value)) { $("#formMessage").textContent = "Completa los campos obligatorios: número de avalúo, fecha, tipo de bien, tipo de avalúo, usuario y solicitante."; return; }
     if (draft.pagado && (!draft.montoPagado || !draft.metodoPago || !draft.pagoEntregadoA || !draft.fechaPago)) { $("#formMessage").textContent = "Completa los datos de pago, incluido a quién se entregó el pago."; return; }
     const now = new Date().toISOString();
-    const previousRecord = editingId ? records.find((record) => record.id === editingId) || {} : null;
-    const fechaEntrega = deliveryDateForSave(draft, previousRecord);
-    const candidate = editingId ? { ...previousRecord, ...draft, fechaEntrega, id: editingId, actualizadoEn: now } : { ...draft, fechaEntrega, id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, creadoEn: now, actualizadoEn: now };
+    const candidate = editingId ? { ...records.find((record) => record.id === editingId), ...draft, id: editingId, actualizadoEn: now } : { ...draft, id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, creadoEn: now, actualizadoEn: now };
     try {
       $("#saveRecordButton").disabled = true;
       const saved = await saveRemoteRecord(candidate, Boolean(editingId));
@@ -1808,32 +1795,18 @@
     const paid = active.filter((record) => record.pagado);
     const pending = active.filter((record) => !record.pagado && !record.seEntregoA);
     const delivered = active.filter((record) => !record.pagado && Boolean(record.seEntregoA));
-    return { paid, pending, delivered, totalPaid: paid.reduce((total, record) => total + parseMoney(record.montoPagado), 0) };
+    return { paid, pending, delivered, totalPaid: paid.reduce((total, record) => total + Number(record.montoPagado || 0), 0) };
   }
   function inlineReportHtml(start, end) {
     const { paid, pending, delivered, totalPaid } = reportData(start, end);
     const pendingRows = pending.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.usuario)}</td><td>${escapeHtml(record.solicitante)}</td><td>${escapeHtml(record.tipoBien)}</td><td>${escapeHtml(record.tipoAvaluo)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No hay pendientes de entrega en este periodo.</td></tr>`;
-    const deliveredRows = delivered.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.solicitante)}</td><td>${escapeHtml(record.seEntregoA || "Sin especificar")}</td><td>Sin pago registrado</td></tr>`).join("") || `<tr><td colspan="4" class="empty">No hay avalúos entregados sin pago en este periodo.</td></tr>`;
-    const paidRows = paid.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.solicitante)}</td><td>${formatDate(record.fechaPago)}</td><td>${escapeHtml(record.pagoEntregadoA || "Sin especificar")}</td><td>${escapeHtml(record.metodoPago || "Sin especificar")}</td><td>${formatCurrency(record.montoPagado)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No hay pagos registrados en este periodo.</td></tr>`;
-    const deliverySummary = paid.reduce((result, record) => {
-      const recipient = String(record.pagoEntregadoA || "Sin especificar").trim() || "Sin especificar";
-      const current = result.get(recipient) || { count: 0, cashAmount: 0, transferAmount: 0, cardAmount: 0, total: 0 };
-      const amount = parseMoney(record.montoPagado);
-      const method = normalizeSearchText(record.metodoPago);
-      current.count += 1;
-      if (method === "efectivo") current.cashAmount += amount;
-      if (method === "transferencia" || method === "deposito") current.transferAmount += amount;
-      if (method === "tarjeta") current.cardAmount += amount;
-      current.total += amount;
-      result.set(recipient, current);
-      return result;
-    }, new Map());
-    const totalCash = paid.filter((record) => normalizeSearchText(record.metodoPago) === "efectivo").reduce((total, record) => total + parseMoney(record.montoPagado), 0);
-    const totalTransfer = paid.filter((record) => ["transferencia", "deposito"].includes(normalizeSearchText(record.metodoPago))).reduce((total, record) => total + parseMoney(record.montoPagado), 0);
-    const totalCard = paid.filter((record) => normalizeSearchText(record.metodoPago) === "tarjeta").reduce((total, record) => total + parseMoney(record.montoPagado), 0);
-    const deliveryRows = [...deliverySummary.entries()].sort((left, right) => right[1].total - left[1].total || left[0].localeCompare(right[0], "es-MX")).map(([recipient, summary]) => `<tr><td>${escapeHtml(recipient)}</td><td>${summary.count}</td><td>${formatCurrency(summary.cashAmount)}</td><td>${formatCurrency(summary.transferAmount)}</td><td>${formatCurrency(summary.cardAmount)}</td><td>${formatCurrency(summary.total)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No hay pagos entregados en este periodo.</td></tr>`;
-    const paymentCountLabel = `${paid.length} ${paid.length === 1 ? "pago" : "pagos"} en el periodo`;
-    return `<article class="print-report"><header class="report-header"><p class="eyebrow">CORREDURÍA PÚBLICA 6 · PLAZA COAHUILA</p><h2>Resumen general de avalúos</h2><p>Av. Morelos 854 Oriente, Col. Centro · Torreón, Coahuila</p></header><div class="report-period"><strong>Periodo del reporte:</strong> ${formatDate(start)} al ${formatDate(end)}</div><section class="report-metrics"><article><span>Avalúos pagados</span><strong>${paid.length}</strong><span>En el periodo seleccionado</span></article><article class="report-amount"><span>Importe total pagado</span><strong>${formatCurrency(totalPaid)}</strong><span>Suma de pagos registrados</span></article><article><span>Entregados sin pago</span><strong>${delivered.length}</strong><span>Sin pago registrado</span></article></section><section class="report-table-section report-payment-summary"><div class="report-table-heading"><div><h3>¿A quién se entregó el pago?</h3><p>Importes agrupados por persona y método de pago.</p></div><span class="report-count-pill">${paymentCountLabel}</span></div><div class="report-table-wrap"><table><thead><tr><th>Pago entregado a</th><th>N.º de pagos</th><th>Efectivo</th><th>Depósito / transferencia</th><th>Tarjeta</th><th>Total recibido</th></tr></thead><tbody>${deliveryRows}</tbody><tfoot><tr><td>Total del periodo</td><td>${paid.length}</td><td>${formatCurrency(totalCash)}</td><td>${formatCurrency(totalTransfer)}</td><td>${formatCurrency(totalCard)}</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div><p class="report-method-note">“Depósito / transferencia” agrupa únicamente los métodos registrados como depósito o transferencia.</p></section><div class="report-list-grid"><section class="report-table-section report-unpaid-list"><div class="report-table-heading"><div><h3>Entregados sin pago</h3><p>Identifica cuáles siguen sin pago registrado.</p></div><span class="report-count-pill">${delivered.length} ${delivered.length === 1 ? "avalúo" : "avalúos"}</span></div><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Solicitante</th><th>Entregado a</th><th>Estado</th></tr></thead><tbody>${deliveredRows}</tbody></table></div></section><section class="report-table-section report-pending-list"><div class="report-table-heading"><div><h3>Pendientes de entrega</h3><p>Registros que aún no se han entregado ni pagado.</p></div><span class="report-count-pill">${pending.length} ${pending.length === 1 ? "avalúo" : "avalúos"}</span></div><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Usuario</th><th>Solicitante</th><th>Tipo de bien</th><th>Tipo de avalúo</th></tr></thead><tbody>${pendingRows}</tbody></table></div></section></div><section class="report-table-section report-payment-detail"><div class="report-table-heading"><div><h3>Detalle de pagos registrados</h3><p>Consulta cada movimiento, destinatario, método e importe.</p></div><span class="report-count-pill">${paymentCountLabel}</span></div><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Solicitante</th><th>Fecha de pago</th><th>Pago entregado a</th><th>Método</th><th>Importe</th></tr></thead><tbody>${paidRows}</tbody><tfoot><tr><td colspan="5">Importe total pagado</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div></section></article>`;
+    const paidRows = paid.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.solicitante)}</td><td>${formatDate(record.fechaPago)}</td><td>${escapeHtml(record.metodoPago || "Sin especificar")}</td><td>${formatCurrency(record.montoPagado)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No hay pagos registrados en este periodo.</td></tr>`;
+    const deliverySummary = paid.reduce((result, record) => { const recipient = record.pagoEntregadoA || "Sin especificar"; const current = result.get(recipient) || { count: 0, cashAmount: 0, transferAmount: 0, cardAmount: 0, total: 0 }; const amount = Number(record.montoPagado || 0); current.count += 1; if (record.metodoPago === "Efectivo") current.cashAmount += amount; if (record.metodoPago === "Transferencia") current.transferAmount += amount; if (record.metodoPago === "Tarjeta") current.cardAmount += amount; current.total += amount; result.set(recipient, current); return result; }, new Map());
+    const totalCash = paid.filter((record) => record.metodoPago === "Efectivo").reduce((total, record) => total + Number(record.montoPagado || 0), 0);
+    const totalTransfer = paid.filter((record) => record.metodoPago === "Transferencia").reduce((total, record) => total + Number(record.montoPagado || 0), 0);
+    const totalCard = paid.filter((record) => record.metodoPago === "Tarjeta").reduce((total, record) => total + Number(record.montoPagado || 0), 0);
+    const deliveryRows = [...deliverySummary.entries()].map(([recipient, summary]) => `<tr><td>${escapeHtml(recipient)}</td><td>${summary.count}</td><td>${formatCurrency(summary.cashAmount)}</td><td>${formatCurrency(summary.transferAmount)}</td><td>${formatCurrency(summary.cardAmount)}</td><td>${formatCurrency(summary.total)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No hay pagos entregados en este periodo.</td></tr>`;
+    return `<article class="print-report"><header class="report-header"><p class="eyebrow">CORREDURÍA PÚBLICA 6 · PLAZA COAHUILA</p><h2>Resumen general de avalúos</h2><p>Av. Morelos 854 Oriente, Col. Centro · Torreón, Coahuila</p></header><div class="report-period"><strong>Periodo del reporte:</strong> ${formatDate(start)} al ${formatDate(end)}</div><section class="report-metrics"><article><span>Pagados</span><strong>${paid.length}</strong></article><article><span>Pendientes de entrega</span><strong>${pending.length}</strong></article><article><span>Entregados sin pago</span><strong>${delivered.length}</strong></article><article class="report-amount"><span>Importe pagado</span><strong>${formatCurrency(totalPaid)}</strong></article></section><section class="report-table-section"><h3>Pendientes de entrega</h3><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Usuario</th><th>Solicitante</th><th>Tipo de bien</th><th>Tipo de avalúo</th></tr></thead><tbody>${pendingRows}</tbody></table></div></section><section class="report-table-section"><h3>Avalúos pagados</h3><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Solicitante</th><th>Fecha de pago</th><th>Método</th><th>Importe</th></tr></thead><tbody>${paidRows}</tbody><tfoot><tr><td colspan="4">Total pagado</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div></section><section class="report-table-section"><h3>Se entregó pago</h3><div class="report-table-wrap"><table><thead><tr><th>Entregado a</th><th>Pagos</th><th>Efectivo</th><th>Transferencia</th><th>Tarjeta</th><th>Importe total</th></tr></thead><tbody>${deliveryRows}</tbody><tfoot><tr><td colspan="2">Total entregado</td><td>${formatCurrency(totalCash)}</td><td>${formatCurrency(totalTransfer)}</td><td>${formatCurrency(totalCard)}</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div></section></article>`;
   }
   function initialiseReportDates() { const week = currentWeekRange(); if (!$("#inlineReportStartDate").value) $("#inlineReportStartDate").value = week.start; if (!$("#inlineReportEndDate").value) $("#inlineReportEndDate").value = week.end; }
   function prepareInlineReport() {
@@ -1856,7 +1829,7 @@
     const message = $("#exportMessage");
     if (!start || !end || start > end) { message.textContent = "Selecciona un periodo válido antes de descargar el archivo."; return; }
     const selectedRecords = prioritize(records.filter((record) => dateInRange(record.fechaAvaluo, start, end)));
-    const rows = [["Número de avalúo", "Fecha del avalúo", "Usuario", "Tipo de bien", "Tipo de avalúo", "Solicitante", "Se entregó a", "Fecha de entrega", "Pagado", "Cantidad pagada", "Método de pago", "Fecha de pago", "Vence", "Observación", "Fecha de creación", "Última actualización"], ...selectedRecords.map((record) => [record.numeroAvaluo, formatDate(record.fechaAvaluo), record.usuario, record.tipoBien, record.tipoAvaluo, record.solicitante, record.seEntregoA, record.seEntregoA ? deliveryDateLabel(record) : "", record.pagado ? "Sí" : "No", record.pagado ? record.montoPagado : "", record.metodoPago, formatDate(record.fechaPago), formatDate(getExpiryDate(record.fechaAvaluo)), record.observacion, formatDate(record.creadoEn), formatDate(record.actualizadoEn)])];
+    const rows = [["Número de avalúo", "Fecha del avalúo", "Usuario", "Tipo de bien", "Tipo de avalúo", "Solicitante", "Se entregó a", "Pagado", "Cantidad pagada", "Método de pago", "Fecha de pago", "Vence", "Observación", "Fecha de creación", "Última actualización"], ...selectedRecords.map((record) => [record.numeroAvaluo, formatDate(record.fechaAvaluo), record.usuario, record.tipoBien, record.tipoAvaluo, record.solicitante, record.seEntregoA, record.pagado ? "Sí" : "No", record.pagado ? record.montoPagado : "", record.metodoPago, formatDate(record.fechaPago), formatDate(getExpiryDate(record.fechaAvaluo)), record.observacion, formatDate(record.creadoEn), formatDate(record.actualizadoEn)])];
     downloadBlob(new Blob([`\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8;" }), `control-avaluos-${start}-a-${end}.csv`);
     message.classList.remove("is-error");
     message.textContent = `${selectedRecords.length} ${selectedRecords.length === 1 ? "registro exportado" : "registros exportados"} del periodo seleccionado.`;
