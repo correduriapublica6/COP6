@@ -320,3 +320,74 @@ body.cp6-redesign #loginScreen #adminAccessDialog #loginUser:focus {
   border-color: #3a4249 !important;
   box-shadow: 0 0 0 3px rgba(58,66,73,.12) !important;
 }
+
+/* Acceso externo: campos y boton aprobados, sin alterar el acceso administrativo. */
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap > input {
+  transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap > input:focus {
+  border-color: #3a4249 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 4px rgba(58, 66, 73, .13) !important;
+}
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: #2b3138;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s cubic-bezier(.22, .72, .25, 1);
+  pointer-events: none;
+}
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap:focus-within::after { transform: scaleX(1); }
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap > i { transition: color .25s ease; }
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap:focus-within > i { color: #2b3138 !important; }
+
+/* 4. Boton "Ingresar al sistema": brillo, hundido y barra mientras valida. */
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit {
+  position: relative;
+  overflow: hidden;
+  transition: background-color .18s ease, transform .18s cubic-bezier(.23, 1, .32, 1), box-shadow .18s ease;
+}
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .22), transparent);
+  transform: skewX(-18deg);
+  transition: left .6s ease;
+  pointer-events: none;
+}
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit:hover:not(:disabled)::before { left: 130%; }
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit:hover:not(:disabled) { transform: translateY(-1px); }
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit:disabled { cursor: progress !important; }
+body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit:disabled::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -40%;
+  width: 40%;
+  height: 3px;
+  border-radius: 3px;
+  background: #aab2b9;
+  animation: cp6-motion-progress 1s ease-in-out infinite;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap > input,
+  body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap > i,
+  body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-input-wrap::after,
+  body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit,
+  body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit::before { transition: none !important; }
+  body.cp6-redesign #loginScreen :is(#applicantLoginForm, #applicantRegisterForm) .cp6-login-submit:disabled::after { animation: none !important; }
+}

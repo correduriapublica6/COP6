@@ -1,15 +1,12 @@
-/* CP6 · animación discreta de navegación y Home; sin alterar el diseño base. */
-@keyframes cp6HomeContentIn {
-  from { opacity: .82; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* CP6 · Home motion v4: navegación discreta y conteo estable; sin alterar el diseño base. */
 
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link,
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button {
   transition: background-color .24s ease, color .24s ease, border-color .24s ease, transform .2s ease;
 }
 
-/* Entrada de la sidebar aprobada: se repite al autenticar y navegar. */
+/* Entrada de sidebar: solo la activa el script en autenticación o restauración.
+   La navegación entre vistas no añade cp6-sidebar-entry-motion. */
 @keyframes cp6SidebarItemIn {
   from { opacity: 0; transform: translateX(-9px); }
   to { opacity: 1; transform: translateX(0); }
@@ -74,47 +71,22 @@ body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > butt
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button[aria-current="page"]::before {
   transform: scaleY(1);
 }
-/* La clase se activa nuevamente al navegar a Inicio, no al iniciar sesión. */
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion {
-  animation: cp6HomeContentIn .32s ease both;
-}
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-title-copy {
-  animation: cp6HomeContentIn .36s ease both;
-  animation-delay: .04s;
-}
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-topbar-meta {
-  animation: cp6HomeContentIn .36s ease both;
-  animation-delay: .10s;
-}
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-summary {
-  animation: cp6HomeContentIn .42s cubic-bezier(.22,.72,.25,1) both;
-  animation-delay: .16s;
-}
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-performance {
-  animation: cp6HomeContentIn .42s cubic-bezier(.22,.72,.25,1) both;
-  animation-delay: .22s;
-}
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card {
-  animation: cp6HomeContentIn .34s ease both;
-}
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card:nth-child(1) { animation-delay: .24s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card:nth-child(2) { animation-delay: .30s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card:nth-child(3) { animation-delay: .36s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card:nth-child(4) { animation-delay: .42s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card:nth-child(5) { animation-delay: .48s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card:nth-child(6) { animation-delay: .54s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-requests {
-  animation: cp6HomeContentIn .42s ease both;
-  animation-delay: .46s;
-}
+
+/* Home no vuelve a hacer fade por cada renderHomeRequests/refresh.
+   El movimiento aprobado queda limitado a cifras, barras, gauge y pulso continuo. */
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-motion-ready,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-title-copy,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-topbar-meta,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-summary,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-performance,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-status-card,
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-requests,
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-request-row {
-  animation: cp6HomeContentIn .3s ease both;
+  animation: none;
+  opacity: 1;
+  transform: none;
 }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-request-row:nth-child(1) { animation-delay: .54s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-request-row:nth-child(2) { animation-delay: .62s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-request-row:nth-child(3) { animation-delay: .70s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-request-row:nth-child(4) { animation-delay: .78s; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion .cp6-home-request-row:nth-child(5) { animation-delay: .86s; }
 
 /* Realce temporal en gris grafito; los estilos del anillo y su pulso se conservan. */
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-home-counting #inicioView .cp6-home-status-card > strong,
@@ -141,7 +113,7 @@ body.cp6-redesign #appShell.cp6-approved-ui.cp6-home-counting #inicioView .cp6-h
     transition: none !important;
   }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion,
-  body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion *,
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion * ,
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView.cp6-home-entry-motion::before {
     animation: none !important;
     transform: none !important;
