@@ -1,0 +1,49 @@
+/* Estilos acotados al Resumen general y a los datos de entrega de Recepción/Buscador. */
+body.cp6-redesign #appShell.control-shell #resumenView .report-preview { min-width: 0; }
+body.cp6-redesign #appShell.control-shell #resumenView .print-report { border: 1px solid #e1e5e8; border-radius: 13px; box-shadow: 0 7px 20px rgb(37 47 55 / .045); padding: clamp(16px, 2vw, 24px); }
+body.cp6-redesign #appShell.control-shell #resumenView .report-header { border-bottom: 1px solid #e3e7ea; padding-bottom: 14px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-header .eyebrow { color: #8a6c31; font-size: 10px; font-weight: 750; letter-spacing: .08em; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-header h2 { color: #293640; font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 750; letter-spacing: -.025em; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-period { background: #f5f6f7; border-left: 3px solid #b78a3b; border-radius: 5px; color: #4f5b64; font-size: 12px; margin-top: 13px; padding: 10px 12px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-metrics { gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0 18px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-metrics article { background: #fff; border: 1px solid #e4e8eb; border-radius: 11px; min-width: 0; padding: 15px 16px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-metrics span { color: #707c85; font-size: 11px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-metrics strong { color: #293640; font-size: clamp(19px, 2vw, 25px); line-height: 1.25; overflow-wrap: anywhere; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-metrics .report-amount { background: #35414a; border-color: #35414a; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-metrics .report-amount span,
+body.cp6-redesign #appShell.control-shell #resumenView .report-metrics .report-amount strong { color: #fff; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-table-section { margin-top: 18px; min-width: 0; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-table-heading { align-items: center; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 9px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-table-heading h3 { color: #35414a; font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 14px; font-weight: 750; margin: 0; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-table-heading p { color: #818b93; font-size: 11px; line-height: 1.4; margin: 3px 0 0; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-count-pill { background: #f1f3f4; border-radius: 999px; color: #64717a; flex: 0 0 auto; font-size: 10px; font-weight: 650; padding: 5px 9px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-table-wrap { border: 1px solid #e7eaec; border-radius: 8px; overflow: auto; }
+body.cp6-redesign #appShell.control-shell #resumenView .print-report table { min-width: 660px; }
+body.cp6-redesign #appShell.control-shell #resumenView .print-report th { background: #f3f5f6; color: #65717a; font-size: 10px; font-weight: 700; padding: 9px 10px; white-space: nowrap; }
+body.cp6-redesign #appShell.control-shell #resumenView .print-report td { color: #3d4952; font-size: 11px; padding: 9px 10px; }
+body.cp6-redesign #appShell.control-shell #resumenView .print-report tfoot td { background: #f5f6f7; color: #35414a; font-weight: 750; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-payment-summary table { min-width: 760px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-unpaid-list table,
+body.cp6-redesign #appShell.control-shell #resumenView .report-pending-list table { min-width: 530px; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-list-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.cp6-redesign #appShell.control-shell #resumenView .report-list-grid .report-table-section { min-width: 0; }
+body.cp6-redesign #appShell.control-shell #resumenView .report-method-note { color: #7a6841; font-size: 11px; margin: 8px 2px 0; }
+body.cp6-redesign #appShell#appShell#appShell.control-shell #recepcionAvaluosSection #statusRecordList .reception-delivery-info { color: #73808a; display: block; font-size: 10px; line-height: 1.4; margin-top: 6px; max-width: 210px; overflow-wrap: anywhere; white-space: normal; }
+body.cp6-redesign #appShell#appShell#appShell.control-shell #recepcionAvaluosSection #statusRecordList .reception-delivery-info span { display: block; }
+@media (max-width: 900px) {
+  body.cp6-redesign #appShell.control-shell #resumenView .report-list-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  body.cp6-redesign #appShell.control-shell #resumenView .report-metrics { grid-template-columns: minmax(0, 1fr); }
+  body.cp6-redesign #appShell.control-shell #resumenView .report-metrics article { padding: 13px 14px; }
+  body.cp6-redesign #appShell.control-shell #resumenView .report-table-heading { align-items: flex-start; }
+}
+@media print {
+  body.cp6-redesign #appShell.control-shell #resumenView .print-report { border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+  body.cp6-redesign #appShell.control-shell #resumenView .report-list-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.cp6-redesign #appShell.control-shell #resumenView .report-table-section { break-inside: avoid; page-break-inside: avoid; }
+  body.cp6-redesign #appShell.control-shell #resumenView .report-table-wrap { overflow: visible; }
+  body.cp6-redesign #appShell.control-shell #resumenView .print-report table { min-width: 0; width: 100%; }
+  body.cp6-redesign #appShell.control-shell #resumenView .print-report th,
+  body.cp6-redesign #appShell.control-shell #resumenView .print-report td { font-size: 8px; padding: 6px 5px; }
+}
