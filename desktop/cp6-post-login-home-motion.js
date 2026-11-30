@@ -26,9 +26,37 @@
   let currentTargets = null;
   let hasEnteredHome = false;
   let lastMetricsSignature = "";
+  let sidebarTimer = 0;
+  let activeSidebarTimer = 0;
 
   const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const homeIsVisible = () => !shell.hidden && !home.hidden && home.classList.contains("is-active");
+  const sidebarIsVisible = () => !shell.hidden && !shell.classList.contains("is-hidden") && Boolean(shell.querySelector(".v2-sidebar"));
+  function replaySidebar(targetView) {
+    if (!sidebarIsVisible() || reducedMotion()) return;
+    const sidebar = shell.querySelector(".v2-sidebar");
+    const active = targetView
+      ? sidebar.querySelector(`[data-app-view="${CSS.escape(String(targetView))}"]`)
+      : sidebar.querySelector("[data-app-view].is-active");
+    shell.classList.remove("cp6-sidebar-entry-motion");
+    void shell.offsetWidth;
+    shell.classList.add("cp6-sidebar-entry-motion");
+    if (active) {
+      active.classList.remove("cp6-sidebar-active-motion");
+      void active.offsetWidth;
+      active.classList.add("cp6-sidebar-active-motion");
+    }
+    if (sidebarTimer) window.clearTimeout(sidebarTimer);
+    if (activeSidebarTimer) window.clearTimeout(activeSidebarTimer);
+    sidebarTimer = window.setTimeout(() => {
+      shell.classList.remove("cp6-sidebar-entry-motion");
+      sidebarTimer = 0;
+    }, 1400);
+    activeSidebarTimer = window.setTimeout(() => {
+      active?.classList.remove("cp6-sidebar-active-motion");
+      activeSidebarTimer = 0;
+    }, 520);
+  }
   const readNumber = (value) => {
     const match = String(value ?? "").replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
     return match ? Number(match[0]) : 0;
@@ -173,15 +201,20 @@
     }, delay);
   }
 
-  window.addEventListener("control-avaluos:authenticated", () => scheduleInitial(500));
+  window.addEventListener("control-avaluos:authenticated", () => {
+    replaySidebar("inicio");
+    scheduleInitial(500);
+  });
   window.addEventListener("control-avaluos:state-ready", () => {
     if (!homeIsVisible()) return;
     if (initialTimer) window.clearTimeout(initialTimer);
     initialTimer = 0;
     if (animationFrame || startFrame) return;
+    if (hasEnteredHome && metricsSignature() === lastMetricsSignature) return;
     queueAnimation();
   });
   window.addEventListener("control-avaluos:view", (event) => {
+    replaySidebar(event.detail);
     if (event.detail === "inicio") {
       if (!hasEnteredHome) scheduleInitial(700);
       else if (!animationFrame && !startFrame) queueAnimation();
@@ -211,5 +244,6 @@
   });
 
   // La sesión puede restaurarse automáticamente antes de que este archivo cargue.
+  if (sidebarIsVisible()) replaySidebar();
   if (homeIsVisible()) scheduleInitial(650);
 })();

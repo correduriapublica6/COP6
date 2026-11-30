@@ -700,7 +700,8 @@
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     if (homeDateFilter === "week") start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
     if (homeDateFilter === "month") start.setDate(1);
-    return { start, end: now };
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    return { start, end };
   }
   function homeRequestMatchesDate(item, range) {
     if (!range) return true;
@@ -758,7 +759,7 @@
     if (scope) {
       const admin = roleFor(activeSessionUser) === "admin";
       const selectedUser = admin && workspaceSelectedUser === "__all" ? "Todos los usuarios" : (admin ? workspaceSelectedUser : activeSessionUser || "Mi cuenta");
-      scope.textContent = `${selectedUser} · Todas las fechas`;
+      scope.textContent = `${selectedUser} · ${values.homePerformancePeriod}`;
     }
     renderHomeRequests(baseList);
     window.dispatchEvent(new CustomEvent("control-avaluos:home-progress-rendered"));
@@ -812,7 +813,10 @@
     const note = document.getElementById("homeRequestResultNote");
     if (note) note.textContent = filtered.length ? `Mostrando ${startIndex + 1}–${endIndex} de ${filtered.length} · ${sorted.length} en total` : "0 resultados";
     if (!pageItems.length) {
-      target.innerHTML = '<p class="cp6-home-empty">No hay solicitudes para esta categoría.</p>';
+      const available = scopeServiceRequestsForActiveUser(Array.isArray(window.__controlSolicitudes) ? window.__controlSolicitudes : []);
+      const periodLabel = ({ week: "Esta semana", today: "Hoy", month: "Este mes", all: "Todas las fechas", custom: "Rango personalizado" })[homeDateFilter] || "Esta semana";
+      const message = !serverOnline ? "Servidor sin conexión: no es posible confirmar los datos actuales. Verifica que el servidor esté encendido." : available.length && !sorted.length ? `No hay coincidencias con los filtros actuales (${periodLabel}). Prueba Todas las fechas y, si está disponible, Todos los usuarios. No es necesario volver a registrar tus solicitudes.` : "No hay solicitudes para esta categoría.";
+      target.innerHTML = `<p class="cp6-home-empty">${escapeHtml(message)}</p>`;
     } else {
       target.innerHTML = pageItems.map((item) => {
         const folio = profileRequestFolio(item);

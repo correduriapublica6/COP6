@@ -45,12 +45,6 @@
       watchMessage("applicantLoginMessage", function () { return document.querySelector("#loginScreen .public-entry-content"); }, "cp6-login-message-in");
       watchMessage("applicantRegisterMessage", function () { return document.querySelector("#loginScreen .public-entry-content"); }, "cp6-login-message-in");
       watchMessage("loginMessage", function () { return document.getElementById("adminAccessDialog"); }, "cp6-login-message-in");
-
-      // Llegada al sistema: fundido suave del Home cuando el usuario ya entró.
-      window.addEventListener("control-avaluos:authenticated", function () {
-        var shell = document.getElementById("appShell");
-        playOnce(shell, "cp6-login-arrive");
-      });
     }
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
