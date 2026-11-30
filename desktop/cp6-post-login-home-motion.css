@@ -7,12 +7,25 @@ body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > butt
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link .cp6-hand-icon,
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button > i,
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn svg {
-  transition: transform .2s cubic-bezier(.22,.72,.25,1), color .2s ease;
+  transition: transform .24s cubic-bezier(.22,.72,.25,1), color .24s ease, filter .24s ease;
+}
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:hover,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:focus-visible,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:hover,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:focus-visible {
+  transform: translateX(5px) !important;
 }
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:hover .cp6-hand-icon,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:focus-visible .cp6-hand-icon,
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:hover > i,
-body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:hover svg {
-  transform: translateY(-1px) scale(1.08);
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:focus-visible > i {
+  transform: translateY(-2px) scale(1.16);
+  filter: drop-shadow(0 2px 3px rgba(218, 228, 237, .3));
+}
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:hover svg,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:focus-visible svg {
+  transform: translateY(-2px) scale(1.2);
+  filter: drop-shadow(0 2px 3px rgba(218, 228, 237, .38));
 }
 
 /* Entrada de sidebar: solo la activa el script en autenticación o restauración.
@@ -99,6 +112,12 @@ body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > butt
 body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button[aria-current="page"]::before {
   transform: scaleY(1);
 }
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:hover::before,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:focus-visible::before,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:hover::before,
+body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:focus-visible::before {
+  transform: scaleY(1);
+}
 
 /* Home no vuelve a hacer fade por cada renderHomeRequests/refresh.
    El movimiento aprobado queda limitado a cifras, barras, gauge y pulso continuo. */
@@ -134,6 +153,15 @@ body.cp6-redesign #appShell.cp6-approved-ui.cp6-home-counting #inicioView .cp6-h
   body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn > span > svg {
     animation: none !important;
     transition: none !important;
+  }
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:hover,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-nav-link:focus-visible,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:hover,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .v2-operation-nav > button:focus-visible,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:hover svg,
+  body.cp6-redesign #appShell.cp6-approved-ui .v2-sidebar .cp6-sidebar-tools > .cp6-icon-btn:focus-visible svg {
+    transform: none !important;
+    filter: none !important;
   }
   body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar > *,
   body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .cp6-nav-link,
