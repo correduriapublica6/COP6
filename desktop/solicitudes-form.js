@@ -1156,11 +1156,17 @@
     setMessage($("#publicRequestMessage"), warnings.length ? `Se abrió la solicitud, pero algunos campos no pudieron precargarse: ${warnings.join(", ")}.` : "");
   }
 
+  function releaseAdminDetailScrollLock() {
+    document.documentElement.classList.remove("cp6-request-detail-scroll-locked");
+    document.body?.classList.remove("cp6-request-detail-scroll-locked");
+  }
+
   function renderRequestDetail(item) {
     if (applicantSession) { openApplicantFullDetail(item); return; }
     const detail = $("#requestDetailContent");
     const dialog = $("#requestDetailDialog");
     if (!detail || !dialog || !item) return;
+    dialog.onclose = releaseAdminDetailScrollLock;
 
     dialog.classList.add("cp6-request-detail-dialog");
     const files = Array.isArray(item.archivos) ? item.archivos : [];
@@ -1246,12 +1252,15 @@
     </div></div>`;
     detail.querySelectorAll("h2, h3, h4, button, input").forEach((element) => { element.style.fontFamily = "Plus Jakarta Sans, system-ui, -apple-system, sans-serif"; });
     if (!dialog.open) { try { dialog.show(); } catch { dialog.setAttribute("open", ""); } }
+    document.documentElement.classList.add("cp6-request-detail-scroll-locked");
+    document.body.classList.add("cp6-request-detail-scroll-locked");
     const closeRequestDetail = (event) => {
       event?.preventDefault?.();
       event?.stopPropagation?.();
       if (dialog.open) dialog.close();
       dialog.removeAttribute("open");
       dialog.classList.remove("client-luxury-detail");
+      releaseAdminDetailScrollLock();
     };
     detail.querySelector("[data-close-request-detail]")?.addEventListener("click", closeRequestDetail);
     dialog.onkeydown = (event) => { if (event.key === "Escape") closeRequestDetail(event); };
