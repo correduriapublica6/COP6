@@ -1180,6 +1180,8 @@
 
   function switchAppView(view) {
     if (!VIEW_DETAILS[view] || (view === "resumen" ? !canViewSummary() : view === "fe-publica" ? !canViewFePublica() : view === "solicitudes" ? !canViewRequests() : view === "buscar" ? !canViewReception() : view !== "avaluos" && view !== "inicio" && view !== "mensajeria" && view !== "juegos" && view !== "perfil" && view !== "notas" && !isAdmin())) return;
+    const requestDetailPage = $("#requestDetailDialog");
+    if (requestDetailPage?.open) requestDetailPage.close();
     // Toda navegación del Navbar inicia las subsecciones en modo lista.
     // El formulario de Recepción y cualquier ficha técnica nunca se arrastran a otra vista.
     window.dispatchEvent(new CustomEvent("control-avaluos:close-reception-editor"));
