@@ -67,6 +67,7 @@ body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav .cp6-nav-link:nth-child(5) { animation-delay: .39s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav .cp6-nav-link:nth-child(6) { animation-delay: .45s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav .cp6-nav-link:nth-child(7) { animation-delay: .51s; }
+body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-main-nav #cp6NotesRemindersNav { animation-delay: .57s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-operation-nav > button:nth-child(1) { animation-delay: .47s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-operation-nav > button:nth-child(2) { animation-delay: .53s; }
 body.cp6-redesign #appShell.cp6-approved-ui.cp6-sidebar-entry-motion .v2-sidebar .v2-operation-nav > button:nth-child(3) { animation-delay: .59s; }

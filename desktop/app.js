@@ -775,7 +775,6 @@
     const target = document.getElementById("welcomeRequestsTable");
     if (!target) return;
     const list = Array.isArray(requests) ? requests : [];
-    const canUploadFinal = ["admin", "auditor", "valuador"].includes(roleFor(activeSessionUser));
     const sorted = [...list].sort((left, right) => {
       const leftDate = profileRequestDate(left)?.getTime() || 0;
       const rightDate = profileRequestDate(right)?.getTime() || 0;
@@ -831,7 +830,6 @@
         const applicant = profileRequestApplicant(item);
         const date = profileRequestDisplayDate(item);
         const detailId = String(item.id || "");
-        const finalPdf = item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url;
         const workflow = profileRequestStatus(item);
         const workflowLabel = workflow === "concluida" ? "Concluida" : workflow === "cancelada" ? "Cancelada" : workflow === "vencido" ? "Vencida" : "En trámite";
         const category = profileRequestCategory(item);
@@ -839,9 +837,7 @@
         const hasReceiptRecord = Boolean(linkedNumber && records.some((record) => String(record?.numeroAvaluo || "").replace(/\D/g, "") === linkedNumber));
         const paymentLabel = category === "pagado" ? "Pagado" : category === "entregado-sin-pago" ? "Entregado · sin pago" : category === "pendiente-entrega" ? "Pendiente de entrega" : hasReceiptRecord ? "Pendiente de pago" : "Sin registro de pago";
         const paymentClass = category === "pagado" ? "is-paid" : category === "entregado-sin-pago" ? "is-unpaid" : category === "pendiente-entrega" ? "is-delivery" : "is-neutral";
-        const uploadIcon = finalPdf ? '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4"></path></svg>' : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.5 18h9a4.5 4.5 0 0 0 .7-8.95A5.5 5.5 0 0 0 6.5 10.5 3.5 3.5 0 0 0 7.5 18Z"></path><path d="M12 15V9m-2.4 2.4L12 9l2.4 2.4"></path></svg>';
-        const uploadAction = canUploadFinal ? `<button aria-label="${finalPdf ? "Reemplazar archivo" : "Subir archivo"}" class="cp6-home-upload-final" data-upload-final-row="${escapeHtml(detailId)}" title="${finalPdf ? "Reemplazar archivo" : "Subir archivo"}" type="button">${uploadIcon}</button>` : "";
-        return `<article class="cp6-home-request-row"><div class="cp6-home-request-folio"><strong>${escapeHtml(folio)}</strong><small>${appraisal !== "—" ? `Avalúo ${escapeHtml(appraisal)}` : "Sin número de avalúo"}</small></div><div class="cp6-home-request-applicant">${escapeHtml(applicant)}</div><time class="cp6-home-request-date">${escapeHtml(date)}</time><span class="cp6-home-request-status is-${escapeHtml(workflow)}">${escapeHtml(workflowLabel)}</span><span class="cp6-home-request-payment ${paymentClass}"><i aria-hidden="true"></i>${escapeHtml(paymentLabel)}</span><div class="cp6-home-request-actions"><button aria-label="Ver solicitud de ${escapeHtml(applicant)}" class="cp6-home-view-request" data-home-request-detail="${escapeHtml(detailId)}" type="button"><i aria-hidden="true" class="fa-regular fa-eye"></i><span>Ver solicitud</span></button>${uploadAction}</div></article>`;
+        return `<article class="cp6-home-request-row"><div class="cp6-home-request-folio"><strong>${escapeHtml(folio)}</strong><small>${appraisal !== "—" ? `Avalúo ${escapeHtml(appraisal)}` : "Sin número de avalúo"}</small></div><div class="cp6-home-request-applicant">${escapeHtml(applicant)}</div><time class="cp6-home-request-date">${escapeHtml(date)}</time><span class="cp6-home-request-status is-${escapeHtml(workflow)}">${escapeHtml(workflowLabel)}</span><span class="cp6-home-request-payment ${paymentClass}"><i aria-hidden="true"></i>${escapeHtml(paymentLabel)}</span><div class="cp6-home-request-actions"><button aria-label="Ver solicitud de ${escapeHtml(applicant)}" class="cp6-home-view-request" data-home-request-detail="${escapeHtml(detailId)}" type="button"><i aria-hidden="true" class="fa-regular fa-eye"></i><span>Ver solicitud</span></button></div></article>`;
       }).join("");
     }
     const pagination = document.getElementById("homeRequestsPagination");
@@ -853,11 +849,6 @@
       event.preventDefault();
       event.stopPropagation();
       if (button.dataset.homeRequestDetail) window.SolicitudesControl?.openHomeDetail?.(button.dataset.homeRequestDetail);
-    }));
-    target.querySelectorAll("[data-upload-final-row]").forEach((button) => button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (button.dataset.uploadFinalRow) window.SolicitudesControl?.uploadFinal?.(button.dataset.uploadFinalRow);
     }));
   }
 
