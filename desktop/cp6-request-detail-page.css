@@ -422,3 +422,65 @@ body.cp6-redesign dialog.cp6-home-quick-dialog .cp6-home-quick-card > footer .cp
   body.cp6-redesign dialog.cp6-home-quick-dialog .cp6-home-quick-card > footer { flex-direction: column-reverse; align-items: stretch; }
   body.cp6-redesign dialog.cp6-home-quick-dialog .cp6-home-quick-card > footer button { width: 100%; min-height: 42px; }
 }
+
+
+/* Más jerarquía visual para los dos valores de gestión, sin alterar sus etiquetas. */
+body.cp6-redesign #requestDetailDialog.cp6-request-detail-dialog[open] .cp6-real-management-pair .cp6-real-badge {
+  display: inline-flex !important;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 42px) !important;
+  min-height: 35px;
+  padding: 8px 13px !important;
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 14px !important;
+  font-weight: 750;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El botón comparte los controles grafito de la ficha y deja de heredar el tamaño de icono. */
+body.cp6-redesign #requestDetailDialog.cp6-request-detail-dialog[open] .cp6-real-panel-head > .cp6-edit-request-button {
+  display: inline-flex !important;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto !important;
+  min-width: 0;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 37px;
+  padding: 0 13px !important;
+  border: 1px solid #d4dcdf !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #3c484e !important;
+  box-shadow: 0 2px 5px rgba(28, 40, 46, .045);
+  font: 700 .75rem/1.2 "Plus Jakarta Sans", Inter, sans-serif !important;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+body.cp6-redesign #requestDetailDialog.cp6-request-detail-dialog[open] .cp6-real-panel-head > .cp6-edit-request-button i {
+  flex: 0 0 auto;
+  color: #56656b;
+  font-size: .83rem;
+}
+body.cp6-redesign #requestDetailDialog.cp6-request-detail-dialog[open] .cp6-real-panel-head > .cp6-edit-request-button:hover {
+  border-color: #9eaaaf !important;
+  background: #f7f9f9 !important;
+  color: #26343a !important;
+  box-shadow: 0 4px 10px rgba(28, 40, 46, .08);
+}
+@media (max-width: 480px) {
+  body.cp6-redesign #requestDetailDialog.cp6-request-detail-dialog[open] .cp6-real-general-panel .cp6-real-panel-head {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  body.cp6-redesign #requestDetailDialog.cp6-request-detail-dialog[open] .cp6-real-panel-head > .cp6-edit-request-button {
+    margin-left: auto;
+  }
+}
