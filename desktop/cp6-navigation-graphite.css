@@ -1,0 +1,60 @@
+/* CP6 · Color grafito para las barras de navegación de ambos perfiles.
+   No modifica estructura, medidas, orden, animaciones ni funciones. */
+body.cp6-redesign #appShell.control-shell.cp6-approved-ui > .v2-sidebar {
+  background-color: #25292c !important;
+  background-image: none !important;
+}
+
+#loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar {
+  color: #d9dfe0 !important;
+  background-color: #25292c !important;
+  background-image: none !important;
+  border-right-color: #3b4144 !important;
+}
+
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile {
+  border-bottom-color: #444a4c !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile-label,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav-label {
+  color: #aab3b5 !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile h1 {
+  color: #f3f5f5 !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile p,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile p i {
+  color: #c0c8ca !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile button {
+  color: #eef1f1 !important;
+  border-color: #697174 !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile button:hover {
+  color: #fff !important;
+  background-color: #343a3d !important;
+  border-color: #8a9294 !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button {
+  color: #d5dbdc !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button i {
+  color: #b5bec0 !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button:hover {
+  color: #fff !important;
+  background-color: #343a3d !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button.is-active {
+  color: #fff !important;
+  background-color: #41484b !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button.is-active i {
+  color: #fff !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar-footer {
+  color: #aab3b5 !important;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar-footer strong {
+  color: #e2e6e6 !important;
+}
