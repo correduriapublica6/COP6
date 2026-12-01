@@ -828,7 +828,8 @@
         const folio = profileRequestFolio(item);
         const appraisal = profileRequestAppraisal(item);
         const applicant = profileRequestApplicant(item);
-        const date = profileRequestDisplayDate(item);
+        const owner = profileRequestOwner(item);
+        const address = profileRequestAddress(item);
         const detailId = String(item.id || "");
         const workflow = profileRequestStatus(item);
         const workflowLabel = workflow === "concluida" ? "Concluida" : workflow === "cancelada" ? "Cancelada" : workflow === "vencido" ? "Vencida" : "En trámite";
@@ -837,7 +838,7 @@
         const hasReceiptRecord = Boolean(linkedNumber && records.some((record) => String(record?.numeroAvaluo || "").replace(/\D/g, "") === linkedNumber));
         const paymentLabel = category === "pagado" ? "Pagado" : category === "entregado-sin-pago" ? "Entregado · sin pago" : category === "pendiente-entrega" ? "Pendiente de entrega" : hasReceiptRecord ? "Pendiente de pago" : "Sin registro de pago";
         const paymentClass = category === "pagado" ? "is-paid" : category === "entregado-sin-pago" ? "is-unpaid" : category === "pendiente-entrega" ? "is-delivery" : "is-neutral";
-        return `<article class="cp6-home-request-row"><div class="cp6-home-request-folio"><strong>${escapeHtml(folio)}</strong><small>${appraisal !== "—" ? `Avalúo ${escapeHtml(appraisal)}` : "Sin número de avalúo"}</small></div><div class="cp6-home-request-applicant">${escapeHtml(applicant)}</div><time class="cp6-home-request-date">${escapeHtml(date)}</time><span class="cp6-home-request-status is-${escapeHtml(workflow)}">${escapeHtml(workflowLabel)}</span><span class="cp6-home-request-payment ${paymentClass}"><i aria-hidden="true"></i>${escapeHtml(paymentLabel)}</span><div class="cp6-home-request-actions"><button aria-label="Ver solicitud de ${escapeHtml(applicant)}" class="cp6-home-view-request" data-home-request-detail="${escapeHtml(detailId)}" type="button"><i aria-hidden="true" class="fa-regular fa-eye"></i><span>Ver solicitud</span></button></div></article>`;
+        return `<article class="cp6-home-request-row"><div class="cp6-home-request-folio"><strong>${escapeHtml(folio)}</strong>${appraisal !== "—" ? `<small class="cp6-home-request-appraisal"><span class="cp6-home-request-appraisal-label">Avalúo</span><strong>${escapeHtml(appraisal)}</strong></small>` : `<small class="cp6-home-request-appraisal is-missing">Sin número de avalúo</small>`}</div><div class="cp6-home-request-identity"><strong class="cp6-home-request-applicant">${escapeHtml(applicant)}</strong><span class="cp6-home-request-owner"><span class="cp6-home-request-owner-label">Propietario:</span> ${escapeHtml(owner)}</span></div><div class="cp6-home-request-address" aria-label="Dirección del inmueble: ${escapeHtml(address)}" title="${escapeHtml(address)}">${escapeHtml(address)}</div><span class="cp6-home-request-status is-${escapeHtml(workflow)}">${escapeHtml(workflowLabel)}</span><span class="cp6-home-request-payment ${paymentClass}"><i aria-hidden="true"></i>${escapeHtml(paymentLabel)}</span><div class="cp6-home-request-actions"><button aria-label="Ver solicitud de ${escapeHtml(applicant)}" class="cp6-home-view-request" data-home-request-detail="${escapeHtml(detailId)}" type="button"><i aria-hidden="true" class="fa-regular fa-eye"></i><span>Ver solicitud</span></button></div></article>`;
       }).join("");
     }
     const pagination = document.getElementById("homeRequestsPagination");
@@ -2326,9 +2327,35 @@
     const date = profileRequestDate(item);
     return date ? date.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }).replace(" de ", " ") : "—";
   }
+  function profileRequestOwner(item) {
+    const specific = item?.datosEspecificos || {};
+    const linkedRecord = profileRequestRecord(item);
+    return String(item?.propietario || specific.propietario || specific.razonSocial || linkedRecord?.propietario || linkedRecord?.razonSocial || "").trim() || "No registrado";
+  }
   function profileRequestAddress(item) {
     const specific = item?.datosEspecificos || {};
-    return String(specific.direccionVisita || specific.direccion_visita || item?.contactoVisita?.direccion || item?.direccionVisita || item?.direccion || "").trim() || "Sin ubicación registrada";
+    const linkedRecord = profileRequestRecord(item);
+    const linkedSpecific = linkedRecord?.datosEspecificos || {};
+    const direct = String(specific.direccionVisita || specific.direccion_visita || specific.direccion || item?.contactoVisita?.direccion || item?.direccionVisita || item?.direccion || linkedSpecific.direccionVisita || linkedSpecific.direccion_visita || linkedRecord?.direccionVisita || linkedRecord?.direccion || "").trim();
+    if (direct) return direct;
+    const sources = [specific, linkedSpecific, item?.ubicacion || {}, linkedRecord?.ubicacion || {}];
+    const firstPart = (...keys) => {
+      for (const source of sources) {
+        for (const key of keys) {
+          const value = String(source?.[key] || "").trim();
+          if (value) return value;
+        }
+      }
+      return "";
+    };
+    const addressParts = [
+      firstPart("calle", "direccion_calle"),
+      firstPart("numeroExterior", "numero", "direccion_numero"),
+      firstPart("colonia", "direccion_colonia"),
+      firstPart("municipio", "municipio_visita"),
+      firstPart("estado", "estado_visita"),
+    ].filter(Boolean);
+    return addressParts.length ? addressParts.join(", ") : "Sin ubicación registrada";
   }
   function profileRequestApplicant(item) {
     return String(item?.solicitante?.nombre || item?.solicitante?.name || item?.nombreSolicitante || item?.nombre || "—").trim();

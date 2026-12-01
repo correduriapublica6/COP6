@@ -379,17 +379,23 @@ body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-row {
   border-radius: 8px;
   display: grid;
   gap: 9px;
-  grid-template-columns: minmax(118px, 1.05fr) minmax(140px, 1.35fr) minmax(82px, .7fr) minmax(85px, .75fr) minmax(104px, .95fr) auto;
+  grid-template-columns: minmax(125px, 1fr) minmax(175px, 1.3fr) minmax(190px, 1.55fr) minmax(84px, .72fr) minmax(110px, .95fr) auto;
   min-height: 58px;
   min-width: 0;
   padding: 8px 10px;
 }
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-row:hover { background: #fcfdfd; border-color: #cbd5d9; }
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-folio { min-width: 0; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-folio strong { color: #46555d; display: block; font: 700 11px/1.35 "DM Sans", Arial, sans-serif; overflow-wrap: anywhere; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-folio small { color: #929ca1; display: block; font: 400 9px/1.35 "DM Sans", Arial, sans-serif; margin-top: 3px; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-applicant { color: #3b4951; font: 650 11px/1.4 "DM Sans", Arial, sans-serif; min-width: 0; overflow-wrap: anywhere; }
-body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-date { color: #6f7d84; font: 500 10px/1.35 "DM Sans", Arial, sans-serif; white-space: nowrap; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-folio > strong { color: #35444c; display: block; font: 750 13px/1.35 "DM Sans", Arial, sans-serif; overflow-wrap: anywhere; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-appraisal { align-items: baseline; color: #64747c; display: flex; gap: 5px; margin-top: 4px; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-appraisal-label { color: #738188; font: 650 10px/1.3 "DM Sans", Arial, sans-serif; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-appraisal > strong { color: #26373f; font: 800 15px/1.2 "DM Sans", Arial, sans-serif; letter-spacing: .01em; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-appraisal.is-missing { color: #77848a; font: 500 11px/1.35 "DM Sans", Arial, sans-serif; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-identity { display: grid; gap: 2px; min-width: 0; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-applicant { color: #34434b; font: 750 13px/1.35 "DM Sans", Arial, sans-serif; min-width: 0; overflow-wrap: anywhere; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-owner { color: #6f7c82; display: block; font: 500 12px/1.35 "DM Sans", Arial, sans-serif; min-width: 0; overflow-wrap: anywhere; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-owner-label { color: #52626a; font-weight: 700; }
+body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-address { color: #52616a; font: 500 12px/1.4 "DM Sans", Arial, sans-serif; min-width: 0; overflow-wrap: anywhere; }
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-status,
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-payment { align-items: center; border-radius: 20px; display: inline-flex; font: 700 9px/1.25 "DM Sans", Arial, sans-serif; gap: 5px; justify-content: center; min-height: 24px; padding: 5px 8px; text-align: center; }
 body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-status { background: #edf1f2; color: #617078; }
@@ -427,12 +433,21 @@ body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-pagination but
 @media (max-width: 1180px) {
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-dashboard { grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-row { grid-template-columns: minmax(110px, .95fr) minmax(125px, 1.2fr) minmax(78px, .65fr) minmax(82px, .72fr) minmax(98px, .88fr) auto; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-row { grid-template-columns: minmax(115px, .95fr) minmax(155px, 1.2fr) minmax(160px, 1.35fr) minmax(78px, .65fr) minmax(98px, .88fr) auto; }
 }
 @media (max-width: 920px) {
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-dashboard { grid-template-columns: minmax(0, 1fr); }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-performance { min-height: 260px; }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-gauge-row { justify-content: flex-start; }
+}
+@media (max-width: 980px) {
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-row { gap: 7px 10px; grid-template-columns: minmax(0, 1fr) auto; padding: 9px; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-folio { grid-column: 1; grid-row: 1; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-status { grid-column: 2; grid-row: 1; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-identity { grid-column: 1; grid-row: 2; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-payment { grid-column: 2; grid-row: 2; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-address { grid-column: 1; grid-row: 3; font-size: 11px; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-actions { grid-column: 2; grid-row: 3; }
 }
 @media (max-width: 680px) {
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-topbar { align-items: flex-start; flex-direction: column; gap: 10px; }
@@ -457,9 +472,9 @@ body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-pagination but
   }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-folio { grid-column: 1; grid-row: 1; }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-status { grid-column: 2; grid-row: 1; }
-  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-applicant { grid-column: 1; grid-row: 2; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-identity { grid-column: 1; grid-row: 2; }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-payment { grid-column: 2; grid-row: 2; }
-  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-date { grid-column: 1; grid-row: 3; font-size: 9px; }
+  body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-address { grid-column: 1; grid-row: 3; font-size: 11px; }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-request-actions { grid-column: 2; grid-row: 3; }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-results-head { align-items: flex-start; flex-direction: column; gap: 3px; }
   body.cp6-redesign #appShell.cp6-approved-ui #inicioView .cp6-home-pagination { justify-content: flex-start; }
