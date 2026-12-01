@@ -1,0 +1,287 @@
+/* CP6 — Portal externo tipo bandeja. Scoped para no afectar el escritorio administrativo. */
+#loginScreen.applicant-dashboard-active {
+  min-height: 100vh;
+  background: #f2f4f6;
+  color: #293238;
+}
+#loginScreen.applicant-dashboard-active.login-screen { display: block !important; grid-template-columns: none !important; width: 100vw !important; }
+#loginScreen.applicant-dashboard-active .public-entry-panel,
+#loginScreen.applicant-dashboard-active .public-entry-content,
+#loginScreen.applicant-dashboard-active #applicantHomePanel {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  background-image: none;
+}
+#loginScreen.applicant-dashboard-active.login-screen > .public-entry-panel { display: block !important; grid-column: auto !important; grid-row: auto !important; width: 100vw !important; min-height: 100vh; padding: 0 !important; }
+#loginScreen.applicant-dashboard-active #applicantHomePanel { display: block !important; min-height: 100vh; }
+#loginScreen.applicant-dashboard-active #applicantHomePanel::before { display: none; }
+#loginScreen.applicant-dashboard-active ~ #appShell { display: none !important; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-app {
+  --cp6-graphite: #343c42;
+  --cp6-graphite-deep: #2a3136;
+  --cp6-text: #293238;
+  --cp6-muted: #718087;
+  --cp6-line: #dce2e5;
+  --cp6-surface: #fff;
+  --cp6-soft: #f5f7f8;
+  width: 100%;
+  min-height: 100vh;
+  background: #f2f4f6;
+  font-family: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-app *,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-app *::before,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-app *::after { box-sizing: border-box; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-topbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  padding: 0 28px;
+  color: #f8fafb;
+  background: var(--cp6-graphite);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 3px 14px rgba(26,33,37,.12);
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-brand img { width: 35px; height: 35px; object-fit: contain; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-brand span { display: grid; gap: 2px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-brand strong { color: #fff; font-size: .9rem; font-weight: 700; letter-spacing: .01em; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-brand small { color: #bdc6ca; font-size: .68rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions { position: relative; display: flex; align-items: center; gap: 11px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-session { display: inline-flex; align-items: center; gap: 8px; padding-right: 14px; color: #d5dddf; font-size: .75rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-session i { width: 7px; height: 7px; border-radius: 50%; background: #74b98e; box-shadow: 0 0 0 3px rgba(116,185,142,.13); }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .applicant-notifications-button,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .client-logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0 11px;
+  color: #e5eaec;
+  background: transparent;
+  border: 1px solid rgba(224,231,233,.25);
+  border-radius: 8px;
+  box-shadow: none;
+  font: 600 .76rem/1.1 "Plus Jakarta Sans", Inter, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .applicant-notifications-button { width: 38px; padding: 0; font-size: 1rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .applicant-notifications-button:hover,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .client-logout-button:hover { color: #fff; background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.48); }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .client-logout-button { gap: 8px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .applicant-notifications-button b { display: none !important; }
+#loginScreen.applicant-dashboard-active .applicant-notifications-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 12px);
+  right: 46px;
+  width: min(360px, calc(100vw - 28px));
+  max-height: min(65vh, 520px);
+  overflow: auto;
+  padding: 13px;
+  color: #293238;
+  background: #fff;
+  border: 1px solid #dce2e5;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(30,39,44,.18);
+}
+#loginScreen.applicant-dashboard-active .applicant-notifications-heading { margin: 0 0 8px; padding: 4px 4px 10px; border-bottom: 1px solid #e5e9eb; }
+#loginScreen.applicant-dashboard-active .applicant-notifications-heading strong { color: #303a40; font-size: .88rem; }
+#loginScreen.applicant-dashboard-active .applicant-notification-item { display: flex; width: 100%; gap: 10px; padding: 11px 8px; color: #354148; background: #fff; border: 0; border-bottom: 1px solid #eef1f2; text-align: left; cursor: pointer; }
+#loginScreen.applicant-dashboard-active .applicant-notification-item:hover { background: #f5f7f8; }
+#loginScreen.applicant-dashboard-active .applicant-notification-item strong { display: block; font-size: .78rem; }
+#loginScreen.applicant-dashboard-active .applicant-notification-item small { display: block; margin-top: 4px; color: #77858b; font-size: .7rem; line-height: 1.45; }
+#loginScreen.applicant-dashboard-active .applicant-notification-icon { color: #59656b; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-body { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: calc(100vh - 68px); }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 23px 16px 18px;
+  background: #e9edef;
+  border-right: 1px solid #d8dfe2;
+}
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile { padding: 3px 7px 18px; border-bottom: 1px solid #d5dde0; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-avatar { display: grid; width: 46px; height: 46px; margin-bottom: 12px; place-items: center; color: #f1f4f5; background: #525d63; border-radius: 12px; font-size: 1rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile-label,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav-label,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-section-kicker { display: block; color: #7a878d; font-size: .62rem; font-weight: 800; letter-spacing: .12em; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile h1 { margin: 6px 0 10px; color: #293238; font-size: .95rem; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile p { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; color: #68777e; font-size: .7rem; line-height: 1.4; overflow-wrap: anywhere; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile p i { flex: 0 0 13px; margin-top: 2px; color: #7d8a90; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile button { display: inline-flex; align-items: center; gap: 7px; margin-top: 9px; padding: 7px 9px; color: #3f4b51; background: transparent; border: 1px solid #cbd4d8; border-radius: 7px; font: 700 .7rem/1 "Plus Jakarta Sans", Inter, sans-serif; cursor: pointer; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-profile button:hover { background: #fff; border-color: #aab6bb; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav { display: grid; gap: 4px; margin: 20px 0 15px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav-label { margin: 0 9px 5px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 40px; padding: 0 10px; color: #55636a; background: transparent; border: 0; border-radius: 8px; font: 650 .75rem/1.2 "Plus Jakarta Sans", Inter, sans-serif; text-align: left; cursor: pointer; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button i { width: 17px; color: #718087; font-size: .85rem; text-align: center; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button:hover { color: #2e383d; background: #f5f7f8; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button.is-active { color: #fff; background: #414b51; box-shadow: 0 3px 7px rgba(47,58,64,.11); }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-nav button.is-active i { color: #fff; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-new-request { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 43px; margin-top: 1px; padding: 0 12px; color: #fff; background: #3b454b; border: 1px solid #3b454b; border-radius: 8px; box-shadow: 0 4px 9px rgba(40,50,55,.12); font: 700 .76rem/1 "Plus Jakarta Sans", Inter, sans-serif; cursor: pointer; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-new-request:hover { background: #2d363b; border-color: #2d363b; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar-footer { display: grid; gap: 4px; margin-top: auto; padding: 22px 7px 0; color: #77858b; font-size: .68rem; line-height: 1.4; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar-footer strong { color: #58666d; font-size: .71rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-main { min-width: 0; padding: 28px clamp(18px, 3vw, 42px) 34px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 auto 20px; max-width: 1500px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-heading h2 { margin: 6px 0 5px; color: #263137; font-size: clamp(1.35rem, 2vw, 1.8rem); font-weight: 750; letter-spacing: -.035em; line-height: 1.2; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-heading p { margin: 0; color: #75838a; font-size: .82rem; line-height: 1.45; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-total { display: flex; align-items: baseline; gap: 7px; padding: 10px 13px; color: #39454b; background: #fff; border: 1px solid #dce2e5; border-radius: 9px; white-space: nowrap; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-total span { font-size: 1.12rem; font-weight: 800; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-total small { color: #77858b; font-size: .68rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-toolbar { display: flex; align-items: center; gap: 10px; max-width: 1500px; margin: 0 auto 14px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-search,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-filter { display: flex; align-items: center; gap: 9px; min-height: 43px; color: #7b888e; background: #fff; border: 1px solid #dce2e5; border-radius: 8px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-search { flex: 1 1 auto; padding: 0 12px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-search > i,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-filter > i { flex: 0 0 auto; font-size: .78rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-search input { min-width: 0; width: 100%; padding: 0; color: #303b41; background: transparent; border: 0; outline: 0; box-shadow: none; font: 500 .78rem/1.2 "Plus Jakarta Sans", Inter, sans-serif; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-search input::placeholder { color: #96a1a6; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-filter { flex: 0 0 170px; padding: 0 10px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-filter select { width: 100%; min-width: 0; color: #45525a; background: transparent; border: 0; outline: 0; font: 650 .72rem/1.2 "Plus Jakarta Sans", Inter, sans-serif; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-workspace { max-width: 1500px; margin: 0 auto; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-columns { display: grid; grid-template-columns: minmax(275px, .82fr) minmax(400px, 1.18fr); align-items: start; gap: 15px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-list-pane { min-width: 0; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-request-list { display: grid; gap: 9px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-request-card { display: grid; gap: 9px; width: 100%; min-width: 0; padding: 13px 14px 12px; color: #344047; background: #fff; border: 1px solid #dce2e5; border-left: 3px solid transparent; border-radius: 9px; box-shadow: 0 2px 5px rgba(40,50,55,.025); font: inherit; text-align: left; cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease, background .16s ease, transform .16s ease; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-request-card:hover { border-color: #b8c3c8; box-shadow: 0 6px 15px rgba(40,50,55,.08); transform: translateY(-1px); }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-request-card.is-selected { background: #fbfcfc; border-color: #bac5c9; border-left-color: #465258; box-shadow: 0 5px 14px rgba(40,50,55,.08); }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-card-heading > strong { min-width: 0; color: #303b41; font-size: .81rem; font-weight: 800; overflow-wrap: anywhere; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-status { display: inline-flex; align-items: center; justify-content: center; min-height: 23px; padding: 4px 8px; border: 1px solid transparent; border-radius: 999px; font-size: .62rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-status.is-concluida { color: #327650; background: #e8f4ec; border-color: #cde6d5; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-status.is-proceso { color: #59676e; background: #edf1f3; border-color: #d9e0e3; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-card-owner { display: grid; gap: 3px; min-width: 0; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-card-owner small { color: #849197; font-size: .61rem; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-card-owner strong { color: #465259; font-size: .74rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-card-summary { display: block; color: #738087; font-size: .67rem; line-height: 1.35; overflow-wrap: anywhere; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-card-date { padding-top: 6px; color: #9aa4a9; border-top: 1px solid #eef1f2; font-size: .61rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail { min-width: 0; padding: 19px; background: #fff; border: 1px solid #dce2e5; border-radius: 10px; box-shadow: 0 4px 16px rgba(40,50,55,.045); }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid #e8edef; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-header h3 { margin: 5px 0 0; color: #28343a; font-size: 1.05rem; font-weight: 800; overflow-wrap: anywhere; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-appraisal-number { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 9px; padding: 10px 12px; background: #f6f8f9; border: 1px solid #e6ebed; border-radius: 7px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-appraisal-number span { color: #738087; font-size: .7rem; font-weight: 650; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-appraisal-number strong { color: #333f45; font-size: .78rem; font-weight: 800; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 16px; padding: 8px 0 15px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-fields > div { display: grid; align-content: start; gap: 4px; min-width: 0; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-fields span { color: #869399; font-size: .62rem; font-weight: 750; letter-spacing: .045em; text-transform: uppercase; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-fields strong { color: #3d494f; font-size: .73rem; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-deliverable { margin-top: 11px; padding: 13px; background: #fbfcfc; border: 1px solid #e3e8ea; border-radius: 8px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-deliverable-heading { display: flex; align-items: flex-start; gap: 10px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-deliverable-icon { display: grid; flex: 0 0 33px; width: 33px; height: 33px; place-items: center; color: #59666c; background: #edf1f3; border-radius: 8px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-deliverable-heading h4 { margin: 1px 0 4px; color: #37434a; font-size: .77rem; font-weight: 800; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-deliverable-heading p { margin: 0; color: #79868c; font-size: .67rem; line-height: 1.45; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-final-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 43px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-primary-action,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-secondary-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 10px; border-radius: 7px; font: 750 .66rem/1 "Plus Jakarta Sans", Inter, sans-serif; text-decoration: none; cursor: pointer; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-primary-action { color: #fff; background: #3e494f; border: 1px solid #3e494f; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-primary-action:hover { background: #2d373c; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-secondary-action { color: #445158; background: #fff; border: 1px solid #cbd4d8; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-secondary-action:hover { background: #f3f6f7; border-color: #aebbc0; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-final-unavailable { display: inline-flex; align-items: center; gap: 7px; margin: 12px 0 0 43px; color: #77858b; font-size: .66rem; font-weight: 650; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-list { display: grid; gap: 6px; margin: 12px 0 0 43px; padding: 0; list-style: none; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; background: #fff; border: 1px solid #e4e9eb; border-radius: 7px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-icon { display: grid; flex: 0 0 27px; width: 27px; height: 27px; place-items: center; color: #64727a; background: #f0f3f4; border-radius: 6px; font-size: .7rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-name { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-name strong { color: #455159; font-size: .66rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-name small { color: #88949a; font-size: .58rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-view,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-download { display: grid; flex: 0 0 29px; width: 29px; height: 29px; place-items: center; color: #56636a; background: #fff; border: 1px solid #d9e0e3; border-radius: 6px; font-size: .7rem; text-decoration: none; cursor: pointer; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-view:hover,
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-download:hover { color: #29353b; background: #f3f6f7; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-document-download.is-disabled { color: #bbc4c8; cursor: not-allowed; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-no-document { padding: 3px 0; color: #929da2; font-size: .66rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-empty { display: grid; justify-items: center; gap: 9px; min-height: 220px; padding: 34px 18px; color: #738087; background: #fff; border: 1px dashed #cbd4d8; border-radius: 9px; text-align: center; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-empty-icon { display: grid; width: 44px; height: 44px; place-items: center; color: #637178; background: #edf1f3; border-radius: 12px; font-size: 1rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-empty strong { color: #3b474d; font-size: .82rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-empty span:last-child { max-width: 280px; font-size: .69rem; line-height: 1.45; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-empty { display: grid; min-height: 350px; place-items: center; color: #78858b; text-align: center; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-empty > div { max-width: 270px; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-empty-icon { display: grid; width: 46px; height: 46px; margin: 0 auto 12px; place-items: center; color: #6b787e; background: #edf1f3; border-radius: 13px; font-size: 1.1rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-empty h3 { margin: 0 0 6px; color: #414d53; font-size: .9rem; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-detail-empty p { margin: 0; color: #819096; font-size: .7rem; line-height: 1.5; }
+#loginScreen.applicant-dashboard-active .applicant-table-pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 0; padding: 7px 0; color: #7b888e; font-size: .67rem; }
+#loginScreen.applicant-dashboard-active .applicant-table-pagination > div { display: flex; flex-wrap: wrap; gap: 4px; }
+#loginScreen.applicant-dashboard-active .applicant-table-pagination .table-page-button { display: grid; min-width: 28px; height: 28px; margin: 0; padding: 0 5px; place-items: center; color: #526067; background: #fff; border: 1px solid #d8e0e3; border-radius: 6px; font: 700 .66rem/1 "Plus Jakarta Sans", Inter, sans-serif; cursor: pointer; }
+#loginScreen.applicant-dashboard-active .applicant-table-pagination .table-page-button.is-active { color: #fff; background: #414b51; border-color: #414b51; }
+#loginScreen.applicant-dashboard-active .applicant-table-pagination .table-page-button:disabled { opacity: .45; cursor: default; }
+#loginScreen.applicant-dashboard-active .cp6-mailbox-request-card.is-notification-highlight { outline: 2px solid #9bb1bc; outline-offset: 1px; }
+@media (max-width: 1120px) {
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-body { grid-template-columns: 225px minmax(0, 1fr); }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-main { padding-right: 20px; padding-left: 20px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-columns { grid-template-columns: minmax(250px, .78fr) minmax(350px, 1.22fr); gap: 11px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-detail { padding: 15px; }
+}
+@media (max-width: 860px) {
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-body { grid-template-columns: 1fr; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 15px; padding: 13px 18px; border-right: 0; border-bottom: 1px solid #d8dfe2; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile { display: grid; grid-template-columns: 39px minmax(0,1fr) auto; align-items: center; gap: 0 10px; padding: 0 0 10px; border-bottom: 1px solid #d5dde0; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-avatar { grid-row: span 2; width: 36px; height: 36px; margin: 0; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile-label { grid-column: 2; font-size: .55rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile h1 { grid-column: 2; margin: 2px 0 0; font-size: .77rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile p { display: none; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile button { grid-column: 3; grid-row: 1 / span 2; margin: 0; font-size: .65rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-nav { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-nav-label { display: none; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-nav button { width: auto; min-height: 34px; padding: 0 9px; font-size: .66rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-nav button i { width: auto; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-new-request { grid-column: 2; grid-row: 2; width: auto; min-width: 150px; min-height: 36px; margin: 0; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar-footer { display: none; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-columns { grid-template-columns: minmax(0, 1fr); }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-request-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-detail-empty { min-height: 240px; }
+}
+@media (max-width: 560px) {
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-topbar { min-height: 60px; padding: 0 12px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-brand img { width: 30px; height: 30px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-brand strong { font-size: .76rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-brand small { font-size: .59rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions { gap: 6px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-session { display: none; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .client-logout-button { min-width: 36px; min-height: 36px; padding: 0 8px; font-size: .65rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-top-actions .applicant-notifications-button { min-width: 36px; min-height: 36px; width: 36px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-body { min-height: calc(100vh - 60px); }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-sidebar { grid-template-columns: 1fr; gap: 9px; padding: 10px 12px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile { grid-template-columns: 35px minmax(0,1fr) auto; padding-bottom: 8px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-avatar { width: 32px; height: 32px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile-label { font-size: .5rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile h1 { font-size: .7rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-profile button { padding: 6px 7px; font-size: .59rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-nav button { justify-content: center; gap: 5px; min-height: 34px; padding: 0 5px; font-size: .58rem; text-align: center; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-new-request { grid-column: 1; grid-row: auto; width: 100%; min-height: 36px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-main { padding: 16px 11px 24px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-heading { align-items: flex-start; margin-bottom: 13px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-heading h2 { font-size: 1.22rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-heading p { max-width: 230px; font-size: .7rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-total { gap: 4px; padding: 7px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-total span { font-size: .95rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-total small { font-size: .57rem; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-toolbar { align-items: stretch; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-search { min-height: 40px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-filter { flex: 0 0 auto; min-height: 38px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-request-list { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-request-card { gap: 7px; padding: 11px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-detail { padding: 13px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-detail-fields { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-final-actions,
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-final-unavailable,
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-document-list { margin-left: 0; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-final-actions { flex-direction: column; }
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-primary-action,
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-secondary-action { width: 100%; min-height: 37px; }
+  #loginScreen.applicant-dashboard-active .applicant-notifications-panel { right: 0; }
+  #loginScreen.applicant-dashboard-active .applicant-table-pagination { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loginScreen.applicant-dashboard-active .cp6-mailbox-request-card { transition: none; }
+}
