@@ -403,7 +403,7 @@
   }
   function scopeServiceRequestsForActiveUser(items) {
     const list = Array.isArray(items) ? items : [];
-    return roleFor(activeSessionUser) === "valuador" ? list.filter(assignedToActiveValuator) : list;
+    return roleFor(activeSessionUser) === "valuador" ? list.filter((item) => workspaceUserMatches(item, activeSessionUser)) : list;
   }
   const roleLabel = (role) => ({ admin: "Administrador", editor: "Editor(a)", viewer: "Solo lectura", valuador: "Valuador", auditor: "Auditor" }[role] || "Solo lectura");
   const isAdmin = () => roleFor(activeSessionUser) === "admin";
@@ -455,10 +455,17 @@
 
   function workspaceUserMatches(item, selected = workspaceSelectedUser) {
     if (selected === "__all") return true;
-    const normalized = String(selected || "").trim().toLowerCase();
-    const candidates = [item?.asesor, item?.usuario, item?.valuadorAsignado, item?.valuador, item?.creadoPor, item?.creadoPorNombre, item?.asignadoA, item?.responsable, item?.solicitante?.nombre, item?.solicitante?.correo].map((value) => String(value || "").trim().toLowerCase()).filter(Boolean);
-    const remote = Array.isArray(remoteUsers) ? remoteUsers.find((user) => String(user.name || "").trim().toLowerCase() === normalized) : null;
-    return candidates.includes(normalized) || Boolean(remote?.email && candidates.includes(String(remote.email).toLowerCase()));
+    const normalize = (value) => normalizeUserName(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-MX");
+    const normalized = normalize(selected);
+    const remote = Array.isArray(remoteUsers) ? remoteUsers.find((user) => normalize(user.name) === normalized) : null;
+    const selectedAliases = new Set([normalized, normalize(remote?.email)].filter(Boolean));
+    const matchesUser = (value) => selectedAliases.has(normalize(value));
+    const assignedValue = [item?.valuadorAsignado, item?.asesor, item?.valuador, item?.asesorValuador, item?.datosEspecificos?.valuadorAsignado, item?.datosEspecificos?.asesor, item?.datosEspecificos?.valuador]
+      .map((value) => normalizeUserName(value))
+      .find((value) => value && !["sin asignar", "sin asignacion", "no asignado", "no asignada", "pendiente", "na", "-", "—"].includes(normalize(value)));
+    if (assignedValue) return matchesUser(assignedValue);
+    const legacyCandidates = [item?.asesor, item?.usuario, item?.valuadorAsignado, item?.valuador, item?.creadoPor, item?.creadoPorNombre, item?.asignadoA, item?.responsable, item?.solicitante?.nombre, item?.solicitante?.correo];
+    return legacyCandidates.some(matchesUser);
   }
   function syncWorkspaceUserFilter() {
     const wrap = $("#homeUserFilterWrap");
