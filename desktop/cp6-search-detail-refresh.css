@@ -250,6 +250,40 @@ body.cp6-redesign #appShell.control-shell #buscarView .search-detail-paid-amount
   font-weight: 750;
 }
 
+/* En escritorio, Buscar ocupa el alto disponible; solo la lista desplaza sus filas. */
+@media (min-width: 801px) {
+  body.cp6-redesign #appShell.control-shell > .app-workspace > #buscarView {
+    box-sizing: border-box;
+    height: calc(100vh - 46px);
+    min-height: 430px;
+  }
+  body.cp6-redesign #appShell.control-shell > .app-workspace > #buscarView .search-view-main {
+    height: 100%;
+    min-height: 0;
+  }
+  body.cp6-redesign #appShell.control-shell > .app-workspace > #buscarView .search-view-list-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  body.cp6-redesign #appShell.control-shell > .app-workspace > #buscarView .search-view-detail-panel {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body.cp6-redesign #appShell.control-shell > .app-workspace > #buscarView .search-record-list {
+    flex: 1 1 auto;
+    max-height: none;
+    min-height: 0;
+  }
+}
+@media (max-width: 800px) {
+  body.cp6-redesign #appShell.control-shell #buscarView .search-record-list {
+    max-height: 380px;
+    min-height: 200px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap,
   body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap::after,

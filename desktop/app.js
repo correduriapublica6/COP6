@@ -1508,19 +1508,12 @@
       renderSearchField("Fecha de pago", paid && selectedRecord.fechaPago ? formatDate(selectedRecord.fechaPago) : "—"),
       renderSearchField("Pago entregado a", paid ? selectedRecord.pagoEntregadoA : "—"),
     ];
-    const requestId = linkedRequest?.id == null ? "" : String(linkedRequest.id);
-    const canOpenLinkedRequest = Boolean(requestId && canViewRequests());
-    const requestAction = canOpenLinkedRequest
-      ? `<button class="search-detail-view" type="button" data-search-view-request="${escapeHtml(requestId)}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Ver solicitud</button>`
-      : selectedRecord ? `<button class="search-detail-view" type="button" data-search-view-record="${escapeHtml(selectedRecord.id)}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Ver detalle</button>` : "";
-    const editAction = selectedRecord && canEditReception() ? `<button class="search-detail-edit" type="button" data-search-edit-record="${escapeHtml(selectedRecord.id)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Editar avalúo</button>` : "";
     detail.innerHTML = `
       <div class="search-detail-topline"><div class="search-detail-applicant-block"><h3>${escapeHtml(applicant)}</h3><p class="search-detail-contact-line">${escapeHtml(applicantContact)}</p></div><div class="search-detail-identifiers"><span class="search-detail-identifier"><span>Solicitud</span><strong>${escapeHtml(folio)}</strong></span><span class="search-detail-identifier"><span>Avalúo</span><strong>${escapeHtml(appraisalNumber)}</strong></span></div></div>
       ${renderSearchSection("Propietario e inmueble", [renderSearchField("Propietario", proprietor), renderSearchLocationField("Dirección del inmueble", address, "search-detail-field-wide"), renderSearchField("Valor de operación", operationValue != null && operationValue !== "" ? formatCurrency(parseMoney(operationValue)) : "—", "search-detail-operation-value")])}
       ${renderSearchSection("Visita técnica", [renderSearchField("Contacto para visita", visitContact), renderSearchField("Teléfono de visita", visitPhone), renderSearchField("Valuador", appraiser)])}
       ${renderSearchSection("Estatus del trámite", [renderSearchField("Estatus de solicitud", requestStatus, `search-detail-state ${requestStatusClass}`), renderSearchField("Estatus de recepción", deliveryState, `search-detail-state ${deliveryStateClass}`)])}
-      ${renderSearchSection("Entrega y pago", deliveryFields, "search-detail-payment-section")}
-      ${requestAction || editAction ? `<div class="search-detail-actions">${requestAction}${editAction}</div>` : ""}`;
+      ${renderSearchSection("Entrega y pago", deliveryFields, "search-detail-payment-section")}`;
     const selectedId = String(selected.id);
     if (animatedSearchItemId !== selectedId) {
       detail.classList.remove("is-search-detail-entering");
@@ -2546,21 +2539,6 @@
       searchPage = Number(pageButton.dataset.searchPage) || 1;
       selectedSearchItemId = "";
       renderSearchWorkspace();
-    });
-    $("#searchRecordDetail")?.addEventListener("click", (event) => {
-      const requestButton = event.target.closest("[data-search-view-request]");
-      const viewRecordButton = event.target.closest("[data-search-view-record]");
-      const editButton = event.target.closest("[data-search-edit-record]");
-      if (requestButton && canViewRequests()) {
-        const requestId = requestButton.dataset.searchViewRequest || "";
-        const hasRequest = (window.__controlSolicitudes || []).some((request) => String(request.id) === String(requestId));
-        if (hasRequest && window.SolicitudesControl?.openDetail) {
-          switchAppView("solicitudes");
-          window.setTimeout(() => window.SolicitudesControl?.openDetail?.(requestId), 0);
-        }
-      }
-      if (viewRecordButton) { switchAppView("avaluos"); openDialog(viewRecordButton.dataset.searchViewRecord, true); }
-      if (editButton && canEditReception()) { switchAppView("avaluos"); openDialog(editButton.dataset.searchEditRecord); }
     });
     document.addEventListener("click", (event) => {
       if (activeAppView !== "buscar" || !selectedSearchItemId) return;
