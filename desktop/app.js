@@ -32,6 +32,7 @@
   let receptionPage = 1;
   let searchPage = 1;
   let selectedSearchItemId = "";
+  let animatedSearchItemId = "";
   const AVALUOS_PAGE_SIZE = 5;
   const SEARCH_PAGE_SIZE = 7;
   let activeAppView = "avaluos";
@@ -1205,6 +1206,7 @@
     if (view === "usuarios") { setUsersSection("menu"); window.dispatchEvent(new CustomEvent("control-avaluos:users-view")); }
     if (view === "resumen") initialiseReportDates();
     if (view === "buscar") {
+      selectedSearchItemId = "";
       renderSearchWorkspace();
       if (canViewRequests() && window.SolicitudesControl?.renderRequests) {
         Promise.resolve(window.SolicitudesControl.renderRequests()).then(() => {
@@ -1426,6 +1428,9 @@
   function renderSearchField(label, value, className = "") {
     return `<div class="search-detail-field${className ? ` ${className}` : ""}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "—")}</strong></div>`;
   }
+  function renderSearchLocationField(label, value, className = "") {
+    return `<div class="search-detail-field${className ? ` ${className}` : ""}"><span>${escapeHtml(label)}</span><strong class="search-detail-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>${escapeHtml(value || "—")}</span></strong></div>`;
+  }
   function renderSearchSection(title, fields, className = "") {
     return `<section class="search-detail-section${className ? ` ${className}` : ""}"><h4>${escapeHtml(title)}</h4><div class="search-detail-fields">${fields.join("")}</div></section>`;
   }
@@ -1447,7 +1452,7 @@
     const pages = Math.max(1, Math.ceil(filtered.length / SEARCH_PAGE_SIZE));
     searchPage = Math.min(Math.max(1, searchPage), pages);
     const pageItems = filtered.slice((searchPage - 1) * SEARCH_PAGE_SIZE, searchPage * SEARCH_PAGE_SIZE);
-    if (!pageItems.some((item) => String(item.id) === String(selectedSearchItemId))) selectedSearchItemId = pageItems[0]?.id || "";
+    if (selectedSearchItemId && !pageItems.some((item) => String(item.id) === String(selectedSearchItemId))) selectedSearchItemId = "";
     list.innerHTML = pageItems.length ? pageItems.map((item) => {
       const { record, request } = item;
       const specific = request?.datosEspecificos || {};
@@ -1467,7 +1472,9 @@
     if (pagination) pagination.innerHTML = searchPageMarkup(searchPage, filtered.length);
     const selected = filtered.find((item) => String(item.id) === String(selectedSearchItemId));
     if (!selected) {
-      detail.innerHTML = `<div class="search-detail-empty"><span class="search-detail-empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span><h3>${filtered.length ? "Selecciona una solicitud" : "Sin resultados"}</h3><p>${filtered.length ? "Elige un registro de la lista para consultar sus datos." : "Prueba con otro número, solicitud, solicitante o valuador."}</p></div>`;
+      animatedSearchItemId = "";
+      detail.classList.remove("is-search-detail-entering");
+      detail.innerHTML = `<div class="search-detail-empty"><span class="search-detail-empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span><h3>${filtered.length ? "Busca y selecciona un resultado para mostrar sus detalles" : "Sin resultados"}</h3><p>${filtered.length ? "Los datos del avalúo aparecerán aquí." : "Prueba con otro número, solicitud, solicitante o valuador."}</p></div>`;
       return;
     }
     const selectedRecord = selected.record;
@@ -1479,10 +1486,6 @@
     const address = searchRecordAddress(selectedRecord, linkedRequest) || "Sin ubicación registrada";
     const proprietor = searchDisplayValue(linkedRequest?.propietario, specific.propietario, specific.razonSocial, selectedRecord?.propietario, selectedRecord?.razonSocial);
     const applicant = searchDisplayValue(selectedRecord?.solicitante, linkedRequest?.solicitante);
-    const appraisedOn = selectedRecord?.fechaAvaluo ? formatDate(selectedRecord.fechaAvaluo) : "—";
-    const createdOn = selectedRecord?.creadoEn ? formatDate(selectedRecord.creadoEn) : "—";
-    const requestCreatedOn = searchRequestDateValue(linkedRequest, selectedRecord);
-    const requestDate = searchFormattedDate(requestCreatedOn) || "—";
     const paid = Boolean(selectedRecord?.pagado);
     const paymentState = selectedRecord ? paid ? "Pagado" : "No pagado" : "Sin registro de pago";
     const deliveryState = selectedRecord ? selectedRecord.seEntregoA ? "Entregado" : "Pendiente de entrega" : "Aún no registrado en Recepción";
@@ -1490,10 +1493,7 @@
     const requestStatus = linkedRequest ? searchRequestStatus(linkedRequest).label : "Sin solicitud vinculada";
     const requestStatusClass = linkedRequest ? searchRequestStatus(linkedRequest).className : "status-pending";
     const appraiser = searchDisplayValue(selectedRecord?.usuario, selectedRecord?.asesorValuador, selectedRecord?.asesor, linkedRequest?.asesor, linkedRequest?.valuadorAsignado, linkedRequest?.valuador, specific.asesor);
-    const typeOfProperty = searchDisplayValue(selectedRecord?.tipoBien, selectedRecord?.tipo_bien, linkedRequest?.tipoBien, specific.tipoBien, specific.tipo_bien);
-    const appraisalType = searchDisplayValue(selectedRecord?.tipoAvaluo, selectedRecord?.tipo_avaluo, linkedRequest?.tipoAvaluo, specific.tipoAvaluo, specific.tipo_avaluo, specific.tipo_de_avaluo);
     const operationValue = linkedRequest?.valorOperacion ?? linkedRequest?.valor_operacion ?? specific.valorOperacion ?? specific.valor_operacion;
-    const observations = searchDisplayValue(selectedRecord?.observacion, linkedRequest?.observaciones, specific.observaciones);
     const applicantPhoneValue = searchDisplayValue(linkedRequest?.solicitante?.telefono, linkedRequest?.solicitante?.phone, linkedRequest?.telefono, specific.telefono);
     const applicantEmailValue = searchDisplayValue(linkedRequest?.solicitante?.correo, linkedRequest?.solicitante?.email, linkedRequest?.requesterEmail, linkedRequest?.correo, specific.correo);
     const applicantContact = [applicantEmailValue, applicantPhoneValue].filter((value) => value && value !== "—").join(" · ") || "Sin datos de contacto registrados";
@@ -1503,7 +1503,7 @@
       renderSearchField("Entregado a", selectedRecord?.seEntregoA || "—", ""),
       renderSearchField("Fecha de entrega", selectedRecord?.seEntregoA ? deliveryDateLabel(selectedRecord) : "—", ""),
       renderSearchField("Estatus de pago", paymentState, paid ? "search-detail-payment-paid" : "search-detail-payment-unpaid"),
-      renderSearchField("Cantidad pagada", paid ? formatCurrency(parseMoney(selectedRecord.montoPagado)) : "—"),
+      renderSearchField("Cantidad pagada", paid ? formatCurrency(parseMoney(selectedRecord.montoPagado)) : "—", paid ? "search-detail-paid-amount" : ""),
       renderSearchField("Método de pago", paid ? selectedRecord.metodoPago : "—"),
       renderSearchField("Fecha de pago", paid && selectedRecord.fechaPago ? formatDate(selectedRecord.fechaPago) : "—"),
       renderSearchField("Pago entregado a", paid ? selectedRecord.pagoEntregadoA : "—"),
@@ -1516,12 +1516,20 @@
     const editAction = selectedRecord && canEditReception() ? `<button class="search-detail-edit" type="button" data-search-edit-record="${escapeHtml(selectedRecord.id)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Editar avalúo</button>` : "";
     detail.innerHTML = `
       <div class="search-detail-topline"><div class="search-detail-applicant-block"><h3>${escapeHtml(applicant)}</h3><p class="search-detail-contact-line">${escapeHtml(applicantContact)}</p></div><div class="search-detail-identifiers"><span class="search-detail-identifier"><span>Solicitud</span><strong>${escapeHtml(folio)}</strong></span><span class="search-detail-identifier"><span>Avalúo</span><strong>${escapeHtml(appraisalNumber)}</strong></span></div></div>
-      ${renderSearchSection("Propietario e inmueble", [renderSearchField("Propietario", proprietor), renderSearchField("Dirección del inmueble", address, "search-detail-field-wide"), renderSearchField("Valor de operación", operationValue != null && operationValue !== "" ? formatCurrency(parseMoney(operationValue)) : "—")])}
+      ${renderSearchSection("Propietario e inmueble", [renderSearchField("Propietario", proprietor), renderSearchLocationField("Dirección del inmueble", address, "search-detail-field-wide"), renderSearchField("Valor de operación", operationValue != null && operationValue !== "" ? formatCurrency(parseMoney(operationValue)) : "—", "search-detail-operation-value")])}
       ${renderSearchSection("Visita técnica", [renderSearchField("Contacto para visita", visitContact), renderSearchField("Teléfono de visita", visitPhone), renderSearchField("Valuador", appraiser)])}
       ${renderSearchSection("Estatus del trámite", [renderSearchField("Estatus de solicitud", requestStatus, `search-detail-state ${requestStatusClass}`), renderSearchField("Estatus de recepción", deliveryState, `search-detail-state ${deliveryStateClass}`)])}
       ${renderSearchSection("Entrega y pago", deliveryFields, "search-detail-payment-section")}
-      ${renderSearchSection("Datos adicionales del avalúo", [renderSearchField("Tipo de bien", typeOfProperty), renderSearchField("Tipo de avalúo", appraisalType), renderSearchField("Fecha de solicitud", requestDate), renderSearchField("Fecha de recepción", appraisedOn), renderSearchField("Fecha de registro", createdOn), renderSearchField("Honorarios", selectedRecord && selectedRecord.valorAvaluo != null && selectedRecord.valorAvaluo !== "" ? formatCurrency(parseMoney(selectedRecord.valorAvaluo)) : "—"), renderSearchField("Observaciones", observations, "search-detail-field-wide")])}
       ${requestAction || editAction ? `<div class="search-detail-actions">${requestAction}${editAction}</div>` : ""}`;
+    const selectedId = String(selected.id);
+    if (animatedSearchItemId !== selectedId) {
+      detail.classList.remove("is-search-detail-entering");
+      void detail.offsetWidth;
+      detail.classList.add("is-search-detail-entering");
+      animatedSearchItemId = selectedId;
+    } else {
+      detail.classList.remove("is-search-detail-entering");
+    }
   }
   function bindRecordActions() {
     $$('[data-edit]').forEach((button) => button?.addEventListener("click", () => openDialog(button.dataset.edit)));
@@ -2553,6 +2561,13 @@
       }
       if (viewRecordButton) { switchAppView("avaluos"); openDialog(viewRecordButton.dataset.searchViewRecord, true); }
       if (editButton && canEditReception()) { switchAppView("avaluos"); openDialog(editButton.dataset.searchEditRecord); }
+    });
+    document.addEventListener("click", (event) => {
+      if (activeAppView !== "buscar" || !selectedSearchItemId) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target || target.closest("[data-search-select], [data-search-page]")) return;
+      selectedSearchItemId = "";
+      renderSearchWorkspace();
     });
   $$("[data-view]").forEach((button) => button?.addEventListener("click", () => { operationalView = button.dataset.view; $$("[data-view]").forEach((item) => item.classList.toggle("is-active", item === button)); render(); }));
   $$("[data-app-view]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); if (button.dataset.appView === "mensajeria") { window.dispatchEvent(new CustomEvent("control-avaluos:open-messaging-popup")); return; } switchAppView(button.dataset.appView); }));

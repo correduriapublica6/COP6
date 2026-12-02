@@ -166,3 +166,100 @@ body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap:fo
   }
   body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap:focus-within > i { transform: none !important; }
 }
+
+/* Buscar: estado vacío al entrar y selección explícita antes de consultar el detalle. */
+body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap {
+  overflow: hidden;
+  position: relative;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap::after {
+  background: #2b3138;
+  border-radius: 2px;
+  bottom: 0;
+  content: "";
+  height: 2px;
+  left: 12px;
+  pointer-events: none;
+  position: absolute;
+  right: 12px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .35s cubic-bezier(.22,.72,.25,1);
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap:focus-within::after { transform: scaleX(1); }
+
+/* Mensaje de orientación y detalles en cascada, con movimiento contenido. */
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-empty {
+  animation: cp6SearchPromptEnter .28s cubic-bezier(.22,.72,.25,1) both;
+}
+@keyframes cp6SearchPromptEnter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering {
+  animation: cp6SearchDetailReveal .48s cubic-bezier(.22,.72,.25,1) both;
+  clip-path: inset(0 0 100% 0);
+}
+@keyframes cp6SearchDetailReveal {
+  from { clip-path: inset(0 0 100% 0); opacity: .94; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-topline,
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-section,
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-actions {
+  animation: cp6SearchDetailStep .27s cubic-bezier(.22,.72,.25,1) both;
+}
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-topline { animation-delay: .04s; }
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-section:nth-of-type(1) { animation-delay: .10s; }
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-section:nth-of-type(2) { animation-delay: .19s; }
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-section:nth-of-type(3) { animation-delay: .28s; }
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-section:nth-of-type(4) { animation-delay: .37s; }
+body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-actions { animation-delay: .43s; }
+@keyframes cp6SearchDetailStep {
+  from { opacity: 0; transform: translateX(7px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Icono de ubicación e importes destacados según la propuesta aprobada. */
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-fields strong.search-detail-location {
+  align-items: flex-start;
+  display: flex !important;
+  gap: 7px;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-location > svg {
+  color: #697983;
+  fill: none;
+  flex: 0 0 auto;
+  height: 15px;
+  margin-top: 2px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  width: 15px;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-location > span {
+  color: #34434b;
+  display: inline;
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+}
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-operation-value > strong,
+body.cp6-redesign #appShell.control-shell #buscarView .search-detail-paid-amount > strong {
+  color: #32764f;
+  font-weight: 750;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap,
+  body.cp6-redesign #appShell.control-shell #buscarView .search-view-input-wrap::after,
+  body.cp6-redesign #appShell.control-shell #buscarView .search-detail-empty,
+  body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering,
+  body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-topline,
+  body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-section,
+  body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering .search-detail-actions {
+    animation: none !important;
+    transition: none !important;
+  }
+  body.cp6-redesign #appShell.control-shell #buscarView #searchRecordDetail.is-search-detail-entering { clip-path: none; }
+}
