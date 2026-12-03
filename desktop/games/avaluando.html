@@ -302,12 +302,360 @@
             background-color: #15803d;
         }
     </style>
-<style>.cp6-session-badge{position:fixed;top:10px;left:14px;z-index:9999;padding:5px 10px;border:1px solid rgba(59,130,246,.55);border-radius:999px;background:rgba(15,23,42,.86);color:#dbeafe;font:500 11px Segoe UI,sans-serif;pointer-events:none}</style></head>
+<style>.cp6-session-badge{position:fixed;top:10px;left:14px;z-index:9999;padding:5px 10px;border:1px solid rgba(59,130,246,.55);border-radius:999px;background:rgba(15,23,42,.86);color:#dbeafe;font:500 11px Segoe UI,sans-serif;pointer-events:none}</style><style id="avaluando-visual-proposal">
+/* Propuesta visual aislada de Avaluando. Conserva el DOM, las clases y los scripts del juego original. */
+body.cp6-integrated-game {
+  --av-canvas: #f2f4f6;
+  --av-surface: #ffffff;
+  --av-ink: #293746;
+  --av-ink-soft: #425363;
+  --av-muted: #697786;
+  --av-line: #dfe5eb;
+  --av-green: #337858;
+  --av-yellow: #a98028;
+  --av-gray: #6b7784;
+  display: block !important;
+  min-height: 100vh;
+  padding: 22px clamp(14px, 3vw, 38px) 34px !important;
+  background: var(--av-canvas) !important;
+  color: #273341 !important;
+}
+body.cp6-integrated-game .proposal-ribbon {
+  width: min(960px, 100%);
+  margin: 0 auto 15px;
+  padding: 8px 12px;
+  border: 1px solid #d9e0e7;
+  border-radius: 8px;
+  background: #edf1f4;
+  color: #526274;
+  font-size: 11px;
+  text-align: left;
+}
+body.cp6-integrated-game .proposal-ribbon strong { color: #35485a; }
+body.cp6-integrated-game > header {
+  position: relative;
+  width: min(960px, 100%);
+  margin: 0 auto 18px !important;
+  padding: 0 3px;
+  text-align: left !important;
+}
+body.cp6-integrated-game > header::before {
+  display: block;
+  margin-bottom: 3px;
+  color: #69798a;
+  content: "RETO DE TÉRMINOS PERICIALES";
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+body.cp6-integrated-game > header h1 {
+  margin: 0;
+  color: var(--av-ink) !important;
+  font-size: clamp(25px, 3vw, 34px) !important;
+  font-weight: 720;
+  letter-spacing: -.04em;
+}
+body.cp6-integrated-game > header::after {
+  display: block;
+  margin-top: 5px;
+  color: #637182;
+  content: "Pon a prueba tus conocimientos de avalúos, derecho y construcción.";
+  font-size: 13px;
+}
+body.cp6-integrated-game .cp6-session-badge {
+  top: 16px !important;
+  right: max(16px, calc((100vw - 960px) / 2)) !important;
+  left: auto !important;
+  padding: 5px 10px !important;
+  border: 1px solid #d9e0e7 !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 7px rgba(32, 46, 59, .06);
+  color: #526274 !important;
+  font: 600 10px/1.2 Inter, "Segoe UI", sans-serif !important;
+}
+body.cp6-integrated-game #start-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, .82fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 11px 28px;
+  width: min(960px, 100%) !important;
+  max-width: 960px !important;
+  margin: 0 auto !important;
+  padding: clamp(20px, 3vw, 30px) !important;
+  border: 1px solid var(--av-line) !important;
+  border-radius: 15px !important;
+  background: var(--av-surface) !important;
+  box-shadow: 0 5px 18px rgba(31, 45, 59, .055) !important;
+  text-align: left !important;
+}
+body.cp6-integrated-game #start-screen h2 {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  margin: 0 !important;
+  color: var(--av-ink) !important;
+  font-size: 21px !important;
+  letter-spacing: -.025em;
+}
+body.cp6-integrated-game #start-screen .instructions-list {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0 !important;
+  color: var(--av-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+body.cp6-integrated-game #start-screen .instructions-list b { color: #364657; }
+body.cp6-integrated-game #start-screen .color-legend {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: stretch;
+  justify-content: center;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 17px !important;
+  border: 1px solid #e5e9ed;
+  border-radius: 11px !important;
+  background: #f7f8f9 !important;
+}
+body.cp6-integrated-game #start-screen .legend-item {
+  align-items: flex-start !important;
+  gap: 10px !important;
+  color: #5d6a78;
+  font-size: 11px !important;
+  line-height: 1.45;
+}
+body.cp6-integrated-game #start-screen .legend-item b { color: #344455; }
+body.cp6-integrated-game #start-screen .legend-tile {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px;
+  border-radius: 7px !important;
+  font-size: 12px !important;
+}
+body.cp6-integrated-game #start-screen .legend-tile.green { background: var(--av-green) !important; }
+body.cp6-integrated-game #start-screen .legend-tile.yellow { background: var(--av-yellow) !important; }
+body.cp6-integrated-game #start-screen .legend-tile.gray { background: var(--av-gray) !important; }
+body.cp6-integrated-game #start-btn {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: start;
+  width: auto !important;
+  min-width: 240px;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 20px !important;
+  border: 1px solid var(--av-ink) !important;
+  border-radius: 8px !important;
+  background: var(--av-ink) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+body.cp6-integrated-game #start-btn:hover {
+  background: #1f2b37 !important;
+  box-shadow: 0 5px 13px rgba(34, 48, 62, .15) !important;
+  transform: translateY(-1px);
+}
+body.cp6-integrated-game #game-section {
+  display: none;
+  width: min(960px, 100%) !important;
+  max-width: 960px;
+  margin: 0 auto;
+}
+body.cp6-integrated-game #game-section[style*="flex"] {
+  display: grid !important;
+  grid-template-columns: minmax(330px, 1fr) minmax(315px, .9fr);
+  grid-template-areas: "hint hint" "board keyboard" "message keyboard" "restart keyboard";
+  align-items: start;
+  gap: 13px 25px;
+}
+body.cp6-integrated-game .hint-box {
+  grid-area: hint;
+  max-width: none !important;
+  margin: 0 0 3px !important;
+  padding: 15px 18px !important;
+  border: 1px solid var(--av-line) !important;
+  border-left: 4px solid #657b91 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 8px rgba(30, 45, 62, .035) !important;
+  text-align: left !important;
+}
+body.cp6-integrated-game .hint-title {
+  margin-bottom: 5px !important;
+  color: #657b91 !important;
+  font-size: 10px !important;
+  letter-spacing: .09em !important;
+}
+body.cp6-integrated-game .hint-text {
+  color: #354252 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+body.cp6-integrated-game #game-container {
+  grid-area: board;
+  justify-self: center;
+  display: grid !important;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 7px !important;
+  width: max-content;
+  margin: 0 !important;
+  padding: 17px;
+  border: 1px solid #e3e8ec;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 11px rgba(31, 45, 59, .045);
+}
+body.cp6-integrated-game #game-container .row {
+  display: grid !important;
+  grid-template-columns: repeat(5, 56px) !important;
+  gap: 7px !important;
+}
+body.cp6-integrated-game .tile {
+  width: 56px !important;
+  height: 56px !important;
+  border: 1px solid #cfd7de !important;
+  border-radius: 8px !important;
+  background: #fbfcfd !important;
+  color: #293746 !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  transition: border-color .16s ease, background-color .16s ease, transform .16s ease, box-shadow .16s ease !important;
+}
+body.cp6-integrated-game .tile.active-cell {
+  border: 2px solid #465866 !important;
+  box-shadow: 0 0 0 3px rgba(70, 88, 102, .09) !important;
+}
+body.cp6-integrated-game .tile.filled { border-color: #7f8d99 !important; background: #f6f8f9 !important; }
+body.cp6-integrated-game .tile.correct { border-color: var(--av-green) !important; background: var(--av-green) !important; color: #fff !important; }
+body.cp6-integrated-game .tile.present { border-color: var(--av-yellow) !important; background: var(--av-yellow) !important; color: #fff !important; }
+body.cp6-integrated-game .tile.absent { border-color: var(--av-gray) !important; background: var(--av-gray) !important; color: #fff !important; }
+body.cp6-integrated-game .row .tile.correct,
+body.cp6-integrated-game .row .tile.present,
+body.cp6-integrated-game .row .tile.absent { animation: answer-reveal .36s var(--av-ease, cubic-bezier(.22,.72,.25,1)) both; }
+body.cp6-integrated-game .row .tile:nth-child(2).correct,
+body.cp6-integrated-game .row .tile:nth-child(2).present,
+body.cp6-integrated-game .row .tile:nth-child(2).absent { animation-delay: .055s; }
+body.cp6-integrated-game .row .tile:nth-child(3).correct,
+body.cp6-integrated-game .row .tile:nth-child(3).present,
+body.cp6-integrated-game .row .tile:nth-child(3).absent { animation-delay: .11s; }
+body.cp6-integrated-game .row .tile:nth-child(4).correct,
+body.cp6-integrated-game .row .tile:nth-child(4).present,
+body.cp6-integrated-game .row .tile:nth-child(4).absent { animation-delay: .165s; }
+body.cp6-integrated-game .row .tile:nth-child(5).correct,
+body.cp6-integrated-game .row .tile:nth-child(5).present,
+body.cp6-integrated-game .row .tile:nth-child(5).absent { animation-delay: .22s; }
+@keyframes answer-reveal { from { opacity: .25; transform: rotateX(68deg) translateY(4px); } to { opacity: 1; transform: rotateX(0) translateY(0); } }
+body.cp6-integrated-game #keyboard {
+  grid-area: keyboard;
+  align-self: center;
+  max-width: none !important;
+  gap: 8px !important;
+  padding: 15px 12px;
+  border: 1px solid #e3e8ec;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 11px rgba(31, 45, 59, .045);
+}
+body.cp6-integrated-game .keyboard-row { gap: 5px !important; }
+body.cp6-integrated-game .key {
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 2px !important;
+  border: 1px solid #d8dfe5 !important;
+  border-radius: 7px !important;
+  background: #edf1f4 !important;
+  color: #354252 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  transition: transform .13s ease, background-color .15s ease, border-color .15s ease !important;
+}
+body.cp6-integrated-game .key:hover { border-color: #bac5cf !important; background: #e4e9ee !important; }
+body.cp6-integrated-game .key:active { transform: scale(.96); }
+body.cp6-integrated-game .key.action-btn {
+  border-color: var(--av-ink) !important;
+  background: var(--av-ink) !important;
+  color: #fff !important;
+  font-size: 10px !important;
+}
+body.cp6-integrated-game .key.action-btn:hover { border-color: #1f2b37 !important; background: #1f2b37 !important; }
+body.cp6-integrated-game .key.correct { border-color: var(--av-green) !important; background: var(--av-green) !important; color: #fff !important; }
+body.cp6-integrated-game .key.present { border-color: var(--av-yellow) !important; background: var(--av-yellow) !important; color: #fff !important; }
+body.cp6-integrated-game .key.absent { border-color: #7a8792 !important; background: #7a8792 !important; color: #fff !important; }
+body.cp6-integrated-game #message {
+  grid-area: message;
+  align-self: start;
+  margin: 0 !important;
+  color: #526274 !important;
+  font-size: 13px !important;
+  line-height: 1.5;
+}
+body.cp6-integrated-game #restart-btn {
+  grid-area: restart;
+  justify-self: center;
+  min-height: 40px;
+  margin: 0 0 10px !important;
+  padding: 0 18px !important;
+  border: 1px solid #293746 !important;
+  border-radius: 8px !important;
+  background: #293746 !important;
+  color: #fff !important;
+  font-size: 12px !important;
+  transition: background .16s, transform .16s;
+}
+body.cp6-integrated-game #restart-btn:hover { background: #1f2b37 !important; transform: translateY(-1px); }
+body.cp6-integrated-game .shake { animation: shake .4s ease !important; }
+@media (max-width: 760px) {
+  body.cp6-integrated-game { padding: 16px 13px 24px !important; }
+  body.cp6-integrated-game .proposal-ribbon { font-size: 10px; }
+  body.cp6-integrated-game > header { margin-bottom: 14px !important; }
+  body.cp6-integrated-game > header::before { font-size: 9px; }
+  body.cp6-integrated-game > header::after { max-width: 420px; font-size: 12px; }
+  body.cp6-integrated-game .cp6-session-badge { position: fixed !important; top: 8px !important; right: 10px !important; left: auto !important; margin: 0; }
+  body.cp6-integrated-game #start-screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    gap: 12px;
+    padding: 18px !important;
+  }
+  body.cp6-integrated-game #start-screen h2 { grid-column: 1; grid-row: 1; font-size: 19px !important; }
+  body.cp6-integrated-game #start-screen .instructions-list { grid-column: 1; grid-row: 2; font-size: 12px !important; }
+  body.cp6-integrated-game #start-screen .color-legend { grid-column: 1; grid-row: 3; padding: 13px !important; }
+  body.cp6-integrated-game #start-btn { grid-column: 1; grid-row: 4; justify-self: stretch; min-width: 0; width: 100% !important; }
+  body.cp6-integrated-game #game-section[style*="flex"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "hint" "board" "message" "restart" "keyboard";
+    gap: 11px;
+  }
+  body.cp6-integrated-game .hint-box { padding: 12px 14px !important; }
+  body.cp6-integrated-game #game-container { justify-self: center; gap: 6px !important; padding: 12px; }
+  body.cp6-integrated-game #game-container .row { grid-template-columns: repeat(5, clamp(43px, 13vw, 53px)) !important; gap: 6px !important; }
+  body.cp6-integrated-game .tile { width: clamp(43px, 13vw, 53px) !important; height: clamp(43px, 13vw, 53px) !important; font-size: 20px !important; }
+  body.cp6-integrated-game #keyboard { width: 100%; padding: 11px 8px; }
+  body.cp6-integrated-game .key { min-height: 40px; font-size: 11px !important; }
+  body.cp6-integrated-game .key.action-btn { font-size: 9px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.cp6-integrated-game *, body.cp6-integrated-game *::before, body.cp6-integrated-game *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+</style>
+</head>
 <body class="cp6-integrated-game">
 
     <header>
         <h1>Avaluando</h1>
     </header>
+
+
 
     <!-- PANTALLA INICIAL DE INSTRUCCIONES -->
     <div id="start-screen">
@@ -729,4 +1077,4 @@
 </script>
 </body>
 </html>
-    
+

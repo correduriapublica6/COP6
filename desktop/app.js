@@ -999,10 +999,10 @@
     renderGamesStats();
     view.dataset.gamesBound = "true";
     const games = [
-      { card: ".game-card-solitaire", title: "Solitario", source: "games/cp6solitario.html" },
-      { card: ".game-card-sudoku", title: "Sudoku", source: "games/cp6sudoku.html" },
-      { card: ".game-card-mines", title: "Buscaminas", source: "games/cp6buscaminas.html" },
-      { card: ".game-card-avaluando", title: "Avaluando", source: "games/avaluando.html" },
+      { card: ".game-card-solitaire", title: "Solitario", source: "games/cp6solitario.html?v=games-visual-motion-20261202-01" },
+      { card: ".game-card-sudoku", title: "Sudoku", source: "games/cp6sudoku.html?v=games-visual-motion-20261202-01" },
+      { card: ".game-card-mines", title: "Buscaminas", source: "games/cp6buscaminas.html?v=games-visual-motion-20261202-01" },
+      { card: ".game-card-avaluando", title: "Avaluando", source: "games/avaluando.html?v=games-visual-motion-20261202-01" },
       { card: ".game-card-runlogo", title: "Run Logo", source: "games/runlogo.html" },
     ];
     const closeGame = () => { stage.hidden = true; grid.hidden = false; if (heading) heading.hidden = false; if (statsPanel) statsPanel.hidden = false; frame.src = "about:blank"; renderGamesStats(); };

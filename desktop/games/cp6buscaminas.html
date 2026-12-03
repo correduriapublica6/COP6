@@ -317,6 +317,240 @@
             color: #93c5fd;
             font-size: 11px;
         }
+
+
+        /* Propuesta visual CP6: superficie clara, grafito y verde sobrio */
+        :root {
+            --gamer-blue: #527763;
+            --gamer-blue-light: #789582;
+            --cell-size: 36px;
+            --cp6-graphite: #344657;
+            --cp6-green: #527763;
+            --cp6-canvas: #f3f5f6;
+            --cp6-line: #dce3e7;
+        }
+
+        body {
+            padding: 24px;
+            background: var(--cp6-canvas);
+            color: var(--cp6-graphite);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: grid;
+            grid-template-areas: "profile stats controls";
+            grid-template-columns: minmax(175px, 1fr) auto auto;
+            align-items: center;
+            gap: 22px;
+            width: min(100%, 1180px);
+            max-width: 1180px;
+            margin: 0;
+            padding: 13px 17px;
+            color: var(--cp6-graphite);
+            background: #fff;
+            border: 1px solid var(--cp6-line);
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(52, 70, 87, .07);
+            backdrop-filter: none;
+        }
+
+        .user-profile { grid-area: profile; gap: 11px; min-width: 0; }
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            padding: 5px;
+            background: #f4f7f5;
+            border: 1px solid #cddbd1;
+            box-shadow: none;
+        }
+        .user-avatar svg rect { fill: #f4f7f5 !important; stroke: var(--cp6-green) !important; }
+        .user-info h3 { color: var(--cp6-graphite); font-size: 13px; }
+        .user-info p { color: #617568; font-size: 11px; }
+        .stats {
+            grid-area: stats;
+            gap: 16px;
+            color: #526171;
+            font-size: 11px;
+            letter-spacing: .4px;
+        }
+        .stats > span { white-space: nowrap; }
+        .stats span span {
+            color: var(--cp6-graphite);
+            text-shadow: none;
+            font-variant-numeric: tabular-nums;
+        }
+        .controls { grid-area: controls; gap: 9px; }
+        button.btn-new {
+            padding: 9px 14px;
+            border: 1px solid #456a54;
+            border-radius: 8px;
+            background: var(--cp6-green);
+            color: #fff;
+            font-size: 11px;
+            box-shadow: 0 2px 5px rgba(52, 70, 87, .12);
+        }
+        button.btn-new:hover { background: #436752; box-shadow: 0 4px 10px rgba(52, 70, 87, .16); }
+        button:focus-visible, input:focus-visible {
+            outline: 3px solid #a3b8a9;
+            outline-offset: 2px;
+        }
+        .icon-group { gap: 7px; }
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--cp6-line);
+            border-radius: 9px;
+            color: var(--cp6-graphite);
+            background: #f8faf9;
+            font-size: 17px;
+        }
+        .icon-btn:hover {
+            color: var(--cp6-graphite);
+            border-color: #9db2a3;
+            background: #edf3ef;
+            transform: none;
+        }
+        .settings-menu {
+            top: calc(100% + 8px);
+            right: 0;
+            width: max-content;
+            max-width: calc(100vw - 32px);
+            padding: 16px 18px;
+            color: var(--cp6-graphite);
+            background: #fff;
+            border: 1px solid var(--cp6-line);
+            box-shadow: 0 12px 28px rgba(52, 70, 87, .16);
+        }
+        .settings-section h4 { color: var(--cp6-green); border-bottom-color: #e7ece8; }
+        .difficulty-options label { color: #526171; }
+        .difficulty-options label:hover { color: var(--cp6-graphite); }
+        .difficulty-options input { accent-color: var(--cp6-green); }
+
+        .board-container {
+            display: block;
+            width: max-content;
+            max-width: calc(100vw - 48px);
+            margin-top: 22px;
+            padding: 13px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #d2dce1;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 9px 26px rgba(52, 70, 87, .09);
+            scrollbar-color: #9eb0a4 #eef2f0;
+            scrollbar-width: thin;
+        }
+        .board-container::-webkit-scrollbar { height: 9px; }
+        .board-container::-webkit-scrollbar-track { background: #eef2f0; border-radius: 8px; }
+        .board-container::-webkit-scrollbar-thumb { background: #9eb0a4; border: 2px solid #eef2f0; border-radius: 8px; }
+        .minefield { gap: 4px; width: max-content; }
+        .cell {
+            border: 1px solid #cbd5dc;
+            border-radius: 5px;
+            background: #e5ebef;
+            color: var(--cp6-graphite);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 1px 2px rgba(52,70,87,.07);
+            font-size: 15px;
+            padding: 2px;
+        }
+        .cell:hover { background: #d5e0e5; }
+        .cell.revealed {
+            border-color: #e7ecef;
+            background: #fff;
+            box-shadow: inset 0 1px 2px rgba(52,70,87,.06);
+        }
+        .cell.mine {
+            border-color: #91a99a;
+            background: #eef3ef;
+            box-shadow: inset 0 1px 3px rgba(52,70,87,.12);
+        }
+        .logo-icon-cell svg rect { fill: #eff4f0 !important; stroke: #527763 !important; }
+        /* Paleta diferenciada y de buen contraste sobre casillas blancas */
+        .cell[data-val="1"] { color: #1559a5; }
+        .cell[data-val="2"] { color: #23733e; }
+        .cell[data-val="3"] { color: #bd3434; }
+        .cell[data-val="4"] { color: #7137a2; }
+        .cell[data-val="5"] { color: #866300; }
+        .cell[data-val="6"] { color: #087a75; }
+        .cell[data-val="7"] { color: #a52f69; }
+        .cell[data-val="8"] { color: #475569; }
+
+        .game-note {
+            width: min(100%, 820px);
+            margin: 14px 0 0;
+            padding: 13px 16px;
+            border: 1px solid #e0e7e3;
+            border-left: 3px solid var(--cp6-green);
+            border-radius: 9px;
+            background: #fff;
+            color: #526171;
+            box-shadow: 0 3px 12px rgba(52,70,87,.04);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+        .game-note .note-label {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--cp6-graphite);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .game-note p { margin: 0; }
+        .game-note p + p { margin-top: 3px; }
+        .game-note strong { color: #405b49; }
+        #message-modal {
+            color: var(--cp6-graphite);
+            background: #fff;
+            border: 1px solid #d2dce1;
+            box-shadow: 0 16px 45px rgba(52,70,87,.22);
+        }
+        #message-modal h2 { color: var(--cp6-green); text-shadow: none; }
+        .reward-badge { color: #456a54; background: #eef4ef; border-color: #a7bcae; }
+        #modal-text { color: #526171 !important; }
+
+        @media (max-width: 600px) {
+            body { padding: 14px 12px 28px; }
+            header {
+                grid-template-areas: "profile controls" "stats stats";
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 11px 9px;
+                padding: 12px;
+                border-radius: 12px;
+            }
+            .user-profile { gap: 8px; }
+            .user-avatar { width: 38px; height: 38px; }
+            .user-info h3 { font-size: 12px; }
+            .user-info p { font-size: 10px; }
+            .controls { gap: 7px; }
+            button.btn-new { padding: 8px 10px; font-size: 10px; }
+            .icon-btn { width: 36px; height: 36px; }
+            .stats { justify-content: space-between; gap: 9px; font-size: 10px; }
+            .settings-menu { top: calc(100% + 6px); right: 0; padding: 13px 14px; }
+            .difficulty-options label { font-size: 12px; }
+            .board-container {
+                max-width: calc(100vw - 24px);
+                margin-top: 17px;
+                padding: 9px;
+                border-radius: 11px;
+            }
+            .minefield { gap: 3px; }
+            .cell { font-size: 14px; }
+            .game-note { margin-top: 11px; padding: 11px 12px; font-size: 11px; }
+            #message-modal { width: min(320px, calc(100vw - 32px)); padding: 24px 20px; }
+        }
+        @media (max-width: 440px) {
+            :root { --cell-size: 32px; }
+        }
+        @media (max-width: 350px) {
+            :root { --cell-size: 28px; }
+            .stats { font-size: 9px; }
+        }
+
     </style>
 </head>
 <body>
