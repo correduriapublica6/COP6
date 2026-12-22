@@ -15,7 +15,7 @@
   let requestsLoadKey = "";
   let requestsLoadSequence = 0;
   let requestsPage = 1;
-  const REQUESTS_PAGE_SIZE = 7;
+  const REQUESTS_PAGE_SIZE = 9;
   let editingRequestId = "";
   let applicantSession = null;
   let archivosSeleccionados = [];
@@ -27,9 +27,6 @@
   const APPLICANT_REQUESTS_PAGE_SIZE = 5;
   let applicantNotifications = [];
   let applicantHighlightRequestId = "";
-  let applicantSelectedRequestId = "";
-  let applicantFullDetailOpen = false;
-  let applicantRequestFetchSequence = 0;
   const APPLICANT_APP_VERSION_KEY = "app_version";
   const REQUEST_DRAFT_KEY = "control-avaluos.public-request-draft.v1";
   let requestDraftTimer = null;
@@ -343,7 +340,7 @@
     const select = $("#publicRequestAdvisor");
     if (!select) return;
     let names = valuadores();
-    try { const state = await api("/state"); window.__controlRemoteUsers = state.users || []; names = [...new Set((state.users || []).filter((user) => user.role === "valuador").map((user) => user.name).concat(names))].sort((a, b) => (/juan manuel barrera mart[ií]nez/i.test(a) ? 0 : 1) - (/juan manuel barrera mart[ií]nez/i.test(b) ? 0 : 1) || a.localeCompare(b, "es")); } catch {}
+    try { const state = await api("/state"); window.__controlRemoteUsers = state.users || []; names = [...new Set((state.users || []).filter((user) => ["admin", "auditor", "valuador"].includes(String(user.role || "").toLowerCase())).map((user) => user.name).concat(names))].sort((a, b) => (/juan manuel barrera mart[ií]nez/i.test(a) ? 0 : 1) - (/juan manuel barrera mart[ií]nez/i.test(b) ? 0 : 1) || a.localeCompare(b, "es")); } catch {}
     const phones = { "Manuel Alejandro Barrera Rivera": "5513092858", "Erik Galvan": "8717279489" };
     select.innerHTML = `<option value="">Selecciona un valuador</option>${names.map((name) => { const phone = phones[name] ? ` · Tel. ${phones[name]}` : ""; return `<option value="${escapeHtml(name)}">${escapeHtml(name + phone)}</option>`; }).join("")}`;
   }
@@ -632,8 +629,10 @@
   function requestStatusClass(status) { return String(status || "recibida").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-"); }
   function requestDate(value) { const date = value ? new Date(value) : null; return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }) : "Sin fecha"; }
   function applicantRequestStatusGroup(status) {
-    const normalized = String(status || "").trim().toLowerCase();
-    return ["concluida", "concluido"].includes(normalized) ? "concluida" : "proceso";
+    const normalized = String(status || "recibida").toLowerCase();
+    if (normalized === "concluida") return "concluida";
+    if (["recibida", "recibido"].includes(normalized)) return "recibida";
+    return "proceso";
   }
   function applicantRequestOwner(item) {
     return item.propietario || item.datosEspecificos?.propietario || item.datosEspecificos?.razonSocial || item.solicitante?.nombre || "No especificado";
@@ -642,26 +641,21 @@
     return item.tipoBien || item.datosEspecificos?.tipoBien || item.datosEspecificos?.tipoBienSolicitado || item.modalidad || item.datosEspecificos?.modalidadInmueble || "No especificado";
   }
   function applicantRequestAppraisalType(item) {
-    return item.tipoAvaluo || item.tipo_avaluo || item.datosEspecificos?.tipoAvaluo || item.datosEspecificos?.tipo_avaluo || item.datosEspecificos?.objetoAvaluo || item.datosEspecificos?.objeto_avaluo || item.modalidad || item.datosEspecificos?.modalidadInmueble || "No especificado";
+    return item.modalidad || item.datosEspecificos?.modalidadInmueble || item.datosEspecificos?.tipoAvaluo || item.tipoAvaluo || "No especificado";
   }
   function applicantPdfUrl(item) {
     return apiResourceUrl(item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url || "");
   }
   function applicantRequestStatusGroup(status) {
-    const normalized = String(status || "").trim().toLowerCase();
-    return ["concluida", "concluido"].includes(normalized) ? "concluida" : "proceso";
+    const normalized = String(status || "recibida").toLowerCase();
+    if (normalized === "concluida") return "concluida";
+    if (["recibida", "recibido"].includes(normalized)) return "recibida";
+    return "proceso";
   }
   function applicantRequestOwner(item) { return item.propietario || item.datosEspecificos?.propietario || item.datosEspecificos?.razonSocial || item.solicitante?.nombre || "No especificado"; }
   function applicantRequestAssetType(item) { return item.tipoBien || item.datosEspecificos?.tipoBien || item.datosEspecificos?.tipoBienSolicitado || item.modalidad || item.datosEspecificos?.modalidadInmueble || "No especificado"; }
-  function applicantRequestAppraisalType(item) { return item.tipoAvaluo || item.tipo_avaluo || item.datosEspecificos?.tipoAvaluo || item.datosEspecificos?.tipo_avaluo || item.datosEspecificos?.objetoAvaluo || item.datosEspecificos?.objeto_avaluo || item.modalidad || item.datosEspecificos?.modalidadInmueble || "No especificado"; }
+  function applicantRequestAppraisalType(item) { return item.modalidad || item.datosEspecificos?.modalidadInmueble || item.datosEspecificos?.tipoAvaluo || item.tipoAvaluo || "No especificado"; }
   function applicantPdfUrl(item) { return apiResourceUrl(item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url || ""); }
-  function applicantPdfDownloadUrl(item) {
-    const source = item.archivoFinal?.webContentLink || item.archivoFinal?.downloadUrl || item.finalPdfDownloadUrl || item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url || "";
-    const resolved = apiResourceUrl(source);
-    if (!resolved || resolved.startsWith("data:")) return resolved;
-    if (!/\/api\/files\/[^/?#]+(?:[?#]|$)/i.test(resolved)) return resolved;
-    return `${resolved}${resolved.includes("?") ? "&" : "?"}download=1`;
-  }
   function renderApplicantNotifications() {
     const list = $("#applicantNotificationsList");
     const count = $("#applicantNotificationsCount");
@@ -679,12 +673,6 @@
         if (item.url_destino === "app://refresh") { const version = item.mensaje.match(/app_version:([^\)]+)/)?.[1] || ""; if (version) localStorage.setItem(APPLICANT_APP_VERSION_KEY, version); const url = new URL(window.location.href); url.searchParams.set("v", version || String(Date.now())); window.location.replace(url.toString()); return; }
         if (item.tipo === "cambio_estatus" && item.url_destino?.startsWith("solicitud:")) {
           applicantHighlightRequestId = item.url_destino.slice("solicitud:".length);
-          applicantSelectedRequestId = applicantHighlightRequestId;
-          applicantRequestsPage = 1;
-          const searchInput = $("#applicantRequestSearchInput");
-          const statusFilter = $("#applicantRequestStatusFilter");
-          if (searchInput) searchInput.value = "";
-          if (statusFilter) statusFilter.value = "";
           $("#applicantNotificationsPanel").hidden = true;
           $("#applicantNotificationsButton")?.setAttribute("aria-expanded", "false");
           filterApplicantRequests();
@@ -727,10 +715,7 @@
   }
   function applicantRequestLocation(item) {
     const specific = item?.datosEspecificos || {};
-    const direct = item?.contactoVisita?.direccion || item?.direccion || specific.direccionVisita || specific.direccion_visita || "";
-    if (direct) return direct;
-    const addressParts = [specific.calle || specific.direccion_calle, specific.numeroExterior || specific.numero || specific.direccion_numero, specific.colonia || specific.direccion_colonia, specific.municipio || specific.municipio_visita, specific.estado || specific.estado_visita].filter(Boolean);
-    return addressParts.length ? addressParts.join(", ") : "Sin ubicación registrada";
+    return item?.contactoVisita?.direccion || item?.direccion || specific.direccionVisita || specific.direccion_visita || "Sin ubicación registrada";
   }
   function requestMoneyValue(value) {
     const raw = String(value ?? "").replace(/[^0-9.-]/g, "");
@@ -743,7 +728,7 @@
   }
   function applicantOwnRequestsTable(list) {
     if (!list.length) return `<div class="client-empty-state"><div class="client-empty-icon">＋</div><h4>Aún no tienes solicitudes</h4><p>Inicia tu primer trámite y consulta aquí todo su avance.</p></div>`;
-    return `<div class="cp6-request-card-grid cp6-client-request-cards">${list.map((item) => { const concluded=applicantRequestStatusGroup(item.estado)==="concluida"; const pdf=concluded ? applicantPdfUrl(item) : ""; const status=concluded ? "Concluida" : "En proceso"; const asset=applicantRequestAssetType(item); const appraisal=applicantRequestAppraisalType(item); const pdfAction=pdf ? `<a class="cp6-card-download" href="${escapeHtml(pdf)}" target="_blank" rel="noopener" download title="Descargar expediente final" aria-label="Descargar expediente final">↓</a>` : `<span class="cp6-card-download is-disabled" title="${concluded ? "Expediente final aún no disponible" : "Disponible al concluir"}">—</span>`; return `<article class="cp6-request-card${applicantHighlightRequestId === item.id ? " is-notification-highlight" : ""}" data-applicant-request-row="${escapeHtml(item.id)}"><div class="cp6-request-card-top"><div><strong class="cp6-request-folio">${escapeHtml(item.folio || item.numeroSolicitud || item.id || "Pendiente")}</strong><span class="cp6-request-date">${escapeHtml(requestDate(item.creadoEn || item.createdAt))}</span><span class="cp6-request-meta">${escapeHtml(asset)} · ${escapeHtml(appraisal)}</span></div><span class="client-status-badge client-status-${concluded ? "concluida" : "proceso"}">${status}</span></div><div class="cp6-request-card-field"><span>Propietario</span><strong>${escapeHtml(applicantRequestOwner(item))}</strong></div><div class="cp6-request-card-field cp6-request-location"><span>Ubicación</span><strong><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escapeHtml(applicantRequestLocation(item))}</strong></div><div class="cp6-request-card-field cp6-request-operation"><span>Valor de operación</span><strong>${requestMoneyValue(applicantRequestOperationValue(item))}</strong></div><div class="cp6-request-card-actions"><button type="button" class="client-table-view-button cp6-card-detail-button" data-request-detail="${escapeHtml(item.id)}">Ver detalles</button>${pdfAction}</div></article>`; }).join("")}</div>`;
+    return `<div class="cp6-request-card-grid cp6-client-request-cards">${list.map((item) => { const pdf=applicantPdfUrl(item); const status=String(item.estado || "Recibida"); const asset=applicantRequestAssetType(item); const appraisal=applicantRequestAppraisalType(item); const pdfAction=pdf ? `<a class="cp6-card-download" href="${escapeHtml(pdf)}" target="_blank" rel="noopener" download title="Descargar avalúo final" aria-label="Descargar avalúo final">↓</a>` : `<span class="cp6-card-download is-disabled" title="Avalúo en proceso">—</span>`; return `<article class="cp6-request-card${applicantHighlightRequestId === item.id ? " is-notification-highlight" : ""}" data-applicant-request-row="${escapeHtml(item.id)}"><div class="cp6-request-card-top"><div><strong class="cp6-request-folio">${escapeHtml(item.folio || "Pendiente")}</strong><span class="cp6-request-date">${escapeHtml(requestDate(item.creadoEn || item.createdAt))}</span><span class="cp6-request-meta">${escapeHtml(asset)} · ${escapeHtml(appraisal)}</span></div><span class="client-status-badge client-status-${requestStatusClass(item.estado)}">${escapeHtml(status)}</span></div><div class="cp6-request-card-field"><span>Propietario</span><strong>${escapeHtml(applicantRequestOwner(item))}</strong></div><div class="cp6-request-card-field cp6-request-location"><span>Ubicación</span><strong><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escapeHtml(applicantRequestLocation(item))}</strong></div><div class="cp6-request-card-field cp6-request-operation"><span>Valor de operación</span><strong>${requestMoneyValue(applicantRequestOperationValue(item))}</strong></div><div class="cp6-request-card-actions"><button type="button" class="client-table-view-button cp6-card-detail-button" data-request-detail="${escapeHtml(item.id)}">Ver detalles</button>${pdfAction}</div></article>`; }).join("")}</div>`;
   }
   function applicantRequestsPagination(page, total) {
     const pages = Math.max(1, Math.ceil(total / APPLICANT_REQUESTS_PAGE_SIZE));
@@ -753,129 +738,30 @@
     const buttons = Array.from({ length: pages }, (_, index) => { const number = index + 1; return `<button type="button" class="table-page-button${number === current ? " is-active" : ""}" data-applicant-page="${number}" aria-current="${number === current ? "page" : "false"}">${number}</button>`; }).join("");
     return `<nav class="table-pagination applicant-table-pagination" aria-label="Paginación de mis solicitudes"><span>Mostrando ${first}-${last} de ${total}</span><div><button type="button" class="table-page-button" data-applicant-page="${current - 1}" ${current === 1 ? "disabled" : ""} aria-label="Página anterior">‹</button>${buttons}<button type="button" class="table-page-button" data-applicant-page="${current + 1}" ${current === pages ? "disabled" : ""} aria-label="Página siguiente">›</button></div></nav>`;
   }
-  function applicantInboxRequestList(list, selectedId) {
-    if (!list.length) {
-      const searching = Boolean(String($("#applicantRequestSearchInput")?.value || "").trim());
-      return `<div class="cp6-mailbox-empty"><span class="cp6-mailbox-empty-icon" aria-hidden="true"><i class="fa-regular fa-folder-open"></i></span><strong>${searching ? "Sin coincidencias" : "Aún no tienes solicitudes"}</strong><span>${searching ? "Prueba con otro número, propietario o inmueble." : "Cuando envíes una solicitud, aparecerá aquí."}</span></div>`;
-    }
-    return `<div class="cp6-mailbox-request-list">${list.map((item) => {
-      const status = applicantRequestStatusGroup(item.estado);
-      const requestId = item.folio || item.numeroSolicitud || item.requestNumber || item.id || "Solicitud";
-      const summary = [applicantRequestAppraisalType(item), applicantRequestAssetType(item)].filter((value) => value && value !== "No especificado").join(" · ") || "Datos del trámite";
-      return `<button type="button" class="cp6-mailbox-request-card${selectedId === item.id ? " is-selected" : ""}${applicantHighlightRequestId === item.id ? " is-notification-highlight" : ""}" data-applicant-select-request="${escapeHtml(item.id)}" data-applicant-request-row="${escapeHtml(item.id)}" aria-pressed="${selectedId === item.id}"><span class="cp6-mailbox-card-heading"><strong>${escapeHtml(requestId)}</strong><span class="cp6-mailbox-status is-${status}">${status === "concluida" ? "Concluida" : "En proceso"}</span></span><span class="cp6-mailbox-card-owner"><small>Propietario</small><strong>${escapeHtml(applicantRequestOwner(item))}</strong></span><span class="cp6-mailbox-card-summary">${escapeHtml(summary)}</span><span class="cp6-mailbox-card-date">${escapeHtml(requestDate(item.creadoEn || item.createdAt))}</span></button>`;
-    }).join("")}</div>`;
-  }
-  function applicantAnnexFileUrl(item, file, download = false) {
-    const files = Array.isArray(item?.archivos) ? item.archivos : [];
-    let index = files.indexOf(file);
-    if (index < 0) {
-      const key = String(file?.url || file?.storageName || file?.name || "").trim();
-      if (key) index = files.findIndex((candidate) => String(candidate?.url || candidate?.storageName || candidate?.name || "").trim() === key);
-    }
-    const source = file?.url || safeFileData(file);
-    if (String(source || "").startsWith("data:")) return source;
-    if (index >= 0) return requestFileUrl(item, index, download);
-    return apiResourceUrl(source);
-  }
-  function applicantInboxRequestDetail(item, fullPage = false) {
-    if (!item) return `<section class="cp6-mailbox-detail cp6-mailbox-detail-empty" aria-label="Detalle de solicitud"><div><span class="cp6-mailbox-detail-empty-icon" aria-hidden="true"><i class="fa-regular fa-envelope-open"></i></span><h3>Selecciona una solicitud</h3><p>Elige una tarjeta para consultar sus datos y documentos.</p></div></section>`;
-    const specific = item.datosEspecificos && typeof item.datosEspecificos === "object" ? item.datosEspecificos : {};
-    const visit = item.contactoVisita && typeof item.contactoVisita === "object" ? item.contactoVisita : {};
-    const status = applicantRequestStatusGroup(item.estado);
-    const concluded = status === "concluida";
-    const finalPdf = concluded ? applicantPdfUrl(item) : "";
-    const finalPdfDownload = concluded ? applicantPdfDownloadUrl(item) : "";
-    const owner = applicantRequestOwner(item);
-    const address = applicantRequestLocation(item);
-    const asset = applicantRequestAssetType(item);
-    const valuator = item.asesor || item.valuadorAsignado || item.valuador || specific.asesor || specific.valuador || "Sin asignar";
-    const visitName = visit.nombre || visit.name || item.contactoVisitaNombre || specific.contactoVisitaNombre || specific.contacto_visita || "No especificado";
-    const visitPhone = visit.telefono || visit.phone || item.contactoVisitaTelefono || specific.contactoVisitaTelefono || specific.telefono_visita || "No registrado";
-    const appraisalNumber = item.numeroAvaluo || item.numero_avaluo || "Por asignar";
-    const operationValue = applicantRequestOperationValue(item);
-    const annexes = annexFilesFor(item);
-    const annexMarkup = annexes.length ? annexes.map((file, index) => {
-      const name = file.name || `Anexo ${index + 1}`;
-      const url = applicantAnnexFileUrl(item, file, true);
-      return `<li class="cp6-mailbox-document"><span class="cp6-mailbox-document-icon" aria-hidden="true"><i class="fa-solid fa-paperclip"></i></span><span class="cp6-mailbox-document-name"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(file.type || "Documento complementario")}</small></span><button type="button" class="cp6-mailbox-document-view" data-applicant-view-annex="${index}" aria-label="Ver ${escapeHtml(name)}" title="Ver anexo"><i class="fa-regular fa-eye"></i></button>${url ? `<a class="cp6-mailbox-document-download" href="${escapeHtml(url)}" download="${escapeHtml(name)}" target="_blank" rel="noopener" aria-label="Descargar ${escapeHtml(name)}" title="Descargar anexo"><i class="fa-solid fa-download"></i></a>` : `<span class="cp6-mailbox-document-download is-disabled" aria-hidden="true"><i class="fa-solid fa-download"></i></span>`}</li>`;
-    }).join("") : `<li class="cp6-mailbox-no-document">Aún no se ha adjuntado un anexo.</li>`;
-    const finalMessage = concluded
-      ? (finalPdf ? "La solicitud está concluida. El expediente final ya se puede consultar y descargar." : "La solicitud está concluida. El expediente final aún está pendiente de adjuntarse.")
-      : "La solicitud está en proceso. El expediente final estará disponible cuando concluya el trámite.";
-    const finalActions = finalPdf
-      ? `<div class="cp6-mailbox-final-actions"><button type="button" class="cp6-mailbox-primary-action" data-applicant-view-final><i class="fa-regular fa-eye"></i> Ver expediente final</button><a class="cp6-mailbox-secondary-action" href="${escapeHtml(finalPdfDownload || finalPdf)}" target="_blank" rel="noopener" download="Expediente-final-${escapeHtml(item.folio || item.numeroSolicitud || "solicitud")}.pdf"><i class="fa-solid fa-download"></i> Descargar expediente final</a></div>`
-      : `<span class="cp6-mailbox-final-unavailable"><i class="fa-solid fa-lock" aria-hidden="true"></i>${concluded ? "Expediente final pendiente de carga" : "Disponible al concluir"}</span>`;
-    const requestNumber = item.folio || item.numeroSolicitud || item.requestNumber || "Solicitud";
-    const openFullDetail = fullPage ? "" : `<div class="cp6-mailbox-open-full-wrap"><button class="cp6-mailbox-open-full" type="button" data-applicant-open-full-detail><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Ver detalle completo</button></div>`;
-    return `<section class="cp6-mailbox-detail${fullPage ? " cp6-mailbox-detail-full-page" : ""}" aria-label="Detalle de solicitud"><div class="cp6-mailbox-detail-header"><div><span class="cp6-mailbox-section-kicker">DETALLE DE LA SOLICITUD</span><h3>${escapeHtml(requestNumber)}</h3><small class="cp6-mailbox-request-date">Fecha de solicitud · ${escapeHtml(requestDate(item.creadoEn || item.createdAt))}</small></div><span class="cp6-mailbox-status is-${status}">${concluded ? "Concluida" : "En proceso"}</span></div><div class="cp6-mailbox-appraisal-number"><span>Número de avalúo</span><strong>${escapeHtml(appraisalNumber)}</strong></div><div class="cp6-mailbox-detail-fields"><div><span>Tipo de bien</span><strong>${escapeHtml(asset)}</strong></div><div><span>Valor de operación</span><strong class="cp6-mailbox-operation-value">${requestMoneyValue(operationValue)}</strong></div><div class="cp6-mailbox-visit-contact"><span>Contacto para visita</span><strong>${escapeHtml(visitName)} · ${escapeHtml(visitPhone)}</strong></div><div><span>Propietario</span><strong>${escapeHtml(owner)}</strong></div><div><span>Valuador</span><strong>${escapeHtml(valuator)}</strong></div><div class="is-full"><span>Dirección del inmueble</span><strong>${escapeHtml(address)}</strong></div></div><section class="cp6-mailbox-deliverable cp6-mailbox-final"><div class="cp6-mailbox-deliverable-heading"><span class="cp6-mailbox-deliverable-icon"><i class="fa-regular fa-file-pdf"></i></span><div><h4>Avalúo final</h4><p>${escapeHtml(finalMessage)}</p></div></div>${finalActions}</section><section class="cp6-mailbox-deliverable cp6-mailbox-annex"><div class="cp6-mailbox-deliverable-heading"><span class="cp6-mailbox-deliverable-icon"><i class="fa-solid fa-paperclip"></i></span><div><h4>Anexo</h4><p>${annexes.length ? `${annexes.length} documento${annexes.length === 1 ? "" : "s"} complementario${annexes.length === 1 ? "" : "s"}.` : "Documentos complementarios de la solicitud."}</p></div></div><ul class="cp6-mailbox-document-list">${annexMarkup}</ul></section>${openFullDetail}</section>`;
-  }
   function filterApplicantRequests(resetPage = false) {
     if (resetPage) applicantRequestsPage = 1;
-    const query = String($("#applicantRequestSearchInput")?.value || "").trim().toLocaleLowerCase("es-MX");
-    const normalizedQuery = query.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const status = $("#applicantRequestStatusFilter")?.value || "";
-    const visible = applicantRequestsCache.filter((item) => {
-      const searchText = [item.folio, item.numeroSolicitud, item.requestNumber, item.numeroAvaluo, applicantRequestOwner(item), applicantRequestLocation(item), applicantRequestAssetType(item), applicantRequestAppraisalType(item), item.tipoBien, item.tipoAvaluo].join(" ").toLocaleLowerCase("es-MX").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      return (!normalizedQuery || searchText.includes(normalizedQuery)) && (!status || applicantRequestStatusGroup(item.estado) === status);
-    });
+    const query=String($("#applicantRequestSearchInput")?.value || "").trim().toLowerCase(); const status=$("#applicantRequestStatusFilter")?.value || "";
+    const visible=applicantRequestsCache.filter((item) => { const owner=applicantRequestOwner(item).toLowerCase(); const folio=String(item.folio || "").toLowerCase(); const asset=applicantRequestAssetType(item).toLowerCase(); const appraisal=applicantRequestAppraisalType(item).toLowerCase(); return (!query || folio.includes(query) || owner.includes(query) || asset.includes(query) || appraisal.includes(query)) && (!status || applicantRequestStatusGroup(item.estado) === status); });
     const pages = Math.max(1, Math.ceil(visible.length / APPLICANT_REQUESTS_PAGE_SIZE));
     applicantRequestsPage = Math.min(Math.max(1, applicantRequestsPage), pages);
     const pageItems = visible.slice((applicantRequestsPage - 1) * APPLICANT_REQUESTS_PAGE_SIZE, applicantRequestsPage * APPLICANT_REQUESTS_PAGE_SIZE);
-    const table = $("#applicantHomeRequestsTable");
+    const table=$("#applicantHomeRequestsTable");
     if (!table) return;
-    if (!pageItems.some((item) => item.id === applicantSelectedRequestId)) applicantSelectedRequestId = pageItems[0]?.id || "";
-    const selected = pageItems.find((item) => item.id === applicantSelectedRequestId) || null;
-    const fullDetail = Boolean(applicantFullDetailOpen && selected);
-    if (!selected) applicantFullDetailOpen = false;
-    $("#applicantHomePanel")?.classList.toggle("applicant-detail-open", fullDetail);
-    table.innerHTML = fullDetail
-      ? `<section class="cp6-mailbox-full-detail-page" aria-label="Detalle completo de solicitud"><div class="cp6-mailbox-full-detail-toolbar"><button class="cp6-mailbox-back-to-list" type="button" data-applicant-back-to-list><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a mis solicitudes</button><span>CONSULTA DE SOLICITUD</span></div>${applicantInboxRequestDetail(selected, true)}</section>`
-      : `<div class="cp6-mailbox-columns"><section class="cp6-mailbox-list-pane" aria-label="Lista de solicitudes">${applicantInboxRequestList(pageItems, applicantSelectedRequestId)}</section>${applicantInboxRequestDetail(selected)}</div>${applicantRequestsPagination(applicantRequestsPage, visible.length)}`;
-    document.querySelectorAll("[data-client-quick-filter]").forEach((button) => button.classList.toggle("is-active", (button.dataset.clientQuickFilter || "") === status));
-    table.querySelectorAll("[data-applicant-select-request]").forEach((button) => button?.addEventListener("click", () => { applicantSelectedRequestId = button.dataset.applicantSelectRequest || ""; filterApplicantRequests(); }));
-    table.querySelector("[data-applicant-open-full-detail]")?.addEventListener("click", () => { applicantFullDetailOpen = true; filterApplicantRequests(); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    table.querySelector("[data-applicant-back-to-list]")?.addEventListener("click", () => { applicantFullDetailOpen = false; filterApplicantRequests(); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    table.querySelector("[data-applicant-view-final]")?.addEventListener("click", () => {
-      const pdf = selected && applicantRequestStatusGroup(selected.estado) === "concluida" ? applicantPdfUrl(selected) : "";
-      if (pdf) openResourceViewer(pdf, "Expediente final.pdf", "application/pdf", pdf);
+    table.innerHTML=applicantOwnRequestsTable(pageItems) + applicantRequestsPagination(applicantRequestsPage, visible.length);
+    // La tabla nunca debe mostrar el CTA de nueva solicitud; se conserva únicamente en el sidebar.
+    table.querySelectorAll("button, a").forEach((element) => {
+      if (/solicitar\s+(un\s+)?servicio/i.test(element.textContent || "")) element.remove();
     });
-    table.querySelectorAll("[data-applicant-view-annex]").forEach((button) => button?.addEventListener("click", () => {
-      const file = selected ? annexFilesFor(selected)[Number(button.dataset.applicantViewAnnex)] : null;
-      if (file) openResourceViewer(file.url || safeFileData(file), file.name || "Anexo", file.type || "", applicantAnnexFileUrl(selected, file, true));
-    }));
+    bindRequestDetailButtons(table, pageItems);
+    table.querySelector("#clientEmptyNewRequest")?.addEventListener("click", () => { resetRequestForm(); openDialog(requestDialog); fillAdvisors(); });
     table.querySelectorAll("[data-applicant-page]").forEach((button) => button?.addEventListener("click", () => { if (button.disabled) return; applicantRequestsPage = Number(button.dataset.applicantPage) || 1; filterApplicantRequests(); }));
   }
-  function openApplicantFullDetail(item) {
-    if (!applicantSession || !item?.id) return;
-    const identity = String(applicantSession.id || applicantSession.email || "");
-    const knownIndex = applicantRequestsCache.findIndex((candidate) => String(candidate.id) === String(item.id));
-    if (knownIndex < 0) return;
-    const itemIndex = applicantRequestsCache.findIndex((candidate) => String(candidate.id) === String(item.id));
-    applicantSelectedRequestId = String(item.id);
-    applicantRequestsPage = Math.floor(Math.max(0, itemIndex) / APPLICANT_REQUESTS_PAGE_SIZE) + 1;
-    const search = $("#applicantRequestSearchInput");
-    const status = $("#applicantRequestStatusFilter");
-    if (search) search.value = "";
-    if (status) status.value = "";
-    applicantFullDetailOpen = true;
-    const home = $("#applicantHomePanel");
-    if (home?.dataset.applicantIdentity !== identity || home?.hidden) showApplicantHome();
-    else filterApplicantRequests();
-    if ($("#applicantRequestsDialog")?.open) closeDialog($("#applicantRequestsDialog"));
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+
   function showApplicantHome() {
     const content = $(".public-entry-content");
     const home = $("#applicantHomePanel");
     if (!content || !home || !applicantSession) return;
     const requestsTable = $("#applicantHomeRequestsTable");
-    const applicantIdentity = String(applicantSession.id || applicantSession.email || "");
-    if (home.dataset.applicantIdentity !== applicantIdentity) {
-      home.dataset.applicantIdentity = applicantIdentity;
-      applicantRequestFetchSequence += 1;
-      applicantRequestsCache = []; applicantSelectedRequestId = ""; applicantRequestsPage = 1; applicantFullDetailOpen = false;
-      if (requestsTable) { delete requestsTable.dataset.loaded; requestsTable.innerHTML = '<div class="client-loading-state" role="status"><span class="client-loading-spinner" aria-hidden="true"></span><span>Cargando tus solicitudes…</span></div>'; }
-    }
     if (requestsTable && !requestsTable.dataset.loaded) requestsTable.innerHTML = '<div class="client-loading-state" role="status"><span class="client-loading-spinner" aria-hidden="true"></span><span>Cargando tus solicitudes…</span></div>';
     content.hidden = true;
     home.hidden = false;
@@ -901,16 +787,10 @@
     const content = $(".public-entry-content");
     const home = $("#applicantHomePanel");
     if (content) content.hidden = false;
-    if (home) { home.hidden = true; home.dataset.applicantIdentity = ""; home.classList.remove("applicant-detail-open"); }
-    applicantRequestFetchSequence += 1;
-    applicantFullDetailOpen = false;
+    if (home) home.hidden = true;
     if (applicantRefreshTimer) { window.clearInterval(applicantRefreshTimer); applicantRefreshTimer = null; }
     if (applicantNotificationTimer) { window.clearInterval(applicantNotificationTimer); applicantNotificationTimer = null; }
     applicantNotifications = [];
-    applicantRequestsCache = [];
-    applicantRequestsPage = 1;
-    applicantSelectedRequestId = "";
-    applicantHighlightRequestId = "";
     renderApplicantNotifications();
     $("#loginScreen")?.classList.remove("applicant-dashboard-active");
     $("#loginVisualBrand")?.removeAttribute("hidden");
@@ -920,23 +800,17 @@
   }
   async function renderApplicantHomeRequests() {
     const table = $("#applicantHomeRequestsTable");
-    const session = applicantSession;
-    if (!table || !session) return;
-    const requestSequence = ++applicantRequestFetchSequence;
+    if (!table || !applicantSession) return;
     try {
-      const own = await api(`/mis-solicitudes?email=${encodeURIComponent(session.email)}&usuario_id=${encodeURIComponent(session.id || "")}`);
-      if (requestSequence !== applicantRequestFetchSequence || !applicantSession || String(applicantSession.id || applicantSession.email || "") !== String(session.id || session.email || "")) return;
-      applicantRequestsCache = Array.isArray(own) ? own : [];
-      applicantRequestsPage = Math.min(applicantRequestsPage, Math.max(1, Math.ceil(applicantRequestsCache.length / APPLICANT_REQUESTS_PAGE_SIZE)));
+      const own = await api(`/mis-solicitudes?email=${encodeURIComponent(applicantSession.email)}&usuario_id=${encodeURIComponent(applicantSession.id || "")}`);
+      applicantRequestsCache = own;
+      applicantRequestsPage = Math.min(applicantRequestsPage, Math.max(1, Math.ceil(own.length / APPLICANT_REQUESTS_PAGE_SIZE)));
       table.dataset.loaded = "true";
-      if ($("#applicantTotalRequests")) $("#applicantTotalRequests").textContent = applicantRequestsCache.length;
-      if ($("#applicantActiveRequests")) $("#applicantActiveRequests").textContent = applicantRequestsCache.filter((item) => !["concluida", "cancelada"].includes(String(item.estado || "").toLowerCase())).length;
-      if ($("#applicantCompletedRequests")) $("#applicantCompletedRequests").textContent = applicantRequestsCache.filter((item) => String(item.estado || "").toLowerCase() === "concluida").length;
+      if ($("#applicantTotalRequests")) $("#applicantTotalRequests").textContent = own.length;
+      if ($("#applicantActiveRequests")) $("#applicantActiveRequests").textContent = own.filter((item) => !["concluida", "cancelada"].includes(String(item.estado || "").toLowerCase())).length;
+      if ($("#applicantCompletedRequests")) $("#applicantCompletedRequests").textContent = own.filter((item) => String(item.estado || "").toLowerCase() === "concluida").length;
       filterApplicantRequests();
-    } catch (error) {
-      if (requestSequence !== applicantRequestFetchSequence || !applicantSession || String(applicantSession.id || applicantSession.email || "") !== String(session.id || session.email || "")) return;
-      table.innerHTML = `<p class="request-empty">${escapeHtml(error.message)}</p>`;
-    }
+    } catch (error) { table.innerHTML = `<p class="request-empty">${escapeHtml(error.message)}</p>`; }
   }
   function apiResourceUrl(source) {
     const value = String(source || "");
@@ -1155,17 +1029,10 @@
     setMessage($("#publicRequestMessage"), warnings.length ? `Se abrió la solicitud, pero algunos campos no pudieron precargarse: ${warnings.join(", ")}.` : "");
   }
 
-  function releaseAdminDetailScrollLock() {
-    document.documentElement.classList.remove("cp6-request-detail-scroll-locked");
-    document.body?.classList.remove("cp6-request-detail-scroll-locked");
-  }
-
   function renderRequestDetail(item) {
-    if (applicantSession) { openApplicantFullDetail(item); return; }
     const detail = $("#requestDetailContent");
     const dialog = $("#requestDetailDialog");
     if (!detail || !dialog || !item) return;
-    dialog.onclose = releaseAdminDetailScrollLock;
 
     dialog.classList.add("cp6-request-detail-dialog");
     const files = Array.isArray(item.archivos) ? item.archivos : [];
@@ -1218,24 +1085,25 @@
     const contactName = visitContact.nombre || visitContact.name || item.contactoVisitaNombre || specific.contactoVisitaNombre || specific.contacto_visita || "";
     const visitPhone = visitContact.telefono || visitContact.phone || item.contactoVisitaTelefono || specific.contactoVisitaTelefono || specific.telefono_visita || "";
     const typeBien = item.tipoBien || specific.tipoBien || specific.tipo_bien || "";
+    const typeAppraisal = item.tipoAvaluo || item.tipo_avaluo || specific.tipoAvaluo || specific.tipo_avaluo || specific.tipo_de_avaluo || "";
     const ownerName = item.propietario || specific.propietario || "";
     const propertyAddress = visitContact.direccion || item.direccion || specific.direccionVisita || specific.direccion_visita || "";
     const detailStatus = item.estatus || item.estado || item.status || "Pendiente de avalúo";
 
     const canEditRequestInfo = Boolean(applicantSession || ["admin", "auditor"].includes(activeRole));
     const editMarkup = canEditRequestInfo ? `<button type="button" class="cp6-detail-button cp6-edit-request-button" data-edit-request-info><i class="fa-solid fa-pen-to-square"></i> Editar información</button>` : "";
-    detail.innerHTML = `<div class="cp6-admin-detail-page"><div class="cp6-admin-detail-toolbar"><button class="cp6-admin-detail-back" type="button" data-close-request-detail><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a Solicitudes</button><span>DETALLE COMPLETO</span></div><div class="cp6-real-request-card" data-request-card>
+    detail.innerHTML = `<div class="cp6-real-request-card" data-request-card>
       <div class="cp6-real-detail-topline"></div>
       <div class="cp6-real-detail-header">
         <div class="cp6-real-detail-heading"><div class="cp6-real-title-row"><h2>Solicitud ${readValue(requestNumber)}</h2><span class="cp6-real-status">${readValue(detailStatus)}</span></div><div class="cp6-real-applicant-name">${readValue(currentApplicant.nombre || item.nombre || creatorName)}</div><div class="cp6-real-applicant-email">${readValue(currentApplicant.correo || item.requesterEmail || "Correo no registrado")}</div></div>
-        <div class="cp6-real-header-actions"><span><i class="fa-solid fa-calendar-day"></i> ${escapeHtml(requestDate(item.creadoEn))}</span></div>
+        <div class="cp6-real-header-actions"><span><i class="fa-solid fa-calendar-day"></i> ${escapeHtml(requestDate(item.creadoEn))}</span><button type="button" data-close-request-detail aria-label="Cerrar detalle"><i class="fa-solid fa-xmark"></i></button></div>
       </div>
       <div class="cp6-real-detail-body"><div class="cp6-real-detail-columns">
         <div class="cp6-real-detail-stack">
           <section class="cp6-real-panel cp6-real-general-panel"><div class="cp6-real-panel-head"><h3>Información general</h3>${editMarkup}</div><div class="cp6-real-info-grid">
-            <div><span>Tipo de bien</span><strong>${readValue(typeBien)}</strong></div><div><span>Valor de operación</span><strong class="is-operation-value">${formatOperationValue(valueOperation)}</strong></div>
-            <div class="cp6-real-visit-contact"><span>Contacto para visita</span><strong>${readValue(contactName)} · ${readValue(visitPhone)}</strong></div><div><span>Propietario</span><strong>${readValue(ownerName)}</strong></div>
-            <div class="is-full"><span>Dirección del inmueble</span><strong>${readValue(propertyAddress)}</strong></div>
+            <div><span>Valor de operación</span><strong class="is-operation-value">${formatOperationValue(valueOperation)}</strong></div><div><span>Tipo de bien</span><strong>${readValue(typeBien)}</strong></div>
+            <div><span>Contacto para visita</span><strong>${readValue(contactName)}</strong></div><div><span>Teléfono de visita</span><strong>${readValue(visitPhone)}</strong></div>
+            <div class="is-full"><span>Propietario</span><strong>${readValue(ownerName)}</strong></div><div class="is-full"><span>Dirección del inmueble</span><strong>${readValue(propertyAddress)}</strong></div>
           </div></section>
           <section class="cp6-real-panel cp6-real-management-panel"><div class="cp6-real-panel-head"><h3>Asignación y gestión</h3></div><div class="cp6-real-assigned"><span>Valuador asignado</span><strong>${readValue(item.asesor || specific.asesor || "Sin asignar")}</strong>${["admin", "auditor"].includes(String($("#appShell")?.dataset.role || "")) ? `<button type="button" class="cp6-real-icon-action" data-open-valuator-popup title="Cambiar valuador"><i class="fa-solid fa-pen-to-square"></i></button>` : ""}</div><div class="cp6-real-management-pair"><div><span>Expediente interno</span><strong class="cp6-real-badge is-green">${readValue(appraisalNumber || "Sin asignar")}</strong><button type="button" class="cp6-real-icon-action" data-open-appraisal-popup title="Asignar número de avalúo" aria-label="Asignar número de avalúo"><i class="fa-solid fa-pen-to-square"></i></button></div><div><span>Acceso portal usuario</span><strong class="cp6-real-badge is-blue">${externalName ? readValue(item.asignadoExternoEmail || externalName) : "Sin usuario externo"}</strong><button type="button" class="cp6-real-icon-action" data-open-external-popup title="Asignar usuario externo"><i class="fa-solid fa-pen-to-square"></i></button></div></div></section>
         </div>
@@ -1247,21 +1115,17 @@
       <div class="cp6-submodal cp6-assignment-submodal" data-appraisal-popup hidden><div class="cp6-submodal-card cp6-assignment-card"><div class="cp6-submodal-heading"><span class="cp6-submodal-icon"><i class="fa-solid fa-hashtag"></i></span><div><h3>Asignar número de avalúo</h3><p>Escribe el número de avalúo que corresponde a esta solicitud.</p></div></div><label class="cp6-submodal-label" for="cp6-appraisal-number">Número de avalúo <small>4 dígitos</small></label><input id="cp6-appraisal-number" class="cp6-submodal-number" data-popup-appraisal-number inputmode="numeric" maxlength="4" value="${escapeHtml(appraisalNumber)}" placeholder="0000" /><div class="cp6-submodal-divider"></div><div class="cp6-submodal-actions"><button type="button" class="cp6-submodal-cancel" data-close-submodal>Cancelar</button><button type="button" class="cp6-submodal-confirm" data-accept-appraisal>Guardar número</button></div><p class="cp6-submodal-caption">Este número aparecerá en Expediente interno.</p></div></div>
       <div class="cp6-submodal cp6-assignment-submodal" data-valuator-popup hidden><div class="cp6-submodal-card cp6-assignment-card"><div class="cp6-submodal-heading"><span class="cp6-submodal-icon"><i class="fa-solid fa-user-check"></i></span><div><h3>Cambiar valuador</h3><p>Selecciona el usuario responsable de este avalúo.</p></div></div><label class="cp6-submodal-label" for="cp6-valuator-select">Valuador asignado <small>Usuario administrativo</small></label><select id="cp6-valuator-select" class="cp6-submodal-select" data-popup-valuator><option value="">Selecciona un usuario</option></select><div class="cp6-submodal-divider"></div><div class="cp6-submodal-actions"><button type="button" class="cp6-submodal-cancel" data-close-submodal>Cancelar</button><button type="button" class="cp6-submodal-confirm" data-accept-valuator>Guardar valuador</button></div><p class="cp6-submodal-caption">El cambio se reflejará en Asignación y gestión.</p></div></div>
       <div class="cp6-submodal cp6-assignment-submodal" data-external-popup hidden><div class="cp6-submodal-card cp6-assignment-card cp6-external-assignment-card"><div class="cp6-submodal-heading"><span class="cp6-submodal-icon"><i class="fa-solid fa-user-plus"></i></span><div><h3>Asignar usuario externo</h3><p>Busca y selecciona el usuario que podrá consultar este avalúo.</p></div></div><label class="cp6-submodal-label" for="cp6-external-search">Buscar usuario <small>Nombre, correo o teléfono</small></label><div class="cp6-external-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input id="cp6-external-search" class="cp6-submodal-search" data-popup-external-search placeholder="Escribe para buscar" /></div><div class="cp6-popup-results cp6-external-results" data-popup-external-results></div><div class="cp6-submodal-divider"></div><div class="cp6-submodal-actions"><button type="button" class="cp6-submodal-cancel" data-close-submodal>Cancelar</button><button type="button" class="cp6-submodal-confirm" data-accept-external disabled>Guardar usuario</button></div><p class="cp6-submodal-caption">El usuario podrá consultar el avance y el avalúo final desde su portal.</p></div></div>
-    </div></div>`;
+    </div>`;
     detail.querySelectorAll("h2, h3, h4, button, input").forEach((element) => { element.style.fontFamily = "Plus Jakarta Sans, system-ui, -apple-system, sans-serif"; });
-    if (!dialog.open) { try { dialog.show(); } catch { dialog.setAttribute("open", ""); } }
-    document.documentElement.classList.add("cp6-request-detail-scroll-locked");
-    document.body.classList.add("cp6-request-detail-scroll-locked");
+    openDialog(dialog);
     const closeRequestDetail = (event) => {
       event?.preventDefault?.();
       event?.stopPropagation?.();
       if (dialog.open) dialog.close();
       dialog.removeAttribute("open");
       dialog.classList.remove("client-luxury-detail");
-      releaseAdminDetailScrollLock();
     };
     detail.querySelector("[data-close-request-detail]")?.addEventListener("click", closeRequestDetail);
-    dialog.onkeydown = (event) => { if (event.key === "Escape") closeRequestDetail(event); };
     dialog.addEventListener("cancel", closeRequestDetail, { once: true });
     detail.querySelectorAll("[data-view-file]").forEach((button) => button?.addEventListener("click", () => openFileViewer(item, Number(button.dataset.viewFile))));
     detail.querySelectorAll("[data-delete-file]").forEach((button) => button?.addEventListener("click", async () => {
@@ -1330,7 +1194,7 @@
     dialog.querySelector("[data-open-full-request]")?.addEventListener("click", () => { dialog.close(); renderRequestDetail(item); });
     dialog.addEventListener("cancel", (event) => { event.preventDefault(); dialog.close(); }, { once: true });
   }
-  function bindRequestDetailButtons(container, list) { const isHomeRecent = container?.id === "welcomeRequestsTable"; container.querySelectorAll("[data-request-detail]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); const item = list.find((candidate) => String(candidate.id) === String(button.dataset.requestDetail)); if (!item) return; if (applicantSession) { openApplicantFullDetail(item); return; } if (isHomeRecent) renderHomeQuickDetail(item); else renderRequestDetail(item); })); }
+  function bindRequestDetailButtons(container, list) { const isHomeRecent = container?.id === "welcomeRequestsTable"; container.querySelectorAll("[data-request-detail]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); const item = list.find((candidate) => String(candidate.id) === String(button.dataset.requestDetail)); if (!item) return; if (isHomeRecent) renderHomeQuickDetail(item); else renderRequestDetail(item); })); }
 
   async function submitPublicRequest(event) {
     event.preventDefault();
@@ -1390,8 +1254,7 @@
     const table = $("#applicantRequestsTable");
     if (!table) return;
     const own = await api(`/mis-solicitudes?email=${encodeURIComponent(applicantSession.email)}&usuario_id=${encodeURIComponent(applicantSession.id || "")}`);
-    applicantRequestsCache = Array.isArray(own) ? own : [];
-    table.innerHTML = applicantOwnRequestsTable(applicantRequestsCache);
+    table.innerHTML = applicantOwnRequestsTable(own);
     bindRequestDetailButtons(table, own);
     table.querySelectorAll("[data-edit-own-request]").forEach((button) => button?.addEventListener("click", () => { const item = own.find((candidate) => candidate.id === button.dataset.editOwnRequest); if (item) editOwnRequest(item); }));
     openDialog(applicantRequestsDialog);
@@ -1448,32 +1311,13 @@
 
   function requestRows(list, canManage = false, canViewDetail = true, canDelete = false) {
     if (!list.length) return `<p class="request-empty">No hay solicitudes para mostrar.</p>`;
+    const activeRole = String($("#appShell")?.dataset.role || "");
+    const canUploadFinal = ["admin", "auditor", "valuador"].includes(activeRole);
     const infoIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v6M12 7h.01"></path></svg>`;
+    const uploadIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18h9a4.5 4.5 0 0 0 .7-8.95A5.5 5.5 0 0 0 6.5 10.5 3.5 3.5 0 0 0 7.5 18Z"></path><path d="M12 10v5M9.8 12.2 12 10l2.2 2.2"></path></svg>`;
+    const replaceIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 5v4h4M4 13a8 8 0 0 0 14 4l2-2M20 19v-4h-4"></path></svg>`;
     const deleteIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7l1-3h4l1 3"></path></svg>`;
-    return `<div class="cp6-request-card-grid cp6-admin-request-cards">${list.map((item) => {
-      const specific = item.datosEspecificos || {};
-      const applicant = item.solicitante?.nombre || item.solicitante?.name || item.nombreSolicitante || item.nombre || "No especificado";
-      const owner = item.propietario || specific.propietario || specific.razonSocial || "No especificado";
-      const visitContact = item.contactoVisita && typeof item.contactoVisita === "object" ? item.contactoVisita : {};
-      const contactName = visitContact.nombre || visitContact.name || item.contactoVisitaNombre || specific.contactoVisitaNombre || "No especificado";
-      const visitPhone = visitContact.telefono || visitContact.phone || item.contactoVisitaTelefono || specific.contactoVisitaTelefono || specific.telefono_visita || "No registrado";
-      const address = String(specific.direccionVisita || specific.direccion_visita || visitContact.direccion || item.direccionVisita || item.direccion || "").trim() || "Sin ubicación registrada";
-      const value = item.valorOperacion ?? specific.valorOperacion ?? specific.valor_operacion ?? "";
-      const advisor = item.asesor || item.valuadorAsignado || item.valuador || "Sin asignar";
-      const appraisalNumber = item.numeroAvaluo || "Pendiente";
-      const requestNumber = item.folio || item.numeroSolicitud || item.requestNumber || "Pendiente";
-      const isConcluded = ["concluida", "concluido"].includes(requestStatusClass(item.estado));
-      const actions = `<button type="button" class="request-icon-button request-info-button client-table-view-button cp6-card-detail-button" title="Ver detalle" aria-label="Ver detalle" data-request-detail="${escapeHtml(item.id)}">${infoIcon}<span>Ver detalles</span></button>${canDelete ? `<button type="button" class="request-icon-button request-delete-button cp6-card-icon-action" title="Eliminar" aria-label="Eliminar" data-delete-request="${escapeHtml(item.id)}">${deleteIcon}</button>` : ""}`;
-      return `<article class="cp6-request-card cp6-admin-request-card cp6-solicitudes-inbox-card${isConcluded ? " is-concluded" : ""}">
-        <div class="cp6-solicitudes-cell cp6-solicitudes-reference"><span class="cp6-solicitudes-label">N° de solicitud</span><strong class="cp6-solicitudes-number">${escapeHtml(requestNumber)}</strong><span class="cp6-solicitudes-label">N° de avalúo</span><strong class="cp6-solicitudes-number">${escapeHtml(appraisalNumber)}</strong></div>
-        <div class="cp6-solicitudes-cell cp6-solicitudes-parties"><div class="cp6-solicitudes-party"><span class="cp6-solicitudes-label">Solicitante</span><strong>${escapeHtml(applicant)}</strong></div><div class="cp6-solicitudes-party"><span class="cp6-solicitudes-label">Propietario</span><strong>${escapeHtml(owner)}</strong></div></div>
-        <div class="cp6-solicitudes-cell cp6-solicitudes-location"><span class="cp6-solicitudes-label">Ubicación</span><strong><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${escapeHtml(address)}</strong></div>
-        <div class="cp6-solicitudes-cell"><span class="cp6-solicitudes-label">Contacto para visita</span><strong>${escapeHtml(contactName)}</strong><span class="cp6-solicitudes-secondary">${escapeHtml(visitPhone)}</span></div>
-        <div class="cp6-solicitudes-cell"><span class="cp6-solicitudes-label">Valuador</span><strong>${escapeHtml(advisor)}</strong></div>
-        <div class="cp6-solicitudes-cell cp6-solicitudes-operation"><span class="cp6-solicitudes-label">Valor de operación</span><strong>${requestMoneyValue(value)}</strong></div>
-        <div class="cp6-solicitudes-actions">${actions}</div>
-      </article>`;
-    }).join("")}</div>`;
+    return `<div class="cp6-request-card-grid cp6-admin-request-cards">${list.map((item) => { const finalPdf = item.finalPdfUrl || item.pdfUrl || item.archivoFinal?.url; const specific = item.datosEspecificos || {}; const owner = item.propietario || specific.propietario || specific.razonSocial || item.solicitante?.nombre || item.solicitante?.name || "No especificado"; const address = String(specific.direccionVisita || specific.direccion_visita || item.contactoVisita?.direccion || item.direccionVisita || item.direccion || "").trim() || "Sin ubicación registrada"; const value = item.valorOperacion ?? specific.valorOperacion ?? specific.valor_operacion ?? ""; const status = String(item.estado || "En trámite"); const type = item.tipoBien || specific.tipoBien || specific.tipo_bien || "Solicitud de avalúo"; const advisor = item.asesor || item.valuadorAsignado || "Sin asignar"; const appraisalNumber = String(item.numeroAvaluo || "").trim(); const actions = `<button type="button" class="request-icon-button request-info-button client-table-view-button cp6-card-detail-button" title="Ver detalle" aria-label="Ver detalle" data-request-detail="${escapeHtml(item.id)}">${infoIcon}<span>Ver detalles</span></button>${canUploadFinal ? `<button type="button" class="request-icon-button request-upload-pdf-button cp6-card-upload-action" title="${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}" aria-label="${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}" data-upload-final-row="${escapeHtml(item.id)}">${finalPdf ? replaceIcon : uploadIcon}<span>${finalPdf ? "Actualizar avalúo" : "Subir avalúo"}</span></button>` : ""}${canDelete ? `<button type="button" class="request-icon-button request-delete-button cp6-card-icon-action" title="Eliminar" aria-label="Eliminar" data-delete-request="${escapeHtml(item.id)}">${deleteIcon}</button>` : ""}`; return `<article class="cp6-request-card cp6-admin-request-card${requestStatusClass(item.estado) === "concluida" ? " is-concluded" : ""}"><div class="cp6-request-card-top"><div><strong class="cp6-request-folio">${escapeHtml(item.folio || "Pendiente")}</strong><span class="cp6-request-applicant-name">${escapeHtml(item.solicitante?.nombre || item.solicitante?.name || item.solicitante?.correo || "Solicitante no registrado")}</span><span class="cp6-request-meta">Valuador: ${escapeHtml(advisor)}</span></div><div class="cp6-request-status-stack"><span class="request-status request-status-${requestStatusClass(item.estado)}">${escapeHtml(status)}</span>${appraisalNumber ? `<span class="cp6-request-appraisal-number">Avalúo ${escapeHtml(appraisalNumber)}</span>` : ""}</div></div><div class="cp6-request-card-field"><span>Propietario</span><strong>${escapeHtml(owner)}</strong></div><div class="cp6-request-card-field cp6-request-location"><span>Ubicación</span><strong><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${escapeHtml(address)}</strong></div><div class="cp6-request-card-field cp6-request-operation"><span>Valor de operación</span><strong>${requestMoneyValue(value)}</strong></div><div class="cp6-request-card-actions">${actions}</div></article>`; }).join("")}</div>`;
   }
   function homeRequestRows(list) {
     if (!list.length) return `<p class="request-empty">No hay solicitudes para mostrar.</p>`;
@@ -1605,9 +1449,7 @@
     if (user !== window.ControlAvaluosDesktop?.getActiveUser?.()) return;
     window.dispatchEvent(new CustomEvent("control-avaluos:home-refresh"));
     const visible = requests;
-    panel.hidden = false;
-    if (table.dataset.homeProgressManaged === "true") return;
-    table.innerHTML = homeRequestRows(visible.slice(0, 8)); bindRequestDetailButtons(table, visible.slice(0, 8));
+    panel.hidden = false; table.innerHTML = homeRequestRows(visible.slice(0, 8)); bindRequestDetailButtons(table, visible.slice(0, 8));
     table.querySelectorAll("[data-upload-final-row]").forEach((button) => button?.addEventListener("click", () => { const item = requests.find((request) => request.id === button.dataset.uploadFinalRow); if (item) uploadFinalPdf(item); }));
   }
 
@@ -1702,12 +1544,11 @@
     $("#backRequestsToAvaluosButton")?.addEventListener("click", () => $("[data-app-view=avaluos]")?.click());
     $("#applicantProfileForm")?.addEventListener("submit", saveApplicantProfile);
     $("#applicantHomeNewRequestButton")?.addEventListener("click", () => { clearRequestDraft(); resetRequestForm(); openDialog(requestDialog); fillAdvisors(); bindNewRequestExternalAssignment(); });
-    $("#applicantRequestSearchInput")?.addEventListener("input", () => { applicantFullDetailOpen = false; filterApplicantRequests(true); });
-    $("#applicantRequestStatusFilter")?.addEventListener("change", () => { applicantFullDetailOpen = false; filterApplicantRequests(true); });
+    $("#applicantRequestSearchInput")?.addEventListener("input", () => filterApplicantRequests(true));
+    $("#applicantRequestStatusFilter")?.addEventListener("change", () => filterApplicantRequests(true));
     document.querySelectorAll("[data-client-quick-filter]").forEach((button) => button?.addEventListener("click", () => {
       const value = button.dataset.clientQuickFilter || "";
       const select = $("#applicantRequestStatusFilter");
-      applicantFullDetailOpen = false;
       if (select) select.value = value;
       document.querySelectorAll("[data-client-quick-filter]").forEach((item) => item.classList.toggle("is-active", item === button));
       filterApplicantRequests(true);
@@ -1752,6 +1593,6 @@
     fillNotaries();
     window.addEventListener("control-avaluos:notarias-updated", (event) => { window.__controlNotarias = event.detail || []; fillNotaries(); });
   }
-  window.SolicitudesControl = { renderRequests, renderWelcomeRequests, renderApplicantRequests, openDetail: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) renderRequestDetail(item); }, openHomeDetail: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) renderHomeQuickDetail(item); }, uploadFinal: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) uploadFinalPdf(item); }, open: () => { clearRequestDraft(); resetRequestForm(); openDialog(requestDialog); fillAdvisors(); fillNotaries(); bindNewRequestExternalAssignment(); } };
+  window.SolicitudesControl = { renderRequests, renderWelcomeRequests, renderApplicantRequests, openDetail: (id) => { const item = requests.find((candidate) => String(candidate.id) === String(id)); if (item) renderRequestDetail(item); }, open: () => { clearRequestDraft(); resetRequestForm(); openDialog(requestDialog); fillAdvisors(); fillNotaries(); bindNewRequestExternalAssignment(); } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind); else bind();
 })();
