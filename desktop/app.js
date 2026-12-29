@@ -32,7 +32,6 @@
   let receptionPage = 1;
   let searchPage = 1;
   let selectedSearchItemId = "";
-  let animatedSearchItemId = "";
   const AVALUOS_PAGE_SIZE = 5;
   const SEARCH_PAGE_SIZE = 7;
   let activeAppView = "avaluos";
@@ -40,10 +39,6 @@
   let workspaceSelectedUser = "__all";
   let profileRequestsPage = 1;
   let profileQuickFilter = "";
-  let homeRequestFilter = "todos";
-  let homeRequestsPage = 1;
-  let homeDateFilter = "week";
-  const HOME_REQUESTS_PAGE_SIZE = 5;
   const PROFILE_REQUESTS_PAGE_SIZE = 5;
   let notifications = [];
   let pendingCredentialAuthorization = null;
@@ -215,8 +210,16 @@
     }
     setServerStatus("online");
     if (!response.ok) {
-      let detail = lastError?.message || "No se pudo completar la operación en el servidor.";
-      try { detail = (await response.json()).error || detail; } catch {}
+      const apiUrl = `${API_BASE_URL}${endpoint}`;
+      let detail = lastError?.message || `HTTP ${response.status} al solicitar ${apiUrl}`;
+      try {
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) detail = (await response.json()).error || detail;
+        else {
+          const body = (await response.text()).replace(/\s+/g, " ").trim();
+          if (body) detail = `HTTP ${response.status} en ${apiUrl}: ${body.slice(0, 180)}`;
+        }
+      } catch {}
       if (/tipo de avalúo técnico no es válido/i.test(detail)) {
         detail = "El servidor de Recepción está desactualizado y no reconoce Mobiliario y Bienes Diversos. Reemplaza local-server/server.mjs con la versión actualizada y reinícialo sin borrar la carpeta data.";
       }
@@ -404,7 +407,7 @@
   }
   function scopeServiceRequestsForActiveUser(items) {
     const list = Array.isArray(items) ? items : [];
-    return roleFor(activeSessionUser) === "valuador" ? list.filter((item) => workspaceUserMatches(item, activeSessionUser)) : list;
+    return roleFor(activeSessionUser) === "valuador" ? list.filter(assignedToActiveValuator) : list;
   }
   const roleLabel = (role) => ({ admin: "Administrador", editor: "Editor(a)", viewer: "Solo lectura", valuador: "Valuador", auditor: "Auditor" }[role] || "Solo lectura");
   const isAdmin = () => roleFor(activeSessionUser) === "admin";
@@ -456,21 +459,14 @@
 
   function workspaceUserMatches(item, selected = workspaceSelectedUser) {
     if (selected === "__all") return true;
-    const normalize = (value) => normalizeUserName(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-MX");
-    const normalized = normalize(selected);
-    const remote = Array.isArray(remoteUsers) ? remoteUsers.find((user) => normalize(user.name) === normalized) : null;
-    const selectedAliases = new Set([normalized, normalize(remote?.email)].filter(Boolean));
-    const matchesUser = (value) => selectedAliases.has(normalize(value));
-    const assignedValue = [item?.valuadorAsignado, item?.asesor, item?.valuador, item?.asesorValuador, item?.datosEspecificos?.valuadorAsignado, item?.datosEspecificos?.asesor, item?.datosEspecificos?.valuador]
-      .map((value) => normalizeUserName(value))
-      .find((value) => value && !["sin asignar", "sin asignacion", "no asignado", "no asignada", "pendiente", "na", "-", "—"].includes(normalize(value)));
-    if (assignedValue) return matchesUser(assignedValue);
-    const legacyCandidates = [item?.asesor, item?.usuario, item?.valuadorAsignado, item?.valuador, item?.creadoPor, item?.creadoPorNombre, item?.asignadoA, item?.responsable, item?.solicitante?.nombre, item?.solicitante?.correo];
-    return legacyCandidates.some(matchesUser);
+    const normalized = String(selected || "").trim().toLowerCase();
+    const candidates = [item?.asesor, item?.usuario, item?.valuadorAsignado, item?.valuador, item?.creadoPor, item?.creadoPorNombre, item?.asignadoA, item?.responsable, item?.solicitante?.nombre, item?.solicitante?.correo].map((value) => String(value || "").trim().toLowerCase()).filter(Boolean);
+    const remote = Array.isArray(remoteUsers) ? remoteUsers.find((user) => String(user.name || "").trim().toLowerCase() === normalized) : null;
+    return candidates.includes(normalized) || Boolean(remote?.email && candidates.includes(String(remote.email).toLowerCase()));
   }
   function syncWorkspaceUserFilter() {
-    const wrap = $("#homeUserFilterWrap");
-    const select = $("#homeUserFilter");
+    const wrap = $("#workspaceUserFilterWrap");
+    const select = $("#workspaceUserFilter");
     const admin = roleFor(activeSessionUser) === "admin";
     if (!wrap || !select) return;
     wrap.hidden = !admin;
@@ -649,11 +645,8 @@
     });
   }
   function renderAdminHome() {
-    syncWorkspaceUserFilter();
     const requestsBase = scopeServiceRequestsForActiveUser(Array.isArray(window.__controlSolicitudes) ? window.__controlSolicitudes : []);
-    const selectedUserRequests = roleFor(activeSessionUser) === "admin" ? requestsBase.filter((item) => workspaceUserMatches(item)) : requestsBase;
-    const homeDateRange = homeRequestDateRange();
-    const requests = selectedUserRequests.filter((item) => homeRequestMatchesDate(item, homeDateRange));
+    const requests = roleFor(activeSessionUser) === "admin" ? requestsBase.filter((item) => workspaceUserMatches(item)) : requestsBase;
     const visibleRecordsBase = roleFor(activeSessionUser) === "valuador" ? records.filter(assignedToActiveValuator) : records;
     const visibleTechnicalBase = roleFor(activeSessionUser) === "valuador" ? technicalAppraisals.filter(assignedToActiveValuator) : technicalAppraisals;
     const visibleRecords = roleFor(activeSessionUser) === "admin" ? visibleRecordsBase.filter((item) => workspaceUserMatches(item)) : visibleRecordsBase;
@@ -687,47 +680,17 @@
     }
     renderHomeActions();
   }
-  function homeRequestLocalDate(item) {
-    const raw = String(item?.fechaSolicitud || item?.createdAt || item?.fecha || item?.date || item?.creadoEn || item?.updatedAt || "").trim();
-    const dateOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 12, 0, 0, 0);
-    const date = new Date(raw);
-    return Number.isNaN(date.getTime()) ? null : date;
-  }
-  function homeRequestDateRange() {
-    if (homeDateFilter === "all") return null;
-    if (homeDateFilter === "custom") {
-      const startValue = $("#homeStartDate")?.value || "";
-      const endValue = $("#homeEndDate")?.value || "";
-      return {
-        start: startValue ? new Date(`${startValue}T00:00:00`) : null,
-        end: endValue ? new Date(`${endValue}T23:59:59.999`) : null,
-      };
-    }
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (homeDateFilter === "week") start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-    if (homeDateFilter === "month") start.setDate(1);
-    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    return { start, end };
-  }
-  function homeRequestMatchesDate(item, range) {
-    if (!range) return true;
-    const date = homeRequestLocalDate(item);
-    if (!date) return false;
-    return (!range.start || date >= range.start) && (!range.end || date <= range.end);
-  }
+
   function renderHomeProgress(requests) {
     const baseList = Array.isArray(requests) ? requests : [];
     const completed = baseList.filter((item) => profileRequestStatus(item) === "concluida").length;
-    const pending = baseList.filter((item) => !["concluida", "cancelada"].includes(profileRequestStatus(item))).length;
+    const pending = baseList.filter((item) => profileRequestStatus(item) === "pendiente").length;
     const counts = baseList.reduce((result, item) => {
       const category = profileRequestCategory(item);
       result[category] = (result[category] || 0) + 1;
       return result;
     }, {});
     const paid = counts.pagado || 0;
-    // Se conserva el cálculo de rendimiento existente: promedio de productividad y cobro.
     const productionRate = baseList.length ? Math.round((completed / baseList.length) * 100) : 0;
     const collectionRate = completed ? Math.round((paid / completed) * 100) : 0;
     const generalRate = Math.round((productionRate + collectionRate) / 2);
@@ -744,7 +707,6 @@
       homeCollectionBreakdown: `${paid} pagados de ${completed} concluidos`,
       homeCollectionRate: `${collectionRate}%`,
       homeGlobalPerformance: `${generalRate}%`,
-      homePerformancePeriod: ({ week: "Esta semana", today: "Hoy", month: "Este mes", all: "Todas las fechas", custom: "Rango personalizado" })[homeDateFilter] || "Esta semana",
     };
     Object.entries(values).forEach(([id, value]) => {
       const element = document.getElementById(id);
@@ -754,104 +716,12 @@
     const collectionBar = document.getElementById("homeCollectionBar");
     if (productionBar) productionBar.style.width = `${productionRate}%`;
     if (collectionBar) collectionBar.style.width = `${collectionRate}%`;
-    const gauge = document.getElementById("homePerformanceRing");
-    if (gauge) {
-      const value = Math.min(100, Math.max(0, generalRate));
-      const range = generalRate < 50 ? "low" : generalRate < 80 ? "mid" : "high";
-      gauge.dataset.range = range;
-      gauge.style.setProperty("--gauge-progress", `${value}%`);
-      gauge.setAttribute("aria-valuenow", String(value));
-      gauge.setAttribute("aria-label", `Rendimiento general ${value}%`);
-    }
     const scope = document.getElementById("homeProgressScope");
     if (scope) {
       const admin = roleFor(activeSessionUser) === "admin";
       const selectedUser = admin && workspaceSelectedUser === "__all" ? "Todos los usuarios" : (admin ? workspaceSelectedUser : activeSessionUser || "Mi cuenta");
-      scope.textContent = `${selectedUser} · ${values.homePerformancePeriod}`;
+      scope.textContent = `${selectedUser} · Todas las fechas`;
     }
-    renderHomeRequests(baseList);
-    window.dispatchEvent(new CustomEvent("control-avaluos:home-progress-rendered"));
-  }
-  function renderHomeRequests(requests) {
-    const target = document.getElementById("welcomeRequestsTable");
-    if (!target) return;
-    const list = Array.isArray(requests) ? requests : [];
-    const sorted = [...list].sort((left, right) => {
-      const leftDate = profileRequestDate(left)?.getTime() || 0;
-      const rightDate = profileRequestDate(right)?.getTime() || 0;
-      return rightDate - leftDate;
-    });
-    const categoryCounts = sorted.reduce((counts, item) => {
-      const category = profileRequestCategory(item);
-      counts[category] = (counts[category] || 0) + 1;
-      return counts;
-    }, {});
-    const filterCounts = {
-      todos: sorted.length,
-      pendiente: sorted.filter((item) => !["concluida", "cancelada"].includes(profileRequestStatus(item))).length,
-      concluida: sorted.filter((item) => profileRequestStatus(item) === "concluida").length,
-      pagado: categoryCounts.pagado || 0,
-      "pendiente-entrega": categoryCounts["pendiente-entrega"] || 0,
-      "entregado-sin-pago": categoryCounts["entregado-sin-pago"] || 0,
-      vencido: categoryCounts.vencido || 0,
-    };
-    document.querySelectorAll("[data-home-filter-count]").forEach((element) => {
-      const key = element.dataset.homeFilterCount;
-      if (Object.prototype.hasOwnProperty.call(filterCounts, key)) element.textContent = String(filterCounts[key]);
-    });
-    document.querySelectorAll("[data-home-filter]").forEach((button) => {
-      const active = button.dataset.homeFilter === homeRequestFilter;
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    const filtered = homeRequestFilter === "todos" ? sorted : sorted.filter((item) => {
-      if (homeRequestFilter === "pendiente") return !["concluida", "cancelada"].includes(profileRequestStatus(item));
-      if (homeRequestFilter === "concluida") return profileRequestStatus(item) === homeRequestFilter;
-      return profileRequestCategory(item) === homeRequestFilter;
-    });
-    const labels = { todos: "Todas las solicitudes", pendiente: "Pendientes de concluir", concluida: "Solicitudes concluidas", pagado: "Solicitudes pagadas", "pendiente-entrega": "Pendientes de entrega", "entregado-sin-pago": "Entregados sin pago", vencido: "Solicitudes vencidas" };
-    const title = document.getElementById("homeRequestFilterTitle");
-    if (title) title.textContent = labels[homeRequestFilter] || labels.todos;
-    const totalPages = Math.max(1, Math.ceil(filtered.length / HOME_REQUESTS_PAGE_SIZE));
-    homeRequestsPage = Math.min(Math.max(1, homeRequestsPage), totalPages);
-    const startIndex = (homeRequestsPage - 1) * HOME_REQUESTS_PAGE_SIZE;
-    const pageItems = filtered.slice(startIndex, startIndex + HOME_REQUESTS_PAGE_SIZE);
-    const endIndex = Math.min(startIndex + pageItems.length, filtered.length);
-    const note = document.getElementById("homeRequestResultNote");
-    if (note) note.textContent = filtered.length ? `Mostrando ${startIndex + 1}–${endIndex} de ${filtered.length} · ${sorted.length} en total` : "0 resultados";
-    if (!pageItems.length) {
-      const available = scopeServiceRequestsForActiveUser(Array.isArray(window.__controlSolicitudes) ? window.__controlSolicitudes : []);
-      const periodLabel = ({ week: "Esta semana", today: "Hoy", month: "Este mes", all: "Todas las fechas", custom: "Rango personalizado" })[homeDateFilter] || "Esta semana";
-      const message = !serverOnline ? "Servidor sin conexión: no es posible confirmar los datos actuales. Verifica que el servidor esté encendido." : available.length && !sorted.length ? `No hay coincidencias con los filtros actuales (${periodLabel}). Prueba Todas las fechas y, si está disponible, Todos los usuarios. No es necesario volver a registrar tus solicitudes.` : "No hay solicitudes para esta categoría.";
-      target.innerHTML = `<p class="cp6-home-empty">${escapeHtml(message)}</p>`;
-    } else {
-      target.innerHTML = pageItems.map((item) => {
-        const folio = profileRequestFolio(item);
-        const appraisal = profileRequestAppraisal(item);
-        const applicant = profileRequestApplicant(item);
-        const owner = profileRequestOwner(item);
-        const address = profileRequestAddress(item);
-        const detailId = String(item.id || "");
-        const workflow = profileRequestStatus(item);
-        const workflowLabel = workflow === "concluida" ? "Concluida" : workflow === "cancelada" ? "Cancelada" : workflow === "vencido" ? "Vencida" : "En trámite";
-        const category = profileRequestCategory(item);
-        const linkedNumber = String(item?.numeroAvaluo || item?.numeroAvalúo || item?.avaluo || "").replace(/\D/g, "");
-        const hasReceiptRecord = Boolean(linkedNumber && records.some((record) => String(record?.numeroAvaluo || "").replace(/\D/g, "") === linkedNumber));
-        const paymentLabel = category === "pagado" ? "Pagado" : category === "entregado-sin-pago" ? "Entregado · sin pago" : category === "pendiente-entrega" ? "Pendiente de entrega" : hasReceiptRecord ? "Pendiente de pago" : "Sin registro de pago";
-        const paymentClass = category === "pagado" ? "is-paid" : category === "entregado-sin-pago" ? "is-unpaid" : category === "pendiente-entrega" ? "is-delivery" : "is-neutral";
-        return `<article class="cp6-home-request-row"><div class="cp6-home-request-folio"><strong>${escapeHtml(folio)}</strong>${appraisal !== "—" ? `<small class="cp6-home-request-appraisal"><strong>${escapeHtml(appraisal)}</strong></small>` : `<small class="cp6-home-request-appraisal is-missing">Sin número de avalúo</small>`}</div><div class="cp6-home-request-identity"><strong class="cp6-home-request-applicant">${escapeHtml(applicant)}</strong><span class="cp6-home-request-owner"><span class="cp6-home-request-owner-label">Propietario:</span> ${escapeHtml(owner)}</span></div><div class="cp6-home-request-address" aria-label="Dirección del inmueble: ${escapeHtml(address)}" title="${escapeHtml(address)}">${escapeHtml(address)}</div><span class="cp6-home-request-status is-${escapeHtml(workflow)}">${escapeHtml(workflowLabel)}</span><span class="cp6-home-request-payment ${paymentClass}"><i aria-hidden="true"></i>${escapeHtml(paymentLabel)}</span><div class="cp6-home-request-actions"><button aria-label="Ver solicitud de ${escapeHtml(applicant)}" class="cp6-home-view-request" data-home-request-detail="${escapeHtml(detailId)}" type="button"><i aria-hidden="true" class="fa-regular fa-eye"></i><span>Ver solicitud</span></button></div></article>`;
-      }).join("");
-    }
-    const pagination = document.getElementById("homeRequestsPagination");
-    if (pagination) {
-      if (totalPages <= 1) pagination.innerHTML = "";
-      else pagination.innerHTML = `<span>Página ${homeRequestsPage} de ${totalPages}</span><button aria-label="Página anterior" data-home-page="${homeRequestsPage - 1}" ${homeRequestsPage <= 1 ? "disabled" : ""} type="button"><i aria-hidden="true" class="fa-solid fa-chevron-left"></i></button><button aria-label="Página siguiente" data-home-page="${homeRequestsPage + 1}" ${homeRequestsPage >= totalPages ? "disabled" : ""} type="button"><i aria-hidden="true" class="fa-solid fa-chevron-right"></i></button>`;
-    }
-    target.querySelectorAll("[data-home-request-detail]").forEach((button) => button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (button.dataset.homeRequestDetail) window.SolicitudesControl?.openHomeDetail?.(button.dataset.homeRequestDetail);
-    }));
   }
 
   function renderHomeActions() {
@@ -1046,15 +916,6 @@
     applyProfileAvatar(user);
     $("#welcomeUserName").textContent = user || "usuario";
     const currentRole = roleFor(user);
-    homeRequestFilter = "todos";
-    homeRequestsPage = 1;
-    workspaceSelectedUser = "__all";
-    homeDateFilter = "week";
-    if ($("#homeUserFilter")) $("#homeUserFilter").value = "__all";
-    if ($("#homeDateFilter")) $("#homeDateFilter").value = "week";
-    if ($("#homeCustomDates")) $("#homeCustomDates").hidden = true;
-    if ($("#homeStartDate")) $("#homeStartDate").value = "";
-    if ($("#homeEndDate")) $("#homeEndDate").value = "";
     $("#welcomeRoleCopy").textContent = currentRole === "admin" ? "Tienes acceso administrativo para gestionar los avalúos, el resumen y la configuración local." : currentRole === "auditor" ? "Tienes acceso total a Avalúos, Fe Pública, resumen, Chat, Notas/Tareas y registro en Recepción." : currentRole === "valuador" ? "Puedes crear y editar avalúos técnicos, registrar avalúos en Recepción y usar el Chat y las Notas/Tareas." : currentRole === "editor" ? "Puedes registrar y editar avalúos, además de consultar el Control de saldos." : "Puedes consultar los avalúos, recibos y listados disponibles en este equipo.";
     loginScreen.classList.add("is-hidden");
     loginScreen.hidden = true;
@@ -1076,8 +937,8 @@
   }
   function resetAuthUiBeforeLogout() {
     sessionStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem("cp6.notes.reminders.session.v1");
     sessionStorage.removeItem("control-avaluos.applicant");
+    sessionStorage.removeItem("cp6.notes.reminders.session.v1");
     // Evita que el formulario inline de Crear cuenta quede visible al cambiar
     // de usuario. La recarga también elimina cualquier valor no persistido del DOM.
     ["#applicantRegisterForm", "#applicantLoginForm"].forEach((selector) => {
@@ -1115,7 +976,7 @@
         const featureSession = result?.cp6NotesSession;
         if (featureSession?.token && featureSession.name === user && Number.isFinite(new Date(featureSession.expiresAt).getTime())) {
           sessionStorage.setItem("cp6.notes.reminders.session.v1", JSON.stringify({ token: featureSession.token, userId: featureSession.userId, name: featureSession.name, expiresAtMs: new Date(featureSession.expiresAt).getTime() }));
-        } else sessionStorage.removeItem("cp6.notes.reminders.session.v1");
+        }
         authenticated = true;
       } catch { sessionStorage.removeItem("cp6.notes.reminders.session.v1"); }
     } else if (credentials[user] && password === credentials[user]) authenticated = true;
@@ -1136,7 +997,7 @@
     resumen: { title: "Resumen general", kicker: "", description: "" },
     usuarios: { title: "Usuarios", kicker: "ACCESO LOCAL", description: "Gestiona usuarios administrativos y usuarios externos registrados." },
     configuracion: { title: "Configuración", kicker: "", description: "Exporta, importa y respalda la información del equipo." },
-    mensajeria: { title: "Chat General", kicker: "CANAL ADMINISTRATIVO", description: "Mensajes visibles para los usuarios administrativos de CP6." },
+    mensajeria: { title: "Mensajería", kicker: "COMUNICACIÓN INSTITUCIONAL", description: "Conecta con el equipo CP6 y los usuarios externos en conversaciones seguras." },
     juegos: { title: "Juegos", kicker: "ESPACIO DE DESCANSO", description: "Elige una actividad para despejar la mente entre tus actividades de trabajo." },
     perfil: { title: "Mi perfil", kicker: "", description: "Datos de cuenta y rendimiento." },
     buscar: { title: "Buscar", kicker: "CONSULTA DE AVALÚOS", description: "Localiza registros de Recepción y consulta su información." },
@@ -1180,14 +1041,13 @@
 
   function switchAppView(view) {
     if (!VIEW_DETAILS[view] || (view === "resumen" ? !canViewSummary() : view === "fe-publica" ? !canViewFePublica() : view === "solicitudes" ? !canViewRequests() : view === "buscar" ? !canViewReception() : view !== "avaluos" && view !== "inicio" && view !== "mensajeria" && view !== "juegos" && view !== "perfil" && view !== "notas" && !isAdmin())) return;
-    const requestDetailPage = $("#requestDetailDialog");
-    if (requestDetailPage?.open) requestDetailPage.close();
     // Toda navegación del Navbar inicia las subsecciones en modo lista.
     // El formulario de Recepción y cualquier ficha técnica nunca se arrastran a otra vista.
     window.dispatchEvent(new CustomEvent("control-avaluos:close-reception-editor"));
     window.dispatchEvent(new CustomEvent("control-avaluos:close-technical-creation"));
     activeAppView = view;
     appShell.classList.remove("is-reception-view");
+    $("#technicalContextActions")?.classList.add("is-hidden");
     $("#pageTitle").closest(".workspace-header")?.classList.toggle("avaluos-header", view === "avaluos");
     $$(".app-view").forEach((section) => { const active = section.id === `${view}View`; section.hidden = !active; section.classList.toggle("is-active", active); });
     $$("[data-app-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.appView === view));
@@ -1206,7 +1066,6 @@
     if (view === "usuarios") { setUsersSection("menu"); window.dispatchEvent(new CustomEvent("control-avaluos:users-view")); }
     if (view === "resumen") initialiseReportDates();
     if (view === "buscar") {
-      selectedSearchItemId = "";
       renderSearchWorkspace();
       if (canViewRequests() && window.SolicitudesControl?.renderRequests) {
         Promise.resolve(window.SolicitudesControl.renderRequests()).then(() => {
@@ -1331,10 +1190,6 @@
     const localIsoDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     return formatDate(localIsoDate);
   }
-  function deliveryDateLabel(record) {
-    const value = record?.fechaEntrega || record?.fechaEntregado || "";
-    return searchFormattedDate(value) || "Fecha no registrada";
-  }
   function searchItemTimestamp(item) {
     return searchTimestamp(searchRequestDateValue(item.request, item.record));
   }
@@ -1428,9 +1283,6 @@
   function renderSearchField(label, value, className = "") {
     return `<div class="search-detail-field${className ? ` ${className}` : ""}"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "—")}</strong></div>`;
   }
-  function renderSearchLocationField(label, value, className = "") {
-    return `<div class="search-detail-field${className ? ` ${className}` : ""}"><span>${escapeHtml(label)}</span><strong class="search-detail-location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>${escapeHtml(value || "—")}</span></strong></div>`;
-  }
   function renderSearchSection(title, fields, className = "") {
     return `<section class="search-detail-section${className ? ` ${className}` : ""}"><h4>${escapeHtml(title)}</h4><div class="search-detail-fields">${fields.join("")}</div></section>`;
   }
@@ -1452,7 +1304,7 @@
     const pages = Math.max(1, Math.ceil(filtered.length / SEARCH_PAGE_SIZE));
     searchPage = Math.min(Math.max(1, searchPage), pages);
     const pageItems = filtered.slice((searchPage - 1) * SEARCH_PAGE_SIZE, searchPage * SEARCH_PAGE_SIZE);
-    if (selectedSearchItemId && !pageItems.some((item) => String(item.id) === String(selectedSearchItemId))) selectedSearchItemId = "";
+    if (!pageItems.some((item) => String(item.id) === String(selectedSearchItemId))) selectedSearchItemId = pageItems[0]?.id || "";
     list.innerHTML = pageItems.length ? pageItems.map((item) => {
       const { record, request } = item;
       const specific = request?.datosEspecificos || {};
@@ -1463,8 +1315,7 @@
       const proprietor = searchDisplayValue(request?.propietario, specific.propietario, specific.razonSocial, record?.propietario, record?.razonSocial);
       const address = searchRecordAddress(record, request);
       const dateLabel = searchFormattedDate(searchRequestDateValue(request, record));
-      const deliverySummary = record?.seEntregoA ? `Entregado a: ${record.seEntregoA} · Fecha de entrega: ${deliveryDateLabel(record)}` : "";
-      const summary = [dateLabel, proprietor !== "—" ? `Propietario: ${proprietor}` : "", address, deliverySummary].filter(Boolean).join(" · ");
+      const summary = [dateLabel, proprietor !== "—" ? `Propietario: ${proprietor}` : "", address].filter(Boolean).join(" · ");
       const active = String(item.id) === String(selectedSearchItemId);
       return `<button class="search-record-option${active ? " is-selected" : ""}" type="button" data-search-select="${escapeHtml(item.id)}" aria-pressed="${active}"><span class="search-record-option-main"><span class="search-record-id-pair"><strong>Solicitud ${escapeHtml(folio)}</strong><span aria-hidden="true">·</span><strong>Avalúo ${escapeHtml(appraisalNumber)}</strong></span><strong class="search-record-applicant">${escapeHtml(applicant)}</strong></span><span class="search-record-option-meta"><span class="search-record-summary">${escapeHtml(summary || "Solicitud recibida")}</span><span class="avaluo-status ${state.className}">${escapeHtml(state.label)}</span></span></button>`;
     }).join("") : `<p class="search-view-empty">No se encontraron solicitudes ni avalúos para esta búsqueda.</p>`;
@@ -1472,9 +1323,7 @@
     if (pagination) pagination.innerHTML = searchPageMarkup(searchPage, filtered.length);
     const selected = filtered.find((item) => String(item.id) === String(selectedSearchItemId));
     if (!selected) {
-      animatedSearchItemId = "";
-      detail.classList.remove("is-search-detail-entering");
-      detail.innerHTML = `<div class="search-detail-empty"><span class="search-detail-empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span><h3>${filtered.length ? "Busca y selecciona un resultado para mostrar sus detalles" : "Sin resultados"}</h3><p>${filtered.length ? "Los datos del avalúo aparecerán aquí." : "Prueba con otro número, solicitud, solicitante o valuador."}</p></div>`;
+      detail.innerHTML = `<div class="search-detail-empty"><span class="search-detail-empty-icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span><h3>${filtered.length ? "Selecciona una solicitud" : "Sin resultados"}</h3><p>${filtered.length ? "Elige un registro de la lista para consultar sus datos." : "Prueba con otro número, solicitud, solicitante o valuador."}</p></div>`;
       return;
     }
     const selectedRecord = selected.record;
@@ -1486,6 +1335,10 @@
     const address = searchRecordAddress(selectedRecord, linkedRequest) || "Sin ubicación registrada";
     const proprietor = searchDisplayValue(linkedRequest?.propietario, specific.propietario, specific.razonSocial, selectedRecord?.propietario, selectedRecord?.razonSocial);
     const applicant = searchDisplayValue(selectedRecord?.solicitante, linkedRequest?.solicitante);
+    const appraisedOn = selectedRecord?.fechaAvaluo ? formatDate(selectedRecord.fechaAvaluo) : "—";
+    const createdOn = selectedRecord?.creadoEn ? formatDate(selectedRecord.creadoEn) : "—";
+    const requestCreatedOn = searchRequestDateValue(linkedRequest, selectedRecord);
+    const requestDate = searchFormattedDate(requestCreatedOn) || "—";
     const paid = Boolean(selectedRecord?.pagado);
     const paymentState = selectedRecord ? paid ? "Pagado" : "No pagado" : "Sin registro de pago";
     const deliveryState = selectedRecord ? selectedRecord.seEntregoA ? "Entregado" : "Pendiente de entrega" : "Aún no registrado en Recepción";
@@ -1493,7 +1346,10 @@
     const requestStatus = linkedRequest ? searchRequestStatus(linkedRequest).label : "Sin solicitud vinculada";
     const requestStatusClass = linkedRequest ? searchRequestStatus(linkedRequest).className : "status-pending";
     const appraiser = searchDisplayValue(selectedRecord?.usuario, selectedRecord?.asesorValuador, selectedRecord?.asesor, linkedRequest?.asesor, linkedRequest?.valuadorAsignado, linkedRequest?.valuador, specific.asesor);
+    const typeOfProperty = searchDisplayValue(selectedRecord?.tipoBien, selectedRecord?.tipo_bien, linkedRequest?.tipoBien, specific.tipoBien, specific.tipo_bien);
+    const appraisalType = searchDisplayValue(selectedRecord?.tipoAvaluo, selectedRecord?.tipo_avaluo, linkedRequest?.tipoAvaluo, specific.tipoAvaluo, specific.tipo_avaluo, specific.tipo_de_avaluo);
     const operationValue = linkedRequest?.valorOperacion ?? linkedRequest?.valor_operacion ?? specific.valorOperacion ?? specific.valor_operacion;
+    const observations = searchDisplayValue(selectedRecord?.observacion, linkedRequest?.observaciones, specific.observaciones);
     const applicantPhoneValue = searchDisplayValue(linkedRequest?.solicitante?.telefono, linkedRequest?.solicitante?.phone, linkedRequest?.telefono, specific.telefono);
     const applicantEmailValue = searchDisplayValue(linkedRequest?.solicitante?.correo, linkedRequest?.solicitante?.email, linkedRequest?.requesterEmail, linkedRequest?.correo, specific.correo);
     const applicantContact = [applicantEmailValue, applicantPhoneValue].filter((value) => value && value !== "—").join(" · ") || "Sin datos de contacto registrados";
@@ -1501,28 +1357,27 @@
     const visitPhone = searchDisplayValue(linkedRequest?.contactoVisita?.telefono, linkedRequest?.contactoVisita?.phone, specific.contactoVisitaTelefono, specific.telefono_visita);
     const deliveryFields = [
       renderSearchField("Entregado a", selectedRecord?.seEntregoA || "—", ""),
-      renderSearchField("Fecha de entrega", selectedRecord?.seEntregoA ? deliveryDateLabel(selectedRecord) : "—", ""),
+      renderSearchField("Fecha de entrega", selectedRecord?.fechaEntrega || selectedRecord?.fechaEntregado ? formatDate(String(selectedRecord.fechaEntrega || selectedRecord.fechaEntregado)) : "—", ""),
       renderSearchField("Estatus de pago", paymentState, paid ? "search-detail-payment-paid" : "search-detail-payment-unpaid"),
-      renderSearchField("Cantidad pagada", paid ? formatCurrency(parseMoney(selectedRecord.montoPagado)) : "—", paid ? "search-detail-paid-amount" : ""),
+      renderSearchField("Cantidad pagada", paid ? formatCurrency(parseMoney(selectedRecord.montoPagado)) : "—"),
       renderSearchField("Método de pago", paid ? selectedRecord.metodoPago : "—"),
       renderSearchField("Fecha de pago", paid && selectedRecord.fechaPago ? formatDate(selectedRecord.fechaPago) : "—"),
       renderSearchField("Pago entregado a", paid ? selectedRecord.pagoEntregadoA : "—"),
     ];
+    const requestId = linkedRequest?.id == null ? "" : String(linkedRequest.id);
+    const canOpenLinkedRequest = Boolean(requestId && canViewRequests());
+    const requestAction = canOpenLinkedRequest
+      ? `<button class="search-detail-view" type="button" data-search-view-request="${escapeHtml(requestId)}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Ver solicitud</button>`
+      : selectedRecord ? `<button class="search-detail-view" type="button" data-search-view-record="${escapeHtml(selectedRecord.id)}"><i class="fa-regular fa-eye" aria-hidden="true"></i> Ver detalle</button>` : "";
+    const editAction = selectedRecord && canEditReception() ? `<button class="search-detail-edit" type="button" data-search-edit-record="${escapeHtml(selectedRecord.id)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Editar avalúo</button>` : "";
     detail.innerHTML = `
       <div class="search-detail-topline"><div class="search-detail-applicant-block"><h3>${escapeHtml(applicant)}</h3><p class="search-detail-contact-line">${escapeHtml(applicantContact)}</p></div><div class="search-detail-identifiers"><span class="search-detail-identifier"><span>Solicitud</span><strong>${escapeHtml(folio)}</strong></span><span class="search-detail-identifier"><span>Avalúo</span><strong>${escapeHtml(appraisalNumber)}</strong></span></div></div>
-      ${renderSearchSection("Propietario e inmueble", [renderSearchField("Propietario", proprietor), renderSearchLocationField("Dirección del inmueble", address, "search-detail-field-wide"), renderSearchField("Valor de operación", operationValue != null && operationValue !== "" ? formatCurrency(parseMoney(operationValue)) : "—", "search-detail-operation-value")])}
+      ${renderSearchSection("Propietario e inmueble", [renderSearchField("Propietario", proprietor), renderSearchField("Dirección del inmueble", address, "search-detail-field-wide"), renderSearchField("Valor de operación", operationValue != null && operationValue !== "" ? formatCurrency(parseMoney(operationValue)) : "—")])}
       ${renderSearchSection("Visita técnica", [renderSearchField("Contacto para visita", visitContact), renderSearchField("Teléfono de visita", visitPhone), renderSearchField("Valuador", appraiser)])}
       ${renderSearchSection("Estatus del trámite", [renderSearchField("Estatus de solicitud", requestStatus, `search-detail-state ${requestStatusClass}`), renderSearchField("Estatus de recepción", deliveryState, `search-detail-state ${deliveryStateClass}`)])}
-      ${renderSearchSection("Entrega y pago", deliveryFields, "search-detail-payment-section")}`;
-    const selectedId = String(selected.id);
-    if (animatedSearchItemId !== selectedId) {
-      detail.classList.remove("is-search-detail-entering");
-      void detail.offsetWidth;
-      detail.classList.add("is-search-detail-entering");
-      animatedSearchItemId = selectedId;
-    } else {
-      detail.classList.remove("is-search-detail-entering");
-    }
+      ${renderSearchSection("Entrega y pago", deliveryFields, "search-detail-payment-section")}
+      ${renderSearchSection("Datos adicionales del avalúo", [renderSearchField("Tipo de bien", typeOfProperty), renderSearchField("Tipo de avalúo", appraisalType), renderSearchField("Fecha de solicitud", requestDate), renderSearchField("Fecha de recepción", appraisedOn), renderSearchField("Fecha de registro", createdOn), renderSearchField("Honorarios", selectedRecord && selectedRecord.valorAvaluo != null && selectedRecord.valorAvaluo !== "" ? formatCurrency(parseMoney(selectedRecord.valorAvaluo)) : "—"), renderSearchField("Observaciones", observations, "search-detail-field-wide")])}
+      ${requestAction || editAction ? `<div class="search-detail-actions">${requestAction}${editAction}</div>` : ""}`;
   }
   function bindRecordActions() {
     $$('[data-edit]').forEach((button) => button?.addEventListener("click", () => openDialog(button.dataset.edit)));
@@ -1634,13 +1489,6 @@
     const data = new FormData(form);
     return { numeroAvaluo: normalizeNumber(data.get("numeroAvaluo")), usuario: String(data.get("usuario") || "").trim(), asesorValuador: String(data.get("asesorValuador") || "").trim(), tipoBien: String(data.get("tipoBien") || "").trim(), tipoAvaluo: String(data.get("tipoAvaluo") || "").trim(), solicitante: String(data.get("solicitante") || "").trim(), valorAvaluo: parseMoney(data.get("valorAvaluo")), seEntregoA: String(data.get("seEntregoA") || "").trim(), pagoEntregadoA: paidInput.checked ? String(data.get("pagoEntregadoA") || "") : "", observacion: String(data.get("observacion") || "").trim(), fechaAvaluo: String(data.get("fechaAvaluo") || ""), pagado: paidInput.checked, montoPagado: paidInput.checked ? parseMoney(data.get("montoPagado")) : 0, metodoPago: paidInput.checked ? String(data.get("metodoPago") || "") : "", fechaPago: paidInput.checked ? String(data.get("fechaPago") || "") : "" };
   }
-  function localDateOnly(date = new Date()) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`; }
-  function deliveryDateForSave(draft, previousRecord) {
-    if (!String(draft?.seEntregoA || "").trim()) return "";
-    const wasDelivered = Boolean(String(previousRecord?.seEntregoA || "").trim());
-    if (!wasDelivered) return localDateOnly();
-    return previousRecord?.fechaEntrega || previousRecord?.fechaEntregado || "";
-  }
   let receptionLookupTimer = null;
   function setReceptionSummary(id, value) { const node = document.getElementById(id); if (node) node.textContent = value || "—"; }
   function syncReceptionReadonlyTypes(typeBien = form?.elements.namedItem("tipoBien")?.value, typeAvaluo = form?.elements.namedItem("tipoAvaluo")?.value) {
@@ -1724,9 +1572,7 @@
     if (required.some((value) => !value)) { $("#formMessage").textContent = "Completa los campos obligatorios: número de avalúo, fecha, tipo de bien, tipo de avalúo, usuario y solicitante."; return; }
     if (draft.pagado && (!draft.montoPagado || !draft.metodoPago || !draft.pagoEntregadoA || !draft.fechaPago)) { $("#formMessage").textContent = "Completa los datos de pago, incluido a quién se entregó el pago."; return; }
     const now = new Date().toISOString();
-    const previousRecord = editingId ? records.find((record) => record.id === editingId) || {} : null;
-    const fechaEntrega = deliveryDateForSave(draft, previousRecord);
-    const candidate = editingId ? { ...previousRecord, ...draft, fechaEntrega, id: editingId, actualizadoEn: now } : { ...draft, fechaEntrega, id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, creadoEn: now, actualizadoEn: now };
+    const candidate = editingId ? { ...records.find((record) => record.id === editingId), ...draft, id: editingId, actualizadoEn: now } : { ...draft, id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, creadoEn: now, actualizadoEn: now };
     try {
       $("#saveRecordButton").disabled = true;
       const saved = await saveRemoteRecord(candidate, Boolean(editingId));
@@ -1815,32 +1661,18 @@
     const paid = active.filter((record) => record.pagado);
     const pending = active.filter((record) => !record.pagado && !record.seEntregoA);
     const delivered = active.filter((record) => !record.pagado && Boolean(record.seEntregoA));
-    return { paid, pending, delivered, totalPaid: paid.reduce((total, record) => total + parseMoney(record.montoPagado), 0) };
+    return { paid, pending, delivered, totalPaid: paid.reduce((total, record) => total + Number(record.montoPagado || 0), 0) };
   }
   function inlineReportHtml(start, end) {
     const { paid, pending, delivered, totalPaid } = reportData(start, end);
     const pendingRows = pending.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.usuario)}</td><td>${escapeHtml(record.solicitante)}</td><td>${escapeHtml(record.tipoBien)}</td><td>${escapeHtml(record.tipoAvaluo)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No hay pendientes de entrega en este periodo.</td></tr>`;
-    const deliveredRows = delivered.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.solicitante)}</td><td>${escapeHtml(record.seEntregoA || "Sin especificar")}</td><td>Sin pago registrado</td></tr>`).join("") || `<tr><td colspan="4" class="empty">No hay avalúos entregados sin pago en este periodo.</td></tr>`;
-    const paidRows = paid.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.solicitante)}</td><td>${formatDate(record.fechaPago)}</td><td>${escapeHtml(record.pagoEntregadoA || "Sin especificar")}</td><td>${escapeHtml(record.metodoPago || "Sin especificar")}</td><td>${formatCurrency(record.montoPagado)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No hay pagos registrados en este periodo.</td></tr>`;
-    const deliverySummary = paid.reduce((result, record) => {
-      const recipient = String(record.pagoEntregadoA || "Sin especificar").trim() || "Sin especificar";
-      const current = result.get(recipient) || { count: 0, cashAmount: 0, transferAmount: 0, cardAmount: 0, total: 0 };
-      const amount = parseMoney(record.montoPagado);
-      const method = normalizeSearchText(record.metodoPago);
-      current.count += 1;
-      if (method === "efectivo") current.cashAmount += amount;
-      if (method === "transferencia" || method === "deposito") current.transferAmount += amount;
-      if (method === "tarjeta") current.cardAmount += amount;
-      current.total += amount;
-      result.set(recipient, current);
-      return result;
-    }, new Map());
-    const totalCash = paid.filter((record) => normalizeSearchText(record.metodoPago) === "efectivo").reduce((total, record) => total + parseMoney(record.montoPagado), 0);
-    const totalTransfer = paid.filter((record) => ["transferencia", "deposito"].includes(normalizeSearchText(record.metodoPago))).reduce((total, record) => total + parseMoney(record.montoPagado), 0);
-    const totalCard = paid.filter((record) => normalizeSearchText(record.metodoPago) === "tarjeta").reduce((total, record) => total + parseMoney(record.montoPagado), 0);
-    const deliveryRows = [...deliverySummary.entries()].sort((left, right) => right[1].total - left[1].total || left[0].localeCompare(right[0], "es-MX")).map(([recipient, summary]) => `<tr><td>${escapeHtml(recipient)}</td><td>${summary.count}</td><td>${formatCurrency(summary.cashAmount)}</td><td>${formatCurrency(summary.transferAmount)}</td><td>${formatCurrency(summary.cardAmount)}</td><td>${formatCurrency(summary.total)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No hay pagos entregados en este periodo.</td></tr>`;
-    const paymentCountLabel = `${paid.length} ${paid.length === 1 ? "pago" : "pagos"} en el periodo`;
-    return `<article class="print-report"><header class="report-header"><p class="eyebrow">CORREDURÍA PÚBLICA 6 · PLAZA COAHUILA</p><h2>Resumen general de avalúos</h2><p>Av. Morelos 854 Oriente, Col. Centro · Torreón, Coahuila</p></header><div class="report-period"><strong>Periodo del reporte:</strong> ${formatDate(start)} al ${formatDate(end)}</div><section class="report-metrics"><article><span>Avalúos pagados</span><strong>${paid.length}</strong><span>En el periodo seleccionado</span></article><article class="report-amount"><span>Importe total pagado</span><strong>${formatCurrency(totalPaid)}</strong><span>Suma de pagos registrados</span></article><article><span>Entregados sin pago</span><strong>${delivered.length}</strong><span>Sin pago registrado</span></article></section><section class="report-table-section report-payment-summary"><div class="report-table-heading"><div><h3>¿A quién se entregó el pago?</h3><p>Importes agrupados por persona y método de pago.</p></div><span class="report-count-pill">${paymentCountLabel}</span></div><div class="report-table-wrap"><table><thead><tr><th>Pago entregado a</th><th>N.º de pagos</th><th>Efectivo</th><th>Depósito / transferencia</th><th>Tarjeta</th><th>Total recibido</th></tr></thead><tbody>${deliveryRows}</tbody><tfoot><tr><td>Total del periodo</td><td>${paid.length}</td><td>${formatCurrency(totalCash)}</td><td>${formatCurrency(totalTransfer)}</td><td>${formatCurrency(totalCard)}</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div><p class="report-method-note">“Depósito / transferencia” agrupa únicamente los métodos registrados como depósito o transferencia.</p></section><div class="report-list-grid"><section class="report-table-section report-unpaid-list"><div class="report-table-heading"><div><h3>Entregados sin pago</h3><p>Identifica cuáles siguen sin pago registrado.</p></div><span class="report-count-pill">${delivered.length} ${delivered.length === 1 ? "avalúo" : "avalúos"}</span></div><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Solicitante</th><th>Entregado a</th><th>Estado</th></tr></thead><tbody>${deliveredRows}</tbody></table></div></section><section class="report-table-section report-pending-list"><div class="report-table-heading"><div><h3>Pendientes de entrega</h3><p>Registros que aún no se han entregado ni pagado.</p></div><span class="report-count-pill">${pending.length} ${pending.length === 1 ? "avalúo" : "avalúos"}</span></div><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Usuario</th><th>Solicitante</th><th>Tipo de bien</th><th>Tipo de avalúo</th></tr></thead><tbody>${pendingRows}</tbody></table></div></section></div><section class="report-table-section report-payment-detail"><div class="report-table-heading"><div><h3>Detalle de pagos registrados</h3><p>Consulta cada movimiento, destinatario, método e importe.</p></div><span class="report-count-pill">${paymentCountLabel}</span></div><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Solicitante</th><th>Fecha de pago</th><th>Pago entregado a</th><th>Método</th><th>Importe</th></tr></thead><tbody>${paidRows}</tbody><tfoot><tr><td colspan="5">Importe total pagado</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div></section></article>`;
+    const paidRows = paid.map((record) => `<tr><td>${escapeHtml(record.numeroAvaluo)}</td><td>${escapeHtml(record.solicitante)}</td><td>${formatDate(record.fechaPago)}</td><td>${escapeHtml(record.metodoPago || "Sin especificar")}</td><td>${formatCurrency(record.montoPagado)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No hay pagos registrados en este periodo.</td></tr>`;
+    const deliverySummary = paid.reduce((result, record) => { const recipient = record.pagoEntregadoA || "Sin especificar"; const current = result.get(recipient) || { count: 0, cashAmount: 0, transferAmount: 0, cardAmount: 0, total: 0 }; const amount = Number(record.montoPagado || 0); current.count += 1; if (record.metodoPago === "Efectivo") current.cashAmount += amount; if (record.metodoPago === "Transferencia") current.transferAmount += amount; if (record.metodoPago === "Tarjeta") current.cardAmount += amount; current.total += amount; result.set(recipient, current); return result; }, new Map());
+    const totalCash = paid.filter((record) => record.metodoPago === "Efectivo").reduce((total, record) => total + Number(record.montoPagado || 0), 0);
+    const totalTransfer = paid.filter((record) => record.metodoPago === "Transferencia").reduce((total, record) => total + Number(record.montoPagado || 0), 0);
+    const totalCard = paid.filter((record) => record.metodoPago === "Tarjeta").reduce((total, record) => total + Number(record.montoPagado || 0), 0);
+    const deliveryRows = [...deliverySummary.entries()].map(([recipient, summary]) => `<tr><td>${escapeHtml(recipient)}</td><td>${summary.count}</td><td>${formatCurrency(summary.cashAmount)}</td><td>${formatCurrency(summary.transferAmount)}</td><td>${formatCurrency(summary.cardAmount)}</td><td>${formatCurrency(summary.total)}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">No hay pagos entregados en este periodo.</td></tr>`;
+    return `<article class="print-report"><header class="report-header"><p class="eyebrow">CORREDURÍA PÚBLICA 6 · PLAZA COAHUILA</p><h2>Resumen general de avalúos</h2><p>Av. Morelos 854 Oriente, Col. Centro · Torreón, Coahuila</p></header><div class="report-period"><strong>Periodo del reporte:</strong> ${formatDate(start)} al ${formatDate(end)}</div><section class="report-metrics"><article><span>Pagados</span><strong>${paid.length}</strong></article><article><span>Pendientes de entrega</span><strong>${pending.length}</strong></article><article><span>Entregados sin pago</span><strong>${delivered.length}</strong></article><article class="report-amount"><span>Importe pagado</span><strong>${formatCurrency(totalPaid)}</strong></article></section><section class="report-table-section"><h3>Pendientes de entrega</h3><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Usuario</th><th>Solicitante</th><th>Tipo de bien</th><th>Tipo de avalúo</th></tr></thead><tbody>${pendingRows}</tbody></table></div></section><section class="report-table-section"><h3>Avalúos pagados</h3><div class="report-table-wrap"><table><thead><tr><th>Avalúo</th><th>Solicitante</th><th>Fecha de pago</th><th>Método</th><th>Importe</th></tr></thead><tbody>${paidRows}</tbody><tfoot><tr><td colspan="4">Total pagado</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div></section><section class="report-table-section"><h3>Se entregó pago</h3><div class="report-table-wrap"><table><thead><tr><th>Entregado a</th><th>Pagos</th><th>Efectivo</th><th>Transferencia</th><th>Tarjeta</th><th>Importe total</th></tr></thead><tbody>${deliveryRows}</tbody><tfoot><tr><td colspan="2">Total entregado</td><td>${formatCurrency(totalCash)}</td><td>${formatCurrency(totalTransfer)}</td><td>${formatCurrency(totalCard)}</td><td>${formatCurrency(totalPaid)}</td></tr></tfoot></table></div></section></article>`;
   }
   function initialiseReportDates() { const week = currentWeekRange(); if (!$("#inlineReportStartDate").value) $("#inlineReportStartDate").value = week.start; if (!$("#inlineReportEndDate").value) $("#inlineReportEndDate").value = week.end; }
   function prepareInlineReport() {
@@ -1863,7 +1695,7 @@
     const message = $("#exportMessage");
     if (!start || !end || start > end) { message.textContent = "Selecciona un periodo válido antes de descargar el archivo."; return; }
     const selectedRecords = prioritize(records.filter((record) => dateInRange(record.fechaAvaluo, start, end)));
-    const rows = [["Número de avalúo", "Fecha del avalúo", "Usuario", "Tipo de bien", "Tipo de avalúo", "Solicitante", "Se entregó a", "Fecha de entrega", "Pagado", "Cantidad pagada", "Método de pago", "Fecha de pago", "Vence", "Observación", "Fecha de creación", "Última actualización"], ...selectedRecords.map((record) => [record.numeroAvaluo, formatDate(record.fechaAvaluo), record.usuario, record.tipoBien, record.tipoAvaluo, record.solicitante, record.seEntregoA, record.seEntregoA ? deliveryDateLabel(record) : "", record.pagado ? "Sí" : "No", record.pagado ? record.montoPagado : "", record.metodoPago, formatDate(record.fechaPago), formatDate(getExpiryDate(record.fechaAvaluo)), record.observacion, formatDate(record.creadoEn), formatDate(record.actualizadoEn)])];
+    const rows = [["Número de avalúo", "Fecha del avalúo", "Usuario", "Tipo de bien", "Tipo de avalúo", "Solicitante", "Se entregó a", "Pagado", "Cantidad pagada", "Método de pago", "Fecha de pago", "Vence", "Observación", "Fecha de creación", "Última actualización"], ...selectedRecords.map((record) => [record.numeroAvaluo, formatDate(record.fechaAvaluo), record.usuario, record.tipoBien, record.tipoAvaluo, record.solicitante, record.seEntregoA, record.pagado ? "Sí" : "No", record.pagado ? record.montoPagado : "", record.metodoPago, formatDate(record.fechaPago), formatDate(getExpiryDate(record.fechaAvaluo)), record.observacion, formatDate(record.creadoEn), formatDate(record.actualizadoEn)])];
     downloadBlob(new Blob([`\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`], { type: "text/csv;charset=utf-8;" }), `control-avaluos-${start}-a-${end}.csv`);
     message.classList.remove("is-error");
     message.textContent = `${selectedRecords.length} ${selectedRecords.length === 1 ? "registro exportado" : "registros exportados"} del periodo seleccionado.`;
@@ -2218,32 +2050,6 @@
   $("#taskForm")?.addEventListener("submit", createTask);
   $("#homeButton")?.addEventListener("click", (event) => { event.preventDefault(); switchAppView("inicio"); });
   $$('[data-home-action]').forEach((card) => card?.addEventListener('click', () => openHomeAction(card.dataset.homeAction)));
-  $$('[data-home-filter]').forEach((button) => button.addEventListener("click", () => {
-    homeRequestFilter = button.dataset.homeFilter || "todos";
-    homeRequestsPage = 1;
-    renderAdminHome();
-  }));
-  $("#homeUserFilter")?.addEventListener("change", (event) => {
-    workspaceSelectedUser = event.target.value || "__all";
-    homeRequestsPage = 1;
-    renderAdminHome();
-  });
-  $("#homeDateFilter")?.addEventListener("change", (event) => {
-    homeDateFilter = event.target.value || "week";
-    $("#homeCustomDates") && ($("#homeCustomDates").hidden = homeDateFilter !== "custom");
-    homeRequestsPage = 1;
-    renderAdminHome();
-  });
-  ["#homeStartDate", "#homeEndDate"].forEach((selector) => $(selector)?.addEventListener("change", () => {
-    homeRequestsPage = 1;
-    renderAdminHome();
-  }));
-  $("#homeRequestsPagination")?.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-home-page]");
-    if (!button || button.disabled) return;
-    homeRequestsPage = Number(button.dataset.homePage) || 1;
-    renderAdminHome();
-  });
   $("#openCredentialSetupButton")?.addEventListener("click", openCredentialSetup);
   $("#adminProfileButton")?.addEventListener("click", openCredentialSetup);
   manageUsersButton?.addEventListener("click", () => switchAppView("usuarios"));
@@ -2328,35 +2134,9 @@
     const date = profileRequestDate(item);
     return date ? date.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" }).replace(" de ", " ") : "—";
   }
-  function profileRequestOwner(item) {
-    const specific = item?.datosEspecificos || {};
-    const linkedRecord = profileRequestRecord(item);
-    return String(item?.propietario || specific.propietario || specific.razonSocial || linkedRecord?.propietario || linkedRecord?.razonSocial || "").trim() || "No registrado";
-  }
   function profileRequestAddress(item) {
     const specific = item?.datosEspecificos || {};
-    const linkedRecord = profileRequestRecord(item);
-    const linkedSpecific = linkedRecord?.datosEspecificos || {};
-    const direct = String(specific.direccionVisita || specific.direccion_visita || specific.direccion || item?.contactoVisita?.direccion || item?.direccionVisita || item?.direccion || linkedSpecific.direccionVisita || linkedSpecific.direccion_visita || linkedRecord?.direccionVisita || linkedRecord?.direccion || "").trim();
-    if (direct) return direct;
-    const sources = [specific, linkedSpecific, item?.ubicacion || {}, linkedRecord?.ubicacion || {}];
-    const firstPart = (...keys) => {
-      for (const source of sources) {
-        for (const key of keys) {
-          const value = String(source?.[key] || "").trim();
-          if (value) return value;
-        }
-      }
-      return "";
-    };
-    const addressParts = [
-      firstPart("calle", "direccion_calle"),
-      firstPart("numeroExterior", "numero", "direccion_numero"),
-      firstPart("colonia", "direccion_colonia"),
-      firstPart("municipio", "municipio_visita"),
-      firstPart("estado", "estado_visita"),
-    ].filter(Boolean);
-    return addressParts.length ? addressParts.join(", ") : "Sin ubicación registrada";
+    return String(specific.direccionVisita || specific.direccion_visita || item?.contactoVisita?.direccion || item?.direccionVisita || item?.direccion || "").trim() || "Sin ubicación registrada";
   }
   function profileRequestApplicant(item) {
     return String(item?.solicitante?.nombre || item?.solicitante?.name || item?.nombreSolicitante || item?.nombre || "—").trim();
@@ -2446,7 +2226,6 @@
     $("#profilePageEmail") && ($("#profilePageEmail").textContent = remote?.email || "No registrado");
     $("#profilePagePhone") && ($("#profilePagePhone").textContent = remote?.phone || "No registrado");
     $("#profilePageRole") && ($("#profilePageRole").textContent = roleLabel(roleFor(user)));
-    $("#profilePageBrokerage") && ($("#profilePageBrokerage").textContent = remote?.brokerage || "Correduría Pública 6 - Torreón");
     switchAppView("perfil");
     profileRequestsPage = 1;
     renderProfileDashboard();
@@ -2486,9 +2265,12 @@
       validacion: { title: "Validación", description: "Autoriza folios y verifica cuáles siguen pendientes de Recepción." },
     }[section] || { title: "Avalúos", description: "" };
     const inAvaluos = activeAppView === "avaluos";
+    $("#technicalContextActions")?.classList.toggle("is-hidden", !inAvaluos || section !== "crear");
     appShell.classList.toggle("is-reception-view", inAvaluos && section === "recepcion");
-    $("#pageTitle").textContent = details.title;
-    $("#pageDescription").textContent = details.description;
+    if (inAvaluos) {
+      $("#pageTitle").textContent = details.title;
+      $("#pageDescription").textContent = details.description;
+    }
     const workspaceHeader = $("#pageTitle").closest(".workspace-header");
     workspaceHeader?.classList.toggle("reception-header", inAvaluos && section === "recepcion");
     workspaceHeader?.classList.toggle("technical-creation-header", inAvaluos && section === "crear");
@@ -2516,6 +2298,7 @@
   });
   window.addEventListener("control-avaluos:technical-creation-state", (event) => {
     if (activeAppView !== "avaluos") return;
+    $("#technicalContextActions")?.classList.toggle("is-hidden", Boolean(event.detail));
     $("#newTechnicalAppraisalButton").classList.toggle("is-hidden", Boolean(event.detail) || !canEdit());
   });
   window.addEventListener("control-avaluos:close-reception-editor", closeDialog);
@@ -2540,12 +2323,20 @@
       selectedSearchItemId = "";
       renderSearchWorkspace();
     });
-    document.addEventListener("click", (event) => {
-      if (activeAppView !== "buscar" || !selectedSearchItemId) return;
-      const target = event.target instanceof Element ? event.target : null;
-      if (!target || target.closest("[data-search-select], [data-search-page]")) return;
-      selectedSearchItemId = "";
-      renderSearchWorkspace();
+    $("#searchRecordDetail")?.addEventListener("click", (event) => {
+      const requestButton = event.target.closest("[data-search-view-request]");
+      const viewRecordButton = event.target.closest("[data-search-view-record]");
+      const editButton = event.target.closest("[data-search-edit-record]");
+      if (requestButton && canViewRequests()) {
+        const requestId = requestButton.dataset.searchViewRequest || "";
+        const hasRequest = (window.__controlSolicitudes || []).some((request) => String(request.id) === String(requestId));
+        if (hasRequest && window.SolicitudesControl?.openDetail) {
+          switchAppView("solicitudes");
+          window.setTimeout(() => window.SolicitudesControl?.openDetail?.(requestId), 0);
+        }
+      }
+      if (viewRecordButton) { switchAppView("avaluos"); openDialog(viewRecordButton.dataset.searchViewRecord, true); }
+      if (editButton && canEditReception()) { switchAppView("avaluos"); openDialog(editButton.dataset.searchEditRecord); }
     });
   $$("[data-view]").forEach((button) => button?.addEventListener("click", () => { operationalView = button.dataset.view; $$("[data-view]").forEach((item) => item.classList.toggle("is-active", item === button)); render(); }));
   $$("[data-app-view]").forEach((button) => button?.addEventListener("click", (event) => { event.preventDefault(); if (button.dataset.appView === "mensajeria") { window.dispatchEvent(new CustomEvent("control-avaluos:open-messaging-popup")); return; } switchAppView(button.dataset.appView); }));
